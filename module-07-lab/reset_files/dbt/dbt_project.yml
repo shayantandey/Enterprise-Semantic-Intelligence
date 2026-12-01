@@ -1,0 +1,19 @@
+# The dbt project of the lab. dbt builds analytics.customer_status from the warehouse tables and tests it.
+# Run from the lab folder:  python run_dbt.py build
+name: corvane
+version: "1.0.0"
+profile: corvane
+model-paths: ["models"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target"]
+
+vars:
+  # The definition of an active customer, as approved in glossary.json (term GT-ACTIVECUST):
+  # invoiced at least once in the last N complete quarters. Change both lines together, and only with the glossary.
+  active_window_quarters: 4
+  active_definition_version: 1
+
+models:
+  corvane:
+    +schema: analytics

@@ -1,0 +1,28 @@
+# A skeleton of the same pipeline as a GitHub Actions workflow. It has NOT been run on GitHub: it shows where the stages
+# of lab04_pipeline.py go when the repository is on GitHub. The three services are the containers of docker-compose.yml.
+name: semantic-ci
+on:
+  pull_request:
+    paths: ["glossary.json", "semantic_model.json", "dbt/**", "graph/**", "docs/**", "policy/**", "eval/**", "authz/**"]
+jobs:
+  pipeline:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - name: Start GraphDB, PostgreSQL and Open Policy Agent
+        run: docker compose up -d --wait
+      - name: Install packages
+        run: pip install -r requirements.txt
+      - name: Build the sources
+        run: python setup_lab.py --rebuild
+        env:
+          EMBED_PROVIDER: local
+          PLANNER: rules
+      - name: Run the pipeline (exit code 1 fails the pull request)
+        run: python lab04_pipeline.py
+        env:
+          EMBED_PROVIDER: local
+          PLANNER: rules

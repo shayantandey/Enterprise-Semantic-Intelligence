@@ -1,0 +1,36 @@
+version: 2
+models:
+  - name: customer_status
+    description: Status of every customer under the approved definition of an active customer (glossary term GT-ACTIVECUST).
+    config:
+      contract:
+        enforced: true          # a data contract: dbt refuses to build the table if a column or its type differs from this list
+    columns:
+      - name: customer_key
+        data_type: text
+        constraints:
+          - type: not_null
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: source('wh', 'dim_customer')
+                field: customer_key
+      - name: customer_name
+        data_type: text
+      - name: country
+        data_type: text
+      - name: region
+        data_type: text
+        data_tests:
+          - not_null
+      - name: segment
+        data_type: text
+      - name: last_invoice_quarter
+        data_type: text
+      - name: status
+        data_type: text
+        # TODO: add a data_tests list to the status column with two tests: not_null, and accepted_values with the values active and dormant. Copy the form of customer_key above: "data_tests:" at this indentation, each test two spaces deeper, and the values under "arguments:"
+      - name: definition_version
+        data_type: integer

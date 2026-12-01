@@ -1,0 +1,23 @@
+# SHACL shapes for the lab's graph, checked by the pipeline with pySHACL before a change is shipped.
+# A shape states what every node of a class must look like. The pipeline fails when any node violates a shape.
+@prefix sh: <http://www.w3.org/ns/shacl#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix ph: <https://example.org/pharma#> .
+@prefix shape: <https://example.org/shape/> .
+
+shape:CustomerShape a sh:NodeShape ;
+    sh:targetClass ph:Customer ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:string ;
+                  sh:message "A customer needs exactly one name." ] ;
+    sh:property [ sh:path ph:region ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:in ( "Europe" "India" "North America" "Rest of world" ) ;
+                  sh:message "A customer needs exactly one region from the governed list." ] ;
+    # TODO: one property shape for ph:customerStatus, in the form of the two above: exactly one value (sh:minCount 1, sh:maxCount 1), and it must be "active" or "dormant" (sh:in), with a sh:message. End it with " ;" because another property follows.
+    sh:property [ sh:path ph:definitionVersion ; sh:minCount 1 ; sh:maxCount 1 ; sh:datatype xsd:integer ;
+                  sh:message "A customer's status needs the version of the definition it was computed under." ] .
+
+shape:SupplierShape a sh:NodeShape ;
+    sh:targetClass ph:Supplier ;
+    sh:property [ sh:path rdfs:label ; sh:minCount 1 ; sh:maxCount 1 ;
+                  sh:message "A supplier needs exactly one name." ] .

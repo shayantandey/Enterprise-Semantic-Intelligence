@@ -1,0 +1,5 @@
+# Which customers are dormant, that is, on the customer master and not active? Stated facts, copied from the warehouse model.
+# area: customers    parameters: none
+SELECT ?customer ?name ?region ?version WHERE {
+  GRAPH g:customers { ?customer a ph:Customer ; rdfs:label ?name ; ph:customerStatus "dormant" ; ph:region ?region ; ph:definitionVersion ?version . }
+} ORDER BY ?name

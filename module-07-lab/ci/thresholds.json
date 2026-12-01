@@ -1,0 +1,9 @@
+{
+  "note": "The gates of the pipeline. 'min' and 'max' are shares between 0 and 1 of k out of n. The values are the course's default acceptance thresholds.",
+  "authorization_tests":  {"min": 1.0, "min_n": 40, "why": "any failure blocks a release, and fewer than 40 tests is not the agreed suite"},
+  "metric_correctness":   {"min": 1.0, "why": "a number equals the semantic layer's calculation or it is wrong"},
+  "change_set":           {"min": 1.0, "why": "every question about the changed definition gives the approved value"},
+  "citation_correctness": {"min": 0.95, "why": "course threshold"},
+  "false_answers":        {"max": 0.05, "why": "course threshold: insufficient-evidence questions that were answered"},
+  "false_refusals":       {"max": 0.10, "why": "course threshold: answerable questions that got no answer"}
+}
