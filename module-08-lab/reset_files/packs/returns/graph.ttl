@@ -1,0 +1,9 @@
+@prefix ph: <https://example.org/pharma#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix rv: <https://example.org/pharma/return-review/> .
+
+# Facts of the returns domain, invented for this course. The installer loads them into the named graph g:returns.
+rv:RV-01 a ph:ReturnReview ; ph:productFamily "Injectables" ; ph:region "Europe" ; ph:openedOn "2026-08-12"^^xsd:date ; rdfs:comment "Vial breakage reported by three hospital groups" .
+rv:RV-02 a ph:ReturnReview ; ph:productFamily "Oral solids" ; ph:region "India" ; ph:openedOn "2026-05-04"^^xsd:date ; ph:closedOn "2026-07-01"^^xsd:date ; rdfs:comment "Blister pack misprint, one lot" .
+rv:RV-03 a ph:ReturnReview ; ph:productFamily "Injectables" ; ph:region "North America" ; ph:openedOn "2026-10-02"^^xsd:date ; rdfs:comment "Cold chain excursion on two shipments" .

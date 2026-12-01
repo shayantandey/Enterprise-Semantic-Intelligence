@@ -1,0 +1,42 @@
+{
+ "note": "Control values signed off by the owner of the domain. The installer compares your metric with them.",
+ "values": [
+  {
+   "request": {
+    "metric": "return_rate",
+    "filters": {
+     "quarter": [
+      "2026-Q3"
+     ]
+    }
+   },
+   "value": 3.5
+  },
+  {
+   "request": {
+    "metric": "return_rate",
+    "filters": {
+     "region": [
+      "Europe"
+     ],
+     "quarter": [
+      "2026-Q3"
+     ]
+    }
+   },
+   "value": 3.1
+  },
+  {
+   "request": {
+    "metric": "return_rate",
+    "filters": {
+     "product_family": [
+      "Injectables"
+     ]
+    }
+   },
+   "value": 3.4
+  }
+ ],
+ "graph_rows": 2
+}

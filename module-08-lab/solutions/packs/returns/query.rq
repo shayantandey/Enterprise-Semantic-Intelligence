@@ -1,0 +1,8 @@
+# Return reviews that are open, with the product family, the region and the reason.
+# area: returns    parameters: none
+# words: return review, return reviews, under review
+# sentence: {family} in {region} has been under return review since {openedOn}: {reason}.
+SELECT ?review ?family ?region ?openedOn ?reason WHERE {
+  GRAPH g:returns { ?review a ph:ReturnReview ; ph:productFamily ?family ; ph:region ?region ; ph:openedOn ?openedOn ; rdfs:comment ?reason .
+                    FILTER NOT EXISTS { ?review ph:closedOn ?c } }
+} ORDER BY ?openedOn

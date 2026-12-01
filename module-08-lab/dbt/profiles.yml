@@ -1,0 +1,13 @@
+# Connection of dbt to the lab's PostgreSQL container. The values can be overridden with environment variables.
+corvane:
+  target: lab
+  outputs:
+    lab:
+      type: postgres
+      host: "{{ env_var('LAB_PGHOST', 'localhost') }}"
+      port: "{{ env_var('LAB_PGPORT', '5438') | int }}"
+      user: lab
+      password: lab
+      dbname: corvane
+      schema: public
+      threads: 1

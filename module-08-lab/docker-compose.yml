@@ -1,0 +1,38 @@
+# Module 7 lab: three containers. GraphDB holds the supply graph, PostgreSQL holds the warehouse, the document index and
+# the audit tables, and Open Policy Agent (OPA) is the policy decision point.
+# Start: docker compose up -d      Stop: docker compose stop      Remove with data: docker compose down -v
+services:
+  graphdb:
+    image: ontotext/graphdb:10.8.14
+    container_name: esi8-graphdb
+    ports:
+      - "7208:7200"          # host port 7208, so the containers of Modules 4 and 6 can keep their ports
+    environment:
+      GDB_JAVA_OPTS: "-Xmx2g"
+    volumes:
+      - graphdb8-home:/opt/graphdb/home
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: esi8-pg
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab
+      POSTGRES_DB: corvane
+    ports:
+      - "5438:5432"          # host port 5438
+    volumes:
+      - pg8-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lab -d corvane"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  opa:
+    image: openpolicyagent/opa:1.22.4-static
+    container_name: esi8-opa
+    command: ["run", "--server", "--addr", ":8181", "--log-level", "error"]
+    ports:
+      - "8188:8181"          # host port 8188. The lab sends the policy and its data to OPA over this port; nothing is mounted
+volumes:
+  graphdb8-home:
+  pg8-data:

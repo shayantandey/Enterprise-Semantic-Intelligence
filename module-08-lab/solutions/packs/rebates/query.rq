@@ -1,0 +1,8 @@
+# Rebate agreements in force, with the customer segment, the region and the tier.
+# area: rebates    parameters: none
+# words: rebate agreement, rebate agreements, rebate tier
+# sentence: {segment} customers in {region} have a rebate agreement at {tier} percent of gross, valid until {validUntil}.
+SELECT ?agreement ?segment ?region ?tier ?validUntil WHERE {
+  GRAPH g:rebates { ?agreement a ph:RebateAgreement ; ph:customerSegment ?segment ; ph:region ?region ; ph:tierPercent ?tier ; ph:validUntil ?validUntil .
+                    FILTER (?validUntil >= "2026-11-01"^^xsd:date) }
+} ORDER BY ?region ?segment

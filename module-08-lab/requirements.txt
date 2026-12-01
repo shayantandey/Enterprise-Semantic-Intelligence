@@ -1,0 +1,10 @@
+langgraph==1.2.24
+pydantic>=2.9
+psycopg[binary]==3.3.9
+openai==3.53.0
+fastembed==0.9.1
+numpy>=2.1
+dbt-core==1.12.7
+dbt-postgres==1.11.0
+pyshacl==0.40.2
+cryptography==50.0.2

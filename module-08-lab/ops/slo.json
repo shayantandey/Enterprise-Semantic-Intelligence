@@ -1,0 +1,15 @@
+{
+  "note": "Service level objectives of the lab's assistant. The readiness sheet you write in lab 6 states them, their owners and what happens when one is missed.",
+  "freshness_hours": {
+    "warehouse": 24,
+    "dbt: customer_status": 24,
+    "graph: network": 24,
+    "graph: quality": 24,
+    "graph: contracts": 24,
+    "graph: customers": 24,
+    "document index": 24
+  },
+  "index_out_of_step_documents": 0,
+  "latency_p95_seconds": {"single": 10, "composed": 20},
+  "availability_percent": 99.5
+}

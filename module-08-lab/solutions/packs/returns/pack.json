@@ -1,0 +1,57 @@
+{
+  "domain": "returns",
+  "owner": "Head of Customer Service",
+  "tables": [
+    "wh.invoices",
+    "wh.credit_notes"
+  ],
+  "term": {
+    "id": "GT-RETURNRATE",
+    "label": "Return rate",
+    "definition": "Credit notes issued for returned goods as a percentage of the gross invoiced amount, for the same region, product family and quarter.",
+    "owner": "Head of Customer Service",
+    "steward": "Farid Khan",
+    "version": 1,
+    "approved_on": "2026-11-01"
+  },
+  "metric": {
+    "name": "return_rate",
+    "label": "Return rate",
+    "unit": "percent",
+    "domain": "returns",
+    "owner": "Head of Customer Service",
+    "glossary_term": "GT-RETURNRATE",
+    "version": 1,
+    "description": "Credit notes issued for returned goods as a percentage of the gross invoiced amount, for the same region, product family and quarter.",
+    "dimensions": [
+      "region",
+      "product_family",
+      "quarter"
+    ],
+    "words": [
+      "return rate",
+      "rate of returns",
+      "returns rate"
+    ],
+    "base": "SELECT i.quarter, d.region, i.product_family, i.gross, COALESCE(c.returns, 0) AS returns FROM (SELECT quarter, country, product_family, SUM(gross_amount) AS gross FROM invoices GROUP BY 1, 2, 3) i LEFT JOIN (SELECT v.quarter, v.country, v.product_family, SUM(n.amount) AS returns FROM credit_notes n JOIN invoices v USING (invoice_id) GROUP BY 1, 2, 3) c USING (quarter, country, product_family) JOIN dim_country d USING (country)",
+    "expression": "100.0 * SUM(returns) / NULLIF(SUM(gross), 0)"
+  },
+  "roles": {
+    "metrics": [
+      "executive",
+      "finance_analyst"
+    ],
+    "graph": [
+      "executive",
+      "finance_analyst"
+    ]
+  },
+  "document": {
+    "doc_id": "STD-RETURNS",
+    "file": "standard.md"
+  },
+  "graph": {
+    "file": "graph.ttl",
+    "query": "open_return_reviews"
+  }
+}

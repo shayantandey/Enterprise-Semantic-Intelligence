@@ -1,0 +1,55 @@
+{
+  "domain": "returns",
+  "owner": "Head of Customer Service",
+  "tables": [
+    "wh.invoices",
+    "wh.credit_notes"
+  ],
+  "term": {
+    "id": "GT-RETURNRATE",
+    "label": "Return rate",
+    "definition": "TODO: one sentence, from the standard in this folder. Say what is divided by what, or what is counted.",
+    "owner": "Head of Customer Service",
+    "steward": "Farid Khan",
+    "version": 1,
+    "approved_on": "2026-11-01"
+  },
+  "metric": {
+    "name": "return_rate",
+    "label": "Return rate",
+    "unit": "percent",
+    "domain": "returns",
+    "owner": "Head of Customer Service",
+    "glossary_term": "GT-RETURNRATE",
+    "version": 1,
+    "description": "TODO: the same sentence as the term's definition",
+    "dimensions": [
+      "region",
+      "product_family",
+      "quarter"
+    ],
+    "words": [
+      "return rate",
+      "rate of returns",
+      "returns rate"
+    ],
+    "base": "TODO: a SELECT that returns one row for each quarter, region and product family with the columns the expression needs. Read the brief.",
+    "expression": "TODO: the aggregate over the base rows"
+  },
+  "roles": {
+    "metrics": [
+      "TODO: the role names the owner decided, from the brief"
+    ],
+    "graph": [
+      "TODO"
+    ]
+  },
+  "document": {
+    "doc_id": "STD-RETURNS",
+    "file": "standard.md"
+  },
+  "graph": {
+    "file": "graph.ttl",
+    "query": "open_return_reviews"
+  }
+}

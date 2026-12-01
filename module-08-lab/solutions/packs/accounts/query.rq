@@ -1,0 +1,7 @@
+# Key accounts, with the region, the account manager and the date of the next review.
+# area: accounts    parameters: none
+# words: key account, key accounts
+# sentence: {name} ({region}) is a key account managed by {manager}, next review on {nextReview}.
+SELECT ?account ?name ?region ?manager ?nextReview WHERE {
+  GRAPH g:accounts { ?account a ph:KeyAccount ; rdfs:label ?name ; ph:region ?region ; ph:accountManager ?manager ; ph:nextReview ?nextReview . }
+} ORDER BY ?nextReview

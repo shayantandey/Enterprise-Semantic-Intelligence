@@ -1,0 +1,9 @@
+@prefix ph: <https://example.org/pharma#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix ka: <https://example.org/pharma/key-account/> .
+
+# Facts of the key accounts domain, invented for this course. The installer loads them into the named graph g:accounts.
+ka:KA-01 a ph:KeyAccount ; rdfs:label "Northgate Hospital Group DE" ; ph:region "Europe" ; ph:accountManager "Lena Vogt" ; ph:nextReview "2026-12-10"^^xsd:date .
+ka:KA-02 a ph:KeyAccount ; rdfs:label "Alder Pharmacy Chain IN" ; ph:region "India" ; ph:accountManager "Rohan Mehta" ; ph:nextReview "2027-01-20"^^xsd:date .
+ka:KA-03 a ph:KeyAccount ; rdfs:label "Meridian Health Distribution US" ; ph:region "North America" ; ph:accountManager "Dana Brooks" ; ph:nextReview "2027-02-14"^^xsd:date .

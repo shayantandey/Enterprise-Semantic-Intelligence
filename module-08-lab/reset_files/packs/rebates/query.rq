@@ -1,0 +1,5 @@
+# Rebate agreements in force, with the customer segment, the region and the tier.
+# area: rebates    parameters: none
+# words: rebate agreement, rebate agreements, rebate tier
+# sentence: {segment} customers in {region} have a rebate agreement at {tier} percent of gross, valid until {validUntil}.
+# TODO: write the SELECT. every ph:RebateAgreement in GRAPH g:rebates whose ph:validUntil is on or after "2026-11-01"^^xsd:date (the lab's today), with ph:customerSegment, ph:region, ph:tierPercent (as ?tier) and ph:validUntil, ordered by ?region and ?segment.

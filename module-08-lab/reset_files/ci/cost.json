@@ -1,0 +1,10 @@
+{
+  "note": "Inputs to the cost per successful answer. With the rules planner and the local embedding model there are no paid tokens, so tokens_in and tokens_out are 0. If you run with a model, put the token counts from your provider's usage page here and the list prices of your model. The compute rate is an assumption you state: replace it with what your machine or cloud instance costs.",
+  "currency": "USD",
+  "tokens_in": 0,
+  "tokens_out": 0,
+  "price_in_per_million": 0.0,
+  "price_out_per_million": 0.0,
+  "compute_per_hour": 0.20,
+  "basis": "an assumed rate for one small virtual machine, stated for the arithmetic and not taken from a price list"
+}

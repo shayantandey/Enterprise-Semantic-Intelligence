@@ -1,0 +1,55 @@
+{
+  "domain": "rebates",
+  "owner": "Head of Pricing",
+  "tables": [
+    "wh.invoices",
+    "wh.rebate_accruals"
+  ],
+  "term": {
+    "id": "GT-REBATERATE",
+    "label": "Rebate rate",
+    "definition": "TODO: one sentence, from the standard in this folder. Say what is divided by what, or what is counted.",
+    "owner": "Head of Pricing",
+    "steward": "Farid Khan",
+    "version": 1,
+    "approved_on": "2026-11-01"
+  },
+  "metric": {
+    "name": "rebate_rate",
+    "label": "Rebate rate",
+    "unit": "percent",
+    "domain": "rebates",
+    "owner": "Head of Pricing",
+    "glossary_term": "GT-REBATERATE",
+    "version": 1,
+    "description": "TODO: the same sentence as the term's definition",
+    "dimensions": [
+      "region",
+      "product_family",
+      "quarter"
+    ],
+    "words": [
+      "rebate rate",
+      "rate of rebates",
+      "rebates as a share"
+    ],
+    "base": "TODO: a SELECT that returns one row for each quarter, region and product family with the columns the expression needs. Read the brief.",
+    "expression": "TODO: the aggregate over the base rows"
+  },
+  "roles": {
+    "metrics": [
+      "TODO: the role names the owner decided, from the brief"
+    ],
+    "graph": [
+      "TODO"
+    ]
+  },
+  "document": {
+    "doc_id": "STD-REBATE",
+    "file": "standard.md"
+  },
+  "graph": {
+    "file": "graph.ttl",
+    "query": "rebate_agreements"
+  }
+}

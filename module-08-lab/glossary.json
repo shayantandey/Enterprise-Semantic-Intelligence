@@ -1,0 +1,96 @@
+{
+  "terms": {
+    "GT-ACTIVECUST": {
+      "name": "Active customer",
+      "version": 2,
+      "definition": "A customer that has been invoiced at least once in the last two complete quarters.",
+      "window_quarters": 2,
+      "owner": "Commercial Operations",
+      "steward": "Kiran Shah",
+      "approved_on": "2026-10-28",
+      "status": "approved"
+    },
+    "GT-NETREV": {
+      "name": "Net revenue",
+      "version": 2,
+      "definition": "Gross invoiced amount less credit notes for returns, less rebate accruals.",
+      "owner": "Group Finance",
+      "steward": "Farid Khan",
+      "approved_on": "2026-01-15",
+      "status": "approved"
+    },
+    "GT-GROSSREV": {
+      "name": "Gross revenue",
+      "version": 1,
+      "definition": "Invoiced amount before returns and rebates.",
+      "owner": "Group Finance",
+      "steward": "Farid Khan",
+      "approved_on": "2024-06-03",
+      "status": "approved"
+    },
+    "GT-PROCSPEND": {
+      "name": "Procurement spend",
+      "version": 1,
+      "definition": "Value of purchase orders placed with suppliers.",
+      "owner": "Group Procurement",
+      "steward": "Priya Nair",
+      "approved_on": "2024-06-03",
+      "status": "approved"
+    },
+    "GT-SPENDSHARE": {
+      "name": "Share of procurement spend",
+      "version": 1,
+      "definition": "A supplier's procurement spend as a percentage of all procurement spend in the same quarters.",
+      "owner": "Group Procurement",
+      "steward": "Priya Nair",
+      "approved_on": "2024-06-03",
+      "status": "approved"
+    },
+    "GT-OTIF": {
+      "name": "On-time-in-full delivery rate",
+      "version": 1,
+      "definition": "Deliveries received on time and in full, as a percentage of all deliveries.",
+      "owner": "Supply Chain",
+      "steward": "Priya Nair",
+      "approved_on": "2024-09-12",
+      "status": "approved"
+    }
+  },
+  "ambiguous_terms": [
+    {
+      "term": "revenue",
+      "unless": [
+        "net revenue",
+        "gross revenue"
+      ],
+      "ask": "Do you mean net revenue (after credit notes and rebates) or gross revenue (the invoiced amount)?"
+    },
+    {
+      "term": "sales",
+      "unless": [
+        "net revenue",
+        "gross revenue",
+        "sales region"
+      ],
+      "ask": "'Sales' is not a governed term. Do you mean net revenue or gross revenue?"
+    },
+    {
+      "term": "customers",
+      "unless": [
+        "active customer",
+        "dormant",
+        "share of customers"
+      ],
+      "ask": "Do you mean active customers (invoiced in the last two complete quarters), dormant customers, or all customers on record?"
+    },
+    {
+      "term": "notice",
+      "unless": [
+        "termination",
+        "contract",
+        "cause"
+      ],
+      "ask": "Which notice do you mean: the notice for termination for cause in the supplier termination policy, or the notice period in a named supplier's contract?"
+    }
+  ]
+}

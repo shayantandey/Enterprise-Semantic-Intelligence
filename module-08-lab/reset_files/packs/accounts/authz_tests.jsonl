@@ -1,0 +1,2 @@
+# Authorization tests for this domain, in the form of authz/tests.jsonl. You write both: P01, kind "cell", for the new metrics domain, and P02, kind "ask", in which a user who is not entitled asks for the metric.
+# TODO: add P01 and P02 as two lines of JSON. Copy the field names from T01 and T37 in authz/tests.jsonl

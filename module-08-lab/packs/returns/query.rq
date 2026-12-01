@@ -1,0 +1,5 @@
+# Return reviews that are open, with the product family, the region and the reason.
+# area: returns    parameters: none
+# words: return review, return reviews, under review
+# sentence: {family} in {region} has been under return review since {openedOn}: {reason}.
+# TODO: write the SELECT. every ph:ReturnReview in GRAPH g:returns that has no ph:closedOn, with ph:productFamily, ph:region, ph:openedOn and rdfs:comment (as ?reason), ordered by ?openedOn. The query open_findings.rq has the same shape.

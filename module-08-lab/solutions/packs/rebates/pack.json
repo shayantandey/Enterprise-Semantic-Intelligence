@@ -1,0 +1,57 @@
+{
+  "domain": "rebates",
+  "owner": "Head of Pricing",
+  "tables": [
+    "wh.invoices",
+    "wh.rebate_accruals"
+  ],
+  "term": {
+    "id": "GT-REBATERATE",
+    "label": "Rebate rate",
+    "definition": "Rebate accruals as a percentage of the gross invoiced amount, for the same region, product family and quarter.",
+    "owner": "Head of Pricing",
+    "steward": "Farid Khan",
+    "version": 1,
+    "approved_on": "2026-11-01"
+  },
+  "metric": {
+    "name": "rebate_rate",
+    "label": "Rebate rate",
+    "unit": "percent",
+    "domain": "rebates",
+    "owner": "Head of Pricing",
+    "glossary_term": "GT-REBATERATE",
+    "version": 1,
+    "description": "Rebate accruals as a percentage of the gross invoiced amount, for the same region, product family and quarter.",
+    "dimensions": [
+      "region",
+      "product_family",
+      "quarter"
+    ],
+    "words": [
+      "rebate rate",
+      "rate of rebates",
+      "rebates as a share"
+    ],
+    "base": "SELECT i.quarter, d.region, i.product_family, i.gross, COALESCE(r.rebates, 0) AS rebates FROM (SELECT quarter, country, product_family, SUM(gross_amount) AS gross FROM invoices GROUP BY 1, 2, 3) i LEFT JOIN (SELECT quarter, country, product_family, SUM(amount) AS rebates FROM rebate_accruals GROUP BY 1, 2, 3) r USING (quarter, country, product_family) JOIN dim_country d USING (country)",
+    "expression": "100.0 * SUM(rebates) / NULLIF(SUM(gross), 0)"
+  },
+  "roles": {
+    "metrics": [
+      "executive",
+      "finance_analyst"
+    ],
+    "graph": [
+      "executive",
+      "finance_analyst"
+    ]
+  },
+  "document": {
+    "doc_id": "STD-REBATE",
+    "file": "standard.md"
+  },
+  "graph": {
+    "file": "graph.ttl",
+    "query": "rebate_agreements"
+  }
+}
