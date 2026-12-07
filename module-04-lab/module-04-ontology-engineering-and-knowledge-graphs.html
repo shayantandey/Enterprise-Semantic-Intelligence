@@ -242,6 +242,15 @@ footer{padding:44px 0 72px;color:var(--muted);font-size:.93rem;border-top:1px so
 .rec{display:block;white-space:pre-wrap;font-family:var(--mono);font-size:.84rem;background:var(--card2);border:1px solid var(--rule2);border-radius:8px;padding:8px 10px;margin:8px 0;overflow-x:auto}
 details.note summary{list-style-position:inside}
 .row.dup{background:var(--biz-t);border-color:var(--biz)}
+
+/* Revised-copy notes and narrow-screen overflow safeguards. */
+.revision-note{margin:0 0 2rem;padding:12px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--card);font-size:.93rem;max-width:64rem}
+.revision-note summary{font-weight:700;cursor:pointer}.revision-note p{max-width:58rem}
+.revision-terms{display:block;margin-top:.4rem;font-size:.9em;color:var(--muted)}
+.tip{max-width:min(340px,calc(100vw - 24px));overflow-wrap:anywhere}
+.tip:not(.show){display:none}
+.rows{overflow-x:auto}.rows>.row{min-width:440px}
+@media(max-width:600px){.revision-note{margin-left:20px;margin-right:20px}.sim-b,.out{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -296,7 +305,7 @@ details.note summary{list-style-position:inside}
 <section class="hero" aria-labelledby="title">
   <div class="line">Enterprise Semantic Intelligence, Module 4 of 8, 5 hours</div>
   <h1 id="title">Ontology engineering and knowledge graphs</h1>
-  <p class="sub">Module 3 defined numbers. This module models how things are connected: which supplier's component goes into which product, made at which plant, shipped to which customer, and during which period. An ontology states those kinds of thing and the rules that hold between them, and a knowledge graph holds the facts.</p>
+  <p class="sub">This module models supply-chain relationships: which supplier provides a component to which plant, which products use it, and which customers received those products. The ontology defines the classes, properties and inference rules. The knowledge graph records the facts, their identifiers and their validity periods.</p>
   <div class="pills">
     <span class="pill">Case study: customers indirectly exposed to a supplier disruption</span>
     <span class="pill">Lab tools: WebProtege, GraphDB in Docker, Python 3.13</span>
@@ -343,13 +352,13 @@ details.note summary{list-style-position:inside}
     </div>
     <figcaption><b>Figure 4.1.</b> The module in one picture. The upper path is the physical graph built in the lab. The lower path is the virtual graph, which stores nothing.</figcaption>
   </figure>
-</section>
+</section><details class="revision-note"><summary>Revised copy: evidence and lab status</summary><p>Editorial and technical review: 6 December 2026. Fictional cases and authored exercises are teaching material. Terminal transcripts, package versions and statements of prior testing are retained from the original author; external lab folders, datasets and sealed sets were not attached and have not been rerun for this revision. Browser checks and their limits are documented in the <a href="change-validation-report.html">change and validation report</a>.</p><p>Primary sources used for targeted checks: <a href="https://www.w3.org/TR/owl2-profiles/">W3C OWL 2 profiles</a>; <a href="https://www.w3.org/TR/shacl/">W3C SHACL validation</a>; <a href="https://www.w3.org/TR/sparql11-query/#negation">SPARQL negation and its two forms</a>; <a href="https://graphdb.ontotext.com/documentation/10.8/shacl-validation.html">GraphDB 10.8 validation configuration</a>.</p></details>
 
 <section class="sec" id="intro" aria-labelledby="intro-h">
   <div class="sec-head"><span class="sec-num">4.0</span><h2 id="intro-h">Questions a metrics layer cannot answer</h2></div>
-  <p class="lede">A regulator places an import alert on a supplier's site. Which customers are affected? No customer buys from that supplier, so no table holds the answer.</p>
+  <p class="lede">A supplier’s manufacturing site is placed under an import alert in the fictional case. To identify potentially affected customers, the analysis must connect supply agreements, components, plants, products and shipments. The answer is not stored directly in a customer record.</p>
   <div class="prose">
-    <p>The answer is a path. The supplier provides a component to a plant under an agreement that is in force today. The plant makes products that contain the component. The products were shipped to customers. A metrics layer aggregates rows of one table by the columns of a few others, and it has no way to say "follow these four relationships, but only where the first is valid on this date and the things at each step are of the right kind".</p>
+    <p>Trace the path from a supplier through an agreement valid on the analysis date, to a plant and component, then to products and shipments. SQL can express these joins. The course uses a graph to make the relationships and their semantics explicit and reusable; its metrics layer is scoped to governed aggregations rather than this path-query interface.</p>
     <p>The reference architecture gives this job to two components. The ontology holds the vocabulary of kinds and relationships and the rules about them, and the knowledge graph holds the facts and answers path questions. Both rest on Module 2: every organization in the graph is identified by its golden key, so a supplier known to the ERP under two vendor numbers is one node.</p>
     <p>The lab domain for this module is medicine supply risk at a fictional manufacturer. The company, its suppliers and customers, and all identifiers are invented.</p>
   </div>
@@ -372,7 +381,7 @@ details.note summary{list-style-position:inside}
   <div class="tbl"><table>
     <thead><tr><th>Minutes</th><th>Segment</th><th>Section</th><th>In the session</th></tr></thead>
     <tbody>
-      <tr><td>0 to 3</td><td>Questions a metrics layer cannot answer</td><td>4.0</td><td>The import alert as the opening question</td></tr>
+      <tr><td>0 to 3</td><td>Path questions outside this course’s metric interface</td><td>4.0</td><td>The import alert as the opening question</td></tr>
       <tr><td>3 to 18</td><td>Thirteen terms</td><td>4.1</td><td>The comparison table and three items of the exercise</td></tr>
       <tr><td>18 to 38</td><td>What an ontology adds; OWL and SHACL</td><td>4.2</td><td>The axiom exercise. The second exercise is self-study.</td></tr>
       <tr><td>38 to 55</td><td>The ontology engineering cycle</td><td>4.3</td><td>Pairs draft two of the four questions of exercise 1</td></tr>
@@ -391,14 +400,14 @@ details.note summary{list-style-position:inside}
     </tbody>
   </table></div>
   <div class="prose">
-    <p>This plan gives the hands-on 140 minutes, where the earlier version of this module gave it 85. The time comes from the teaching segments, which shrink from about 185 minutes to 128. Sections 4.1 to 4.8 therefore work as reading before the session: in class the facilitator covers the tables and figures and one exercise per section, and the other exercises on the page are self-study.</p>
+    <p>The session allocates 140 minutes to hands-on work and 128 minutes to teaching, with the remainder for review and transitions. Read sections 4.1 to 4.8 beforehand. In class, the facilitator uses the tables, figures and one exercise per section; the remaining on-page exercises are self-study.</p>
     <p>Four exercises fall outside the 300 minutes: 4 (version control and CI), 11 (comparison and ADR 3), 12 (refresh and quality metrics) and 13 (the graph from code). Together they are about an hour, and ADR 3 is reviewed at the start of Module 5. A course owner who wants all thirteen exercises in class should add an hour to the module. None of these timings has been tried with a class.</p>
   </div>
 </section>
 
 <section class="sec" id="terms" aria-labelledby="terms-h">
   <div class="sec-head"><span class="sec-num">4.1</span><h2 id="terms-h">Thirteen terms that are often confused</h2></div>
-  <p class="lede">Glossary, taxonomy, ontology and knowledge graph are used as if they were one thing. They are different artefacts, built by different people, and each can do something the one before it cannot.</p>
+  <p class="lede">The following terms describe different artefacts and capabilities. Use the table to distinguish a human-readable definition, a concept hierarchy, formal semantics, a graph of facts and the database that stores it.</p>
   <div class="prose">
     <p>The first seven terms form a progression in which each adds a kind of statement to the one before. The next four are general terms from data management that overlap with them. The last two are kinds of database. The examples in the table come from the lab domain.</p>
   </div>
@@ -414,10 +423,10 @@ details.note summary{list-style-position:inside}
       <tr><td>Knowledge graph</td><td style="font-weight:400">Facts about individual things, stored as a graph and described by an ontology.</td><td style="font-weight:400">Instances. The ontology says what a supplier is. The graph says that Baltic Synthesis is one.</td><td style="font-weight:400">Baltic Synthesis supplies heparin sodium to the Ahmedabad plant from 1 January 2023.</td></tr>
       <tr><td>Semantic model</td><td style="font-weight:400">A model that records meaning as well as structure. The phrase has two common uses.</td><td style="font-weight:400">In BI it means the metric definitions of Module 3. In knowledge engineering it means an ontology. Ask which is meant.</td><td style="font-weight:400">Power BI semantic model; the lab's ontology</td></tr>
       <tr><td>Data model</td><td style="font-weight:400">A description of data at conceptual, logical or physical level.</td><td style="font-weight:400">It describes how data is organised for storage and processing. An ontology describes the domain and can be mapped to several data models.</td><td style="font-weight:400">The warehouse's tables for vendors, agreements and shipments</td></tr>
-      <tr><td>Schema</td><td style="font-weight:400">The structure a particular store enforces.</td><td style="font-weight:400">It is tied to one system and it rejects data that does not fit. It carries little meaning beyond names and types.</td><td style="font-weight:400">CREATE TABLE supply_agreements (...)</td></tr>
+      <tr><td>Schema</td><td style="font-weight:400">The structure a particular store enforces.</td><td style="font-weight:400">A store enforces its configured schema and constraints. These may encode business rules, but do not automatically supply a shared domain interpretation.</td><td style="font-weight:400">CREATE TABLE supply_agreements (...)</td></tr>
       <tr><td>Metadata</td><td style="font-weight:400">Data about data. Module 2 listed six kinds.</td><td style="font-weight:400">It describes datasets. A knowledge graph describes the things the datasets are about.</td><td style="font-weight:400">The owner, lineage and freshness of the shipments table</td></tr>
       <tr><td>Graph database</td><td style="font-weight:400">A database that stores nodes and relationships and queries them by traversal.</td><td style="font-weight:400">A storage engine. It can hold a knowledge graph, and it can also hold a graph with no ontology at all.</td><td style="font-weight:400">GraphDB, Neo4j</td></tr>
-      <tr><td>Vector database</td><td style="font-weight:400">A database that stores embeddings and returns the items nearest to a query.</td><td style="font-weight:400">Similarity, with no relationships and no logic. Its answers are probabilistic. Module 5 uses one for retrieval.</td><td style="font-weight:400">The passages of a disruption notice, found by a question about heparin</td></tr>
+      <tr><td>Vector database</td><td style="font-weight:400">A database that stores embeddings and returns the items nearest to a query.</td><td style="font-weight:400">Similarity search ranks items by an embedding distance. That operation does not establish business relationships or logical entailment; some products also support metadata and hybrid queries. Module 5 evaluates retrieval quality.</td><td style="font-weight:400">The passages of a disruption notice, found by a question about heparin</td></tr>
     </tbody>
   </table></div>
   <figure class="fig">
@@ -437,7 +446,7 @@ details.note summary{list-style-position:inside}
     <figcaption><b>Figure 4.2.</b> Seven of the thirteen terms as a progression. A glossary or a taxonomy is enough for search and navigation and not enough for the path question in section 4.0.</figcaption>
   </figure>
   <div class="prose">
-    <p>Three distinctions are worth stating outright. A glossary and an ontology can cover the same concepts, and the glossary is for people to read while the ontology is for a machine to reason with, so an organization needs both and should link them: each class in the lab ontology would carry the identifier of its glossary term.</p>
+    <p>A glossary and an ontology may cover the same concepts. The glossary records approved definitions for people; the ontology expresses selected semantics for processing and inference. Link them by stable term identifiers so that a business-definition change triggers review of dependent classes and properties.</p>
     <p>A graph database is a product and a knowledge graph is content, so buying the first does not produce the second. And a vector database finds text that resembles a question, which is a different operation from following stated relationships. Module 5 covers retrieval over documents, and Module 6 combines it with the graph and keeps the two kinds of result labelled.</p>
   </div>
   <div class="sim" id="sim-terms">
@@ -450,7 +459,7 @@ details.note summary{list-style-position:inside}
   <div class="sec-head"><span class="sec-num">4.2</span><h2 id="adds-h">What an ontology adds over a graph schema</h2></div>
   <p class="lede">A graph schema says which labels and relationship types exist. An ontology also says what follows from them.</p>
   <div class="prose">
-    <p>A schema for the lab graph would list node types such as Supplier, Hospital and Shipment, and relationship types such as "to customer". It can require that a shipment has a customer. It cannot say that a hospital is a customer, so a query for customers has to list every customer type, and a new type added next year is missed by every query written before it. An <button class="kw" data-k="ontology">ontology</button> written in <button class="kw" data-k="owl">OWL</button>, the W3C Web Ontology Language, states such rules once, as axioms, and a reasoner applies them.</p>
+    <p>An <button class="kw" data-k="owl">OWL</button> <button class="kw" data-k="ontology">ontology</button> can state Hospital as a subclass of Customer, allowing a reasoner to infer that a hospital is a customer. A basic label-and-relationship schema may require queries to enumerate the relevant labels, although graph products differ in their schema and inference support. Choose the required semantics explicitly rather than assuming the data-model family determines every capability.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>What OWL adds</th><th>Axiom in the lab ontology</th><th>What a reasoner derives</th></tr></thead>
@@ -515,26 +524,26 @@ ph:Medicine rdfs:subClassOf
     [ a owl:Restriction ; owl:onProperty ph:contains ; owl:someValuesFrom ph:ActiveIngredient ] .</pre></div>
   <div class="prose">
     <p>From the first axiom and the fact that a product contains heparin sodium, an active ingredient, a reasoner derives that the product is a medicine. OWL 2 RL includes this rule. From the second axiom and a medicine with no ingredient recorded, a full OWL reasoner concludes that an ingredient exists and is not yet known. It does not report an error, and it cannot name the ingredient. OWL 2 RL leaves this direction out, because a rule can only add triples about nodes that are already in the graph, so an RL store derives nothing from it.</p>
-    <p>If the intent is "reject a medicine with no active ingredient", neither axiom does that. It is a SHACL shape with <code>sh:minCount 1</code>, as the next subsection explains. Stating both directions together, with <code>owl:equivalentClass</code>, defines the class: a medicine is exactly a thing that contains an active ingredient. Cardinality restrictions behave in the same spirit. "At most one supplier", given two suppliers, leads a reasoner to conclude that the two are the same organization.</p>
+    <p>To reject a medicine with no recorded active ingredient, use a SHACL minCount constraint and an enforced validation gate. OWL existential restrictions describe what must exist; they do not act as missing-field checks. With a suitable object-property maximum-cardinality axiom of one, two named fillers may be inferred equal rather than rejected. If they are also asserted different, the ontology is inconsistent.</p>
     <p>The lab's restriction is of a third kind, a value restriction used as a definition. In exercise 3 you state in WebProtege that <code>CriticalProduct</code> is equivalent to <code>Product and (critical value true)</code>. OWL 2 RL supports this in both directions, and GraphDB derives that the four products whose critical flag is true are critical products, although no load says so.</p>
   </div>
   <h3>OWL axioms and SHACL shapes</h3>
   <div class="prose">
-    <p>OWL and <button class="kw" data-k="shacl">SHACL</button>, the W3C Shapes Constraint Language, both look like rules about data, and they do opposite things. An OWL axiom is a premise: given the data, it adds conclusions. A SHACL shape is a test: given the data, it reports what is missing or wrong. The difference comes from two assumptions about missing information.</p>
-    <p>OWL reasons under the <button class="kw" data-k="openworld">open-world assumption</button>: a statement that is absent is treated as unknown and is never assumed false. If a shipment has no customer, OWL does not complain. It concludes nothing, or, given the right axiom, it concludes that a customer exists and is not yet recorded. SHACL checks under a closed-world reading: the graph is taken as complete, so a shipment with no customer is a violation.</p>
+    <p>OWL axioms and <button class="kw" data-k="shacl">SHACL</button> shapes serve different purposes. OWL specifies logical consequences of the data and ontology. SHACL validates a selected data graph against constraints. A system may use both, and its entailment configuration determines which inferred facts the validator sees.</p>
+    <p>OWL uses the <button class="kw" data-k="openworld">open-world assumption</button>: missing statements are not automatically false. A missing customer link therefore need not cause an inconsistency. A SHACL minCount constraint checks whether the selected graph contains a required value. SHACL validates the graph supplied to it; it does not claim that the enterprise’s entire knowledge is complete.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>The rule</th><th>As an OWL axiom</th><th>As a SHACL shape</th></tr></thead>
     <tbody>
       <tr><td style="font-weight:400">What a shipment is sent to is a customer</td><td style="font-weight:400"><code>rdfs:range ph:Customer</code>. A shipment sent to a plant makes the plant a customer. The mistake is absorbed, unless a disjointness axiom exposes it.</td><td style="font-weight:400"><code>sh:class ph:Customer</code>. A shipment sent to a plant is reported, provided the validator sees only what was stated. The paragraphs below explain the proviso.</td></tr>
       <tr><td style="font-weight:400">An agreement has exactly one supplier</td><td style="font-weight:400">A cardinality restriction. Two suppliers on one agreement are concluded to be the same organization.</td><td style="font-weight:400"><code>sh:minCount 1 ; sh:maxCount 1</code>. Two suppliers, or none, are reported.</td></tr>
-      <tr><td style="font-weight:400">A GTIN has 14 digits</td><td style="font-weight:400">Not what OWL is for.</td><td style="font-weight:400"><code>sh:pattern "^[0-9]{14}$"</code></td></tr>
+      <tr><td style="font-weight:400">A GTIN has 14 digits</td><td style="font-weight:400">OWL datatype restrictions can express lexical constraints in supported profiles. The lab uses SHACL to validate the GTIN representation.</td><td style="font-weight:400"><code>sh:pattern "^[0-9]{14}$"</code></td></tr>
       <tr><td style="font-weight:400">A hospital is a customer</td><td style="font-weight:400"><code>rdfs:subClassOf</code>. Every hospital is found by a query for customers.</td><td style="font-weight:400">Not what SHACL is for. A shape could check that each hospital is also typed as a customer, which pushes the work onto every load.</td></tr>
     </tbody>
   </table></div>
   <div class="prose">
     <p>Use OWL for what is true of the domain and should be derived, and SHACL for what the data must satisfy before it is accepted. When both run in one system, the order in which they run decides what a shape can catch, and tools differ. A standalone validator such as pySHACL checks the triples as stated unless told otherwise. GraphDB derives first and validates the result, which the lab shows twice.</p>
-    <p>The lab's shapes say that the component of a supply agreement must be a <code>ph:Component</code>, written with <code>sh:class</code>, and the ontology says that the range of <code>ph:component</code> is Component. A faulty batch names a component that does not exist. GraphDB accepts that statement, because the range axiom has already typed the unknown node as a component by the time the shape looks at it. A class constraint on a property that has a range axiom for the same class cannot fail in such a store, whatever node the value is. The working shape tests something a load has to state: every component must have a name.</p>
+    <p>The lab constrains an agreement’s component with <code>sh:class</code> <code>ph:Component</code> and also declares <code>ph:component</code> as the property’s range. If inference supplies that type before validation, an unknown component IRI can pass the class check. Require a mastered identifier or approved reference-data membership where existence in the component master matters. The lab’s name constraint catches its planted missing-name case, but a name alone does not prove master-data membership.</p>
     <p>The same order also helps. A vendor with no golden key enters the batch as a bare node. The range of <code>ph:supplier</code> makes it a supplier and so an organization, the organization shape then applies to it, and it is rejected for having no golden key and no name. Write shapes with the reasoner in mind: target classes freely, since inference widens the targets, and constrain stated values such as keys, names, dates and counts.</p>
     <p>ShEx, a shape language published by a W3C Community Group, covers similar ground to SHACL. The W3C Data Shapes Working Group has published working drafts of SHACL 1.2 since 2025, including a rules part that derives triples, which narrows the gap between validation and inference. The lab uses SHACL Core as standardised in 2017.</p>
   </div>
@@ -567,7 +576,7 @@ ph:Medicine rdfs:subClassOf
   <h3>Competency questions</h3>
   <div class="prose">
     <p>A <button class="kw" data-k="cq">competency question</button> is a question the graph must be able to answer. Gruninger and Fox introduced the term in 1995 for the TOVE enterprise ontology, and it is still the usual way to scope an ontology. Each question names the classes and properties the ontology needs, and the set of questions is the acceptance test: the ontology is finished for this release when every question has a query that returns a checked answer.</p>
-    <p>A usable question has three properties. It can be answered with a list of things or with yes or no. It names a time wherever time matters. And two people would agree on whether a given answer is right. "How resilient is our supply chain?" fails all three. "Which components have a single supplier today?" passes.</p>
+    <p>For these exercises, specify the expected result form, the analysis date when relevant, and a checkable answer. "How resilient is our supply chain?" needs an agreed measure before it can be tested. "Which components have a single approved supplier on 1 November 2026?" identifies a population and a time. Competency questions can also request counts or other structured results.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>No.</th><th>Competency question for the lab</th><th>What it requires of the ontology</th></tr></thead>
@@ -592,12 +601,12 @@ ph:Medicine rdfs:subClassOf
   <h3>Conceptualisation and design</h3>
   <div class="prose">
     <p>Conceptualisation is done on a whiteboard with the people who know the domain. List the nouns and verbs in the competency questions, decide which nouns are kinds of thing and which are individual things, and draw the relationships. Two decisions in the lab ontology show what this step settles.</p>
-    <p>The first is whether "supplier" is a kind of organization or a role an organization plays. The lab makes Supplier a subclass of Organization, which is simple and adequate while no organization is both a supplier and a customer. If one were, a role-based design would be needed. The second decision is how to record that a supplier supplies a component to a plant during a period. A single relationship links two things, and this fact has five parts, so the ontology has a class, SupplyAgreement, whose instances carry them. Section 4.6 returns to this.</p>
+    <p>The lab models Supplier as a subclass of Organization. An organization may also be a Customer unless the ontology makes those classes disjoint; overlapping roles do not by themselves require a separate role model. Use a role or agreement entity when the role has its own dates, context or attributes. SupplyAgreement serves that purpose for a supplier, component, plant and validity period.</p>
     <p>Design turns the whiteboard into classes and properties in an editor. Protege, from Stanford University, is the usual free editor. It comes as a desktop application and as WebProtege, a browser-based version built for several people to work on one ontology, which the lab uses and section 4.10 describes. Either saves the ontology as a file that goes into version control. The lab's finished ontology is 195 triples of Turtle: 16 classes and 21 properties of its own, each with a label and a comment, and three classes taken from GS1 and schema.org.</p>
   </div>
   <h3>Vocabulary reuse</h3>
   <div class="prose">
-    <p>Where a published vocabulary already defines a term, reusing it means other organizations' data and tools understand yours. Three vocabularies are named in the syllabus.</p>
+    <p>Reuse a published term when its documented meaning fits the intended use. Shared identifiers support exchange, but they do not establish that two organizations interpret every attribute or population identically. The syllabus names three candidate vocabularies.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>Vocabulary</th><th>Maintained by</th><th>Covers</th><th>Use in this lab</th></tr></thead>
@@ -609,12 +618,12 @@ ph:Medicine rdfs:subClassOf
   </table></div>
   <div class="prose">
     <p>There are three ways to reuse a term. Use it directly, as the lab does with <code>schema:name</code>. Declare your class a subclass of it, as with <code>gs1:Product</code>, which keeps your own definition and inherits theirs. Or declare the two equivalent, which commits you to everything their ontology says about the term. Prefer the first two. FIBO is a large formal ontology, and importing a module brings in its axioms, which can produce inferences nobody expected. Schema.org sits at the other extreme: it describes its properties with <code>schema:domainIncludes</code> and <code>schema:rangeIncludes</code>, which carry no formal semantics, so a reasoner derives almost nothing from it.</p>
-    <p>The GS1 vocabulary itself states that <code>gs1:Product</code> is an exact match of <code>schema:Product</code>. The lab ontology writes that as an equivalence so that the reasoner can use it, which is a modelling choice made for the exercise.</p>
+    <p>The GS1 vocabulary relates <code>gs1:Product</code> to <code>schema:Product</code> with an exact-match mapping. The lab strengthens that relationship to OWL class equivalence for the exercise. This is an additional modelling commitment, not a consequence of SKOS exactMatch. Review the definitions and resulting inferences before making that commitment in a production ontology.</p>
   </div>
   <h3>Formal constraints, validation and versioning</h3>
   <div class="prose">
     <p>Step 5 writes the axioms of section 4.2 and the shapes that data must satisfy. Step 6 checks the files automatically whenever they change, in continuous integration. Three checks are worth having: the ontology parses; it satisfies its own documentation shapes, which in the lab require a label and a comment on every named class and a domain and range on every property; and every competency question's query still returns its expected answer over a small test graph. In the lab, <code>check.py</code> does the first by loading each file into a scratch GraphDB repository, the pySHACL command in the <code>ci</code> folder does the second, and <code>lab09_competency.py</code> does the third.</p>
-    <p>An ontology is a shared interface, so it is versioned like one. The ontology header carries <code>owl:versionInfo</code> (the lab's seed is 0.3.0 and its worked ontology 0.4.0) and, once published, an <code>owl:versionIRI</code>. Adding a class or property is a compatible change. Removing a term, renaming it, or narrowing a domain or range can change query results and inferences, so it is a breaking change. A retired term is marked <code>owl:deprecated</code> and kept for a stated period, in the same way as a retired metric version in Module 3.</p>
+    <p>Version the ontology as a shared interface. Record <code>owl:versionInfo</code> and, for a published release, <code>owl:versionIRI</code>. A new class, property or axiom can change inference and validation outcomes, so addition is not automatically compatible. Test existing queries, shapes and loads for every change. Keep deprecated IRIs resolvable for a stated transition period; changing a label differs from replacing an IRI.</p>
     <p>Governance decides who may change what. Each class should have an owner, normally the owner of the matching glossary term from Module 2. A change request names the competency question it serves. The data team reviews it for effect on existing queries and loads, and the term's owner approves the meaning. Without an owner for each class, nothing stops two teams from adding near-duplicate classes, and the graph then contains the inconsistency it was built to remove.</p>
     <p>The course design provides a pySHACL job for CI, and a sample is below. A CI runner has no GraphDB, so the job uses pySHACL, an open-source validator. Its <code>pyshacl</code> command was run for this page on the lab's worked ontology and exits with status 0. With the comment removed from one class it names that class and exits with status 1, which is what fails a build. The workflow file around the command was not run.</p>
   </div>
@@ -636,7 +645,7 @@ jobs:
   <div class="sec-head"><span class="sec-num">4.4</span><h2 id="stores-h">RDF stores and labelled property graphs</h2></div>
   <p class="lede">Graph databases come in two families with different data models, query languages and standards. The choice decides whether the ontology of section 4.2 can be used as written.</p>
   <div class="prose">
-    <p>An RDF store holds <button class="kw" data-k="triple">triples</button>: subject, predicate, object. Things and relationship types are named by <button class="kw" data-k="iri">IRIs</button>, which are globally unique, so two graphs built separately can be merged by loading both. A <button class="kw" data-k="lpg">labelled property graph</button> holds nodes with labels and key-value properties, and relationships that have a type and can carry properties of their own. Identifiers are local to the database.</p>
+    <p>An RDF store holds subject–predicate–object <button class="kw" data-k="triple">triples</button>. <button class="kw" data-k="iri">IRIs</button> provide shared names across graphs, but only consistent identifier governance makes them refer to the intended entities; combining graphs can reveal contradictions. A <button class="kw" data-k="lpg">labelled property graph</button> holds labelled nodes and typed relationships with properties. Its identifiers are commonly local, although applications can also store shared global keys.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
@@ -674,9 +683,9 @@ jobs:
     <thead><tr><th>Dimension</th><th>RDF store (GraphDB, Stardog, Amazon Neptune in RDF mode)</th><th>Labelled property graph (Neo4j, Memgraph, Neptune in property graph mode)</th></tr></thead>
     <tbody>
       <tr><td>Standards</td><td style="font-weight:400">W3C recommendations for the data model (RDF), query (SPARQL 1.1), ontology (OWL 2), validation (SHACL) and relational mapping (R2RML). Data moves between stores as files.</td><td style="font-weight:400">GQL became an ISO standard, ISO/IEC 39075, in April 2024. Cypher and openCypher predate it. There is no standard ontology or validation language.</td></tr>
-      <tr><td>Reasoning</td><td style="font-weight:400">Built in. A ruleset is chosen for the repository, and the store derives triples from OWL or RDFS axioms.</td><td style="font-weight:400">None built in. Hierarchies and derived relationships are written into queries or computed by application code.</td></tr>
+      <tr><td>Reasoning</td><td style="font-weight:400">Reasoner support varies by RDF product. In GraphDB, a repository ruleset materialises supported RDFS or OWL consequences.</td><td style="font-weight:400">No general OWL entailment is implied by the property-graph model. Hierarchies and derived relationships may be implemented in queries, plugins or application code.</td></tr>
       <tr><td>Validation on write</td><td style="font-weight:400">SHACL shapes checked when a transaction commits, in stores that support it. A failing transaction is rolled back.</td><td style="font-weight:400">Database constraints: uniqueness, property existence, property type and node keys. In Neo4j the last three need the Enterprise Edition. Shape-style rules across several nodes need a plugin or application code.</td></tr>
-      <tr><td>Interoperability</td><td style="font-weight:400">Global identifiers, shared vocabularies and federated queries across endpoints.</td><td style="font-weight:400">Identifiers are local. Sharing data means agreeing an export format with each partner.</td></tr>
+      <tr><td>Interoperability</td><td style="font-weight:400">Global identifiers, shared vocabularies and federated queries across endpoints.</td><td style="font-weight:400">Database identifiers are commonly local; applications can also maintain global keys. Agree formats, identifiers and relationship semantics for exchange.</td></tr>
       <tr><td>Statements about relationships</td><td style="font-weight:400">Need an intermediate node, as in Figure 4.5. RDF 1.2, a W3C Candidate Recommendation since April 2026, adds triple terms for this.</td><td style="font-weight:400">Native. Any relationship can carry properties.</td></tr>
       <tr><td>Traversal and algorithms</td><td style="font-weight:400">SPARQL property paths test whether a path exists and do not return the path. Graph algorithms are vendor extensions.</td><td style="font-weight:400">Variable-length paths, shortest path and path values are part of the query language. Neo4j's Graph Data Science library adds centrality, community detection and similarity.</td></tr>
       <tr><td>Developer familiarity</td><td style="font-weight:400">SPARQL and Turtle are unfamiliar to most application developers.</td><td style="font-weight:400">Cypher reads like a drawing of the pattern, and client drivers and visual tools are widely used.</td></tr>
@@ -703,7 +712,7 @@ RETURN s.name, p.name ORDER BY s.name, p.name;</pre></div>
   <h3>Choosing</h3>
   <div class="prose">
     <p>Choose an RDF store when the graph must use shared vocabularies, exchange data with other organizations, enforce shapes on write, or derive facts from axioms, and when several teams will each contribute data about the same things. Those are the conditions of this course's reference architecture, which is why the lab follows the RDF model.</p>
-    <p>Choose a property graph when the main workload is traversal and graph algorithms over data one team controls: shortest supply routes, fraud rings, recommendation, network impact analysis with weights on relationships. Its tooling and developer base are larger. The cost is that meaning lives in application code and conventions, and each new consumer has to learn them.</p>
+    <p>Consider a property graph for traversal and graph algorithms when its query language, tooling and operations fit the workload. Document shared identifiers, relationship meanings, constraints and provenance in the model and application. These responsibilities remain necessary in either graph family; product selection alone does not supply them.</p>
     <p>Some organizations run both: an RDF store as the governed source, and a property graph projection, rebuilt on a schedule, for algorithms. That adds a pipeline to operate and a second copy to keep current.</p>
   </div>
   <div class="sim" id="sim-store">
@@ -781,7 +790,7 @@ ORDER BY ?supplierName</pre></div>
   <h3>Loading through golden keys</h3>
   <div class="prose">
     <p>The ERP knows suppliers by vendor number, and the quality system by a different identifier. If the loader minted one node per vendor number, the supplier in Figure 4.6 would be two nodes, each with part of its agreements, and "which components have a single supplier" would give a wrong answer. The loader therefore looks up every source identifier in the crosswalk from Module 2 and builds the IRI from the <button class="kw" data-k="golden">golden key</button>. In the lab, 12 ERP vendor rows become 10 supplier nodes: two rows are one supplier, and one vendor, V-1099, has no golden key and stays out of the graph.</p>
-    <p>Disruption notices are the lab's stand-in for documents. Each was extracted from a PDF or an email by a model, and names its supplier by the quality system's identifier. It goes through the same crosswalk, and it carries the source document and the extraction confidence as provenance, which section 4.6 uses.</p>
+    <p>The lab represents disruption notices as if extracted from PDFs or email. Each names a supplier using a quality-system identifier, which the loader resolves through the crosswalk. The source document and extraction score travel with the notice. Treat the score as model metadata; it is not an independently established probability that the notice is correct.</p>
   </div>
   <div class="code"><div class="hd"><span>Turtle: one supply agreement and one notice in the data graph</span><button class="copy">Copy</button></div><pre>id:AGR-001 a ph:SupplyAgreement ;
     ph:supplier  id:G-SUP-0006 ;      <span class="c-c"># Baltic Synthesis, ERP vendor V-1006</span>
@@ -848,7 +857,7 @@ ph:ComponentShape a sh:NodeShape ; sh:targetClass ph:Component ;
   </div>
   <h3>OWL 2 RL inference</h3>
   <div class="prose">
-    <p>OWL 2 defines three profiles, each a subset of the language that can be computed efficiently in a particular way. <button class="kw" data-k="owlrl">OWL 2 RL</button> is the one that can be implemented as rules of the form "if these triples exist, add this triple", which suits a store that holds a large number of facts. GraphDB applies its ruleset when data is loaded and stores the derived triples beside the stated ones, a method called forward chaining or materialisation. Queries then read derived triples at the same cost as stated ones.</p>
+    <p><button class="kw" data-k="owlrl">OWL 2 RL</button> is designed for rule-based reasoning over RDF data. GraphDB materialises derived triples when loading data, so queries can use them without repeating the derivation. This shifts work to loading and storage; it does not imply identical query costs for all stated and inferred patterns.</p>
     <p>The costs are longer loads, a larger repository, and work on every delete, because a derived triple has to be removed when the facts it rested on are removed.</p>
     <p>The ruleset is a repository setting. GraphDB's form offers RDFS, RDFS-Plus, OWL-Horst, OWL-Max, OWL 2 QL and OWL 2 RL, most with an optimized variant, and a smaller ruleset loads faster. The lab uses "OWL2-RL (Optimized)". From 3,150 loaded statements it derives about 3,000 more, many of them about the ontology itself. With the option "Enable consistency checks" the same ruleset also refuses a write that breaks a disjointness axiom, which exercise 7 tries.</p>
   </div>
@@ -886,7 +895,7 @@ ORDER BY ?plantName ?productName</pre></div>
   </table></div>
   <div class="prose">
     <p><button class="kw" data-k="validtime">Valid time</button> and <button class="kw" data-k="txtime">transaction time</button> answer different questions and both are needed for audit. "Which customers were exposed on 1 November?" is a valid-time question. "Which customers did the report of 1 November show as exposed?" is a transaction-time question, and its answer differs whenever facts about October arrive in November. A store that keeps both is called bitemporal. The lab keeps valid time on every agreement and transaction time per load: a node for each load with the time it ended. It cannot say which load brought which statement, so it is not bitemporal, and that limit is one of the things to state in ADR 3.</p>
-    <p>PROV-O, the W3C provenance ontology from Module 2, supplies the provenance terms. A fact extracted from a document by a model is less certain than a row from the ERP, and the graph should let a query tell them apart. Competency question 8 returns the document and the confidence beside each notice so that a reader can decide how far to rely on it.</p>
+    <p>PROV-O supplies terms for tracing a notice to its source and extraction activity. Reliability depends on the source, extraction checks and approval status; an ERP row is not automatically correct and an extracted statement is not automatically false. Competency question 8 returns the source document and reported extraction score so a reviewer can inspect the evidence.</p>
   </div>
   <h3>Relationship validity periods</h3>
   <div class="prose">
@@ -901,7 +910,7 @@ ORDER BY ?plantName ?productName</pre></div>
     </tbody>
   </table></div>
   <div class="prose">
-    <p>Two conventions keep period logic simple. First, the period is half-open: it includes its start date and excludes its end date, so an agreement valid to 31 March and its successor valid from 31 March never overlap and never leave a gap. The lab's filter is <code>?from &lt;= date &amp;&amp; ?to &gt; date</code>. Second, an agreement with no known end gets the sentinel date 9999-12-31 in place of a missing value. Under the open-world assumption a missing end date means "unknown", and a filter on a missing value silently drops the row. The sentinel keeps every agreement comparable, and the shape in section 4.5 requires it.</p>
+    <p>The lab uses half-open validity periods: valid_from &lt;= analysis_date &lt; valid_to. Adjacent periods can share an end/start boundary without overlap. It uses 9999-12-31 as an explicit open-ended sentinel. A missing SPARQL variable causes a comparison filter not to succeed; that query behaviour, rather than the open-world assumption alone, explains why an unbound end date drops the row.</p>
     <p>Both conventions have a cost. People read "valid to 31 March" as including that day, and under the half-open rule the last day in force is 30 March, so the convention has to be written into the property's definition and shown in reports. The sentinel is a made-up date: any calculation of duration or of the latest end date has to exclude it, and an export to another system has to turn it back into "no end date".</p>
   </div>
   <figure class="fig">
@@ -955,7 +964,7 @@ ORDER BY ?plantName ?productName</pre></div>
   <div class="sec-head"><span class="sec-num">4.7</span><h2 id="virtual-h">Virtual knowledge graphs</h2></div>
   <p class="lede">A virtual knowledge graph stores no triples. It keeps a set of mappings from tables to the ontology and rewrites each SPARQL query into SQL when the query arrives.</p>
   <div class="prose">
-    <p>The approach is called <button class="kw" data-k="obda">ontology-based data access</button>, or OBDA. Its appeal is that there is no copy to load and refresh: the answer reflects the tables as they are at query time. Ontop, an open-source project started at the Free University of Bozen-Bolzano, is the reference implementation, and the course design uses it. Its current stable release is 5.5.0, published on 14 February 2026 under the Apache 2.0 licence. GraphDB bundles Ontop and can host a virtual repository beside physical ones, which is how the lab runs it: GraphDB 10.8.14 contains Ontop 5.1.0.</p>
+    <p><button class="kw" data-k="obda">ontology-based data access</button> (OBDA) maps relational data to a graph view and rewrites supported queries to SQL. It avoids a separately refreshed copy of the mapped facts, but freshness still depends on the source, transaction isolation and any caches. The lab uses Ontop 5.1.0 bundled with GraphDB 10.8.14; check the pinned documentation for its supported features.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
@@ -998,7 +1007,7 @@ source     SELECT a.agreement_id, x.golden_key, a.component_id FROM supply_agree
   <div class="prose">
     <p>The choice between them is a governance question. R2RML mappings can be validated, version-controlled and moved to another engine, including a materialising one that uses the same mappings to produce a physical graph. The native format is quicker to write and read, and ties the mappings to one product. A reasonable practice is to author in whichever the team reads best and keep an R2RML export in the repository.</p>
     <p>Ontop supports RDFS and <button class="kw" data-k="owlql">OWL 2 QL</button> ontologies. QL is the OWL profile designed for query rewriting: it covers class and property hierarchies, domain, range, inverse and disjointness, and leaves out property chains and transitivity. For the lab's questions, the superclass pattern in question 6 would be answered by rewriting if the ontology were given to the engine, and the <code>ph:receives</code> chain in question 7 would not be available. That question would have to be written as a two-step pattern. The lab gives its virtual repository no ontology, and it derives nothing.</p>
-    <p>SPARQL support is narrower too. The Ontop version in the lab refuses <code>FILTER NOT EXISTS</code>, so competency question 4 has to be rewritten with <code>MINUS</code> before it runs on the virtual graph. A query that works on the physical graph is not guaranteed to work on the virtual one.</p>
+    <p>The source module reports that its query using <code>FILTER NOT EXISTS</code> failed on the bundled Ontop setup and was rewritten with <code>MINUS</code>. This is a reported compatibility issue, not a general statement that Ontop lacks negation. The two forms have different variable-binding semantics; compare result sets and edge cases before substituting one for the other.</p>
   </div>
   <h3>Federated SPARQL</h3>
   <div class="prose">
@@ -1040,14 +1049,14 @@ source     SELECT a.agreement_id, x.golden_key, a.component_id FROM supply_agree
   <div class="tbl"><table>
     <thead><tr><th>Criterion</th><th>Physical graph</th><th>Virtual graph</th><th>In the lab (exercise 10)</th></tr></thead>
     <tbody>
-      <tr><td>Query latency</td><td style="font-weight:400">Low and predictable. Path queries run on graph indexes.</td><td style="font-weight:400">Depends on the generated SQL and the source database. Long paths become many-way joins.</td><td style="font-weight:400">Question 1: about 12 ms physical, about 10 seconds virtual. Question 4: about 20 ms and about 2 seconds.</td></tr>
-      <tr><td>Freshness</td><td style="font-weight:400">As of the last load.</td><td style="font-weight:400">As of the query.</td><td style="font-weight:400">After a new agreement is added to the warehouse: 2 rows physical, 3 rows virtual</td></tr>
+      <tr><td>Query latency</td><td style="font-weight:400">Depends on graph size, query shape, indexes, inference settings, caching and concurrent load.</td><td style="font-weight:400">Depends on the generated SQL and the source database. Long paths become many-way joins.</td><td style="font-weight:400">Question 1: about 12 ms physical, about 10 seconds virtual. Question 4: about 20 ms and about 2 seconds.</td></tr>
+      <tr><td>Freshness</td><td style="font-weight:400">As of the last load.</td><td style="font-weight:400">Reflects the source snapshot visible to the query, subject to its isolation and caches.</td><td style="font-weight:400">After a new agreement is added to the warehouse: 2 rows physical, 3 rows virtual</td></tr>
       <tr><td>Operational complexity</td><td style="font-weight:400">A store to run, and a load pipeline with validation, monitoring and reloads.</td><td style="font-weight:400">An engine and mappings to run. Query load lands on the source database, and a schema change there breaks mappings.</td><td style="font-weight:400">Not measurable in a lab of this size</td></tr>
-      <tr><td>Semantic consistency</td><td style="font-weight:400">Shapes enforced on write; OWL 2 RL inference; identifiers reconciled once at load.</td><td style="font-weight:400">No validation on write; OWL 2 QL at most; identifiers reconciled only where each mapping does it.</td><td style="font-weight:400">"Which nodes are organizations?" returns 34 on the physical graph and none on the virtual graph</td></tr>
+      <tr><td>Semantic consistency</td><td style="font-weight:400">Shapes enforced on write; OWL 2 RL inference; identifiers reconciled once at load.</td><td style="font-weight:400">Mapped facts do not pass the physical graph’s write gate. Ontology support is engine-specific; Ontop’s rewriting uses supported OWL 2 QL semantics. Mappings must reconcile identifiers.</td><td style="font-weight:400">"Which nodes are organizations?" returns 34 on the physical graph and none on the virtual graph</td></tr>
     </tbody>
   </table></div>
   <div class="prose">
-    <p>The lab's virtual latency is inflated by its set-up: the warehouse extract is a folder of CSV files, read through an embedded SQL engine with no indexes, on a laptop. A warehouse with indexes would answer far faster, and absolute values from a graph of 3,000 statements say nothing about a production system. What carries over is the direction of each difference and its cause.</p>
+    <p>The reported virtual-query latency comes from this lab’s CSV-backed SQL views on a laptop, without indexes or profiling of the cause. It cannot establish which architecture is faster in production, including the direction of the difference. Compare representative queries on the intended source, with equivalent inference, caching and concurrency settings.</p>
     <p>A virtual graph fits when sources are already clean and keyed consistently, questions are shallow, and freshness to the minute matters. A physical graph fits when questions follow long paths, need RL inference or history, or when data must be checked before anyone can query it. The two can be mixed: reference data and relationships are materialised, and large fact tables such as shipments are left in the warehouse and mapped virtually. ADR 3 in exercise 11 asks you to make this choice for the case and defend it with your measurements.</p>
   </div>
 </section>
@@ -1057,12 +1066,12 @@ source     SELECT a.agreement_id, x.golden_key, a.component_id FROM supply_agree
   <p class="lede">A graph that was correct on the day it was loaded is wrong a week later unless something keeps it current. Operating it takes a refresh process, validation on every load, and a few numbers that someone looks at.</p>
   <h3>Refresh</h3>
   <div class="prose">
-    <p>A full reload rebuilds the graph from the sources on a schedule. It is simple and always consistent with the source, and it is affordable while the graph is small. An incremental load applies only what changed, which needs change capture at the source and care with deletes: when a stated triple is removed, the triples derived from it have to go too. Stores that materialise inferences handle this themselves, at a cost in load time.</p>
+    <p>A full reload rebuilds a graph from a chosen source snapshot. It is simple while the graph is small, but consistency requires a coherent snapshot and a controlled publication step. Incremental loading applies changes and must account for deletes and derived facts. Test the store’s inference retraction behaviour rather than assuming deletion is free.</p>
     <p>History changes what "refresh" means. When an agreement ends, the refresh must set its valid-to date. Deleting it would erase the answer to question 4. The lab's loader builds the graph from tables that already keep ended agreements, so a full reload preserves history. A source that overwrites rows would need the loader to close periods itself.</p>
   </div>
   <h3>Validation on every load</h3>
   <div class="prose">
-    <p>Validation runs on every load, including the hundredth. The shapes are the contract between the people who own the sources and the people who query the graph. Three practices keep rejection from stopping refresh for days. Rejected batches go to a quarantine area with their validation report, and the report is sent to the owner of the source. The report groups violations by shape, so that 267 failures with one cause read as one problem. And shapes carry a severity: a violation blocks the load, and a warning is recorded and lets it through.</p>
+    <p>Validate every load against the active shapes. Quarantine rejected batches with their reports and assign each failure to a source owner. Group repeated violations by cause. Define whether each severity blocks publication: a warning label alone does not decide commit behaviour, and validators may treat warnings differently. Test that policy in the deployed configuration.</p>
     <p>Ontology changes go through the same gate. A new version of the ontology is validated against its documentation shapes, the competency question queries are rerun against a test graph, and only then is it deployed to the store, because a changed axiom changes the derived triples of the whole graph.</p>
   </div>
   <h3>Quality metrics and currency</h3>
@@ -1079,7 +1088,7 @@ source     SELECT a.agreement_id, x.golden_key, a.component_id FROM supply_agree
   </table></div>
   <div class="prose">
     <p><button class="kw" data-k="currency">Currency</button> deserves the most attention because it fails silently. If the shipments feed stopped ten days ago, the exposure query still returns an answer, and that answer omits ten days of customers. Publish the currency of each source with the graph, and have consumers show it. Module 6 has the assistant attach provenance labels to every answer, and the as-of date of the graph belongs among them.</p>
-    <p>These metrics need a target and an owner to be of use. A reasonable start is one row per source in the catalog from Module 2, with its expected refresh interval, and an alert when the newest fact is older than twice that interval.</p>
+    <p>Record an expected refresh interval and an owner for each source. Choose an alert threshold from the question’s business tolerance for stale data; twice the interval is only an illustrative starting point. Track successful load time as well as newest event time, since a quiet source may legitimately have no recent events.</p>
   </div>
 </section>
 
@@ -1126,8 +1135,8 @@ source     SELECT a.agreement_id, x.golden_key, a.component_id FROM supply_agree
     </tbody>
   </table></div>
   <div class="prose">
-    <p>Each answer depends on something this module covered. The supplier is one node because the load went through golden keys, so the notice from the quality system and the agreements from the ERP meet. The customers are found because the ontology types each recipient of a shipment as a customer, for example through the subclass axioms and the range of the shipment property. Zenith Actives is found because ended agreements were kept with their dates. And the 15 customers are a defensible list because every load passed the shapes: each shipment has one product, plant, customer and date, and each organization has a golden key and a name.</p>
-    <p>The graph also has limits that the head of supply chain should hear. The three distributors resell, and the graph does not know to whom, so exposure stops at the distributor. The answer is as current as the last load of shipments. The notice is an extraction with a confidence of 0.93, so a person should read the PDF before anyone calls a customer. And "exposed" here means "received an affected product recently". It says nothing about how much stock each customer holds.</p>
+    <p>The graph joins the notice and agreements through the supplier’s golden key. Inference supplies the customer types needed by the query, and dated agreements retain the former supplier. Passing shapes establishes the tested structural constraints, not completeness of the 15-customer list or correctness of every source fact. Check source coverage, identity links and shipment freshness before using the result.</p>
+    <p>The report stops at three distributors because their onward shipments are absent. Its shipment coverage ends at the last successful load. A reviewer must verify the extracted notice against its PDF; the score 0.93 is not a calibrated assurance of correctness. Here "exposed" means recently received an affected product, not possession of affected stock or a confirmed product defect.</p>
   </div>
   <h3>Discussion questions</h3>
   <div class="prose">
@@ -1219,11 +1228,11 @@ source     SELECT a.agreement_id, x.golden_key, a.component_id FROM supply_agree
   <p class="lede">Thirteen exercises, done in pairs, in which you build every part of a knowledge graph with real tools: competency questions, a vocabulary, an ontology in WebProtege, shapes, a GraphDB repository with inference and validation, the data, queries, a virtual graph, a refresh and a call from code.</p>
   <div class="prose">
     <p>You need three things. Docker, running, because GraphDB runs as a container and is the only container in the lab. A web browser with internet access, for the GraphDB Workbench on your own machine and for WebProtege on Stanford's server. And Python 3.13 with VS Code, for the scripts that load data and check your work. Every script uses only the Python standard library, so nothing is installed with pip. One optional step in exercise 4 installs a package.</p>
-    <p>GraphDB runs as version 10.8.14, from the Docker Hub image <code>ontotext/graphdb:10.8.14</code>, released in May 2026 on the maintained 10.8 line. Its Free edition starts with a built-in licence. Version 11 is the current line: the Docker Hub tag list, read on 17 November 2026, shows 11.5.3 pushed on 16 November 2026. From version 11 every edition, including Free, needs a licence file, which the vendor sends by email on request. The lab uses 10.8.14 so that a class can start without that step. Everything in the lab is standard RDF, SHACL and SPARQL and should behave the same on version 11, which was not tried.</p>
+    <p>The lab pins the Docker image <code>ontotext/graphdb:10.8.14</code>. The original module selected that release to simplify classroom licensing. Confirm image availability, licence requirements and supported features before the session. A newer major version requires a separate compatibility check; standards-based files do not guarantee identical inference, validation or user-interface behaviour.</p>
   </div>
   <div class="note warn">
     <h5><span class="ic">!</span>What was tested for this page</h5>
-    <p>Run, against GraphDB 10.8.14 in Docker on Linux: every Python script in starter and worked form, every check, and every SPARQL query and update printed in exercises 2 and 5 to 13, sent over GraphDB's HTTP interface. The terminal output on this page is copied from those runs. The pySHACL command of exercise 4 was run too.</p>
+    <p>Original author’s reported validation: GraphDB 10.8.14 in Docker on Linux; starter and worked Python scripts, checks, and the SPARQL queries and updates in exercises 2 and 5 to 13 through HTTP; plus the exercise 4 pySHACL command. The terminal transcripts are retained as reported expected outputs. The separate lab folder was not supplied for this revision, so those runs have not been reproduced here.</p>
     <p>Read from the running Workbench and not clicked: the two repository forms, the import dialog and the SPARQL editor's controls. Their menu names and field labels on this page are the Workbench's own. The repositories and imports were made through the REST interface, and queries that the page asks you to paste into the Workbench were sent over HTTP.</p>
     <p>Not run: every step in WebProtege (exercise 3, and steps 2 and 3 of exercise 4), which follow WebProtege's documentation, so button names may differ; the Visual graph step of exercise 9; the way the Workbench displays a refused update; the GitHub Actions workflow; the lab on Windows, macOS or GraphDB 11. The worked files in the <code>solutions</code> folder let you continue if a step does not match.</p>
   </div>
@@ -1614,7 +1623,7 @@ source		SELECT a.AGREEMENT_ID, x.GOLDEN_KEY, a.COMPONENT_ID, a.PLANT_ID, a.VALID
   inference: 'which nodes are organizations?' returns 34 on the physical graph and 0 on the virtual graph
   validation on write: the physical repository rejected the faulty batch in exercise 7; a virtual repository is read-only, so there is no write to check</pre></div>
   <div class="prose">
-    <p>Read the four parts against section 4.7. The ten seconds for question 1 come with this lab's set-up, in which CSV files with no indexes are read for every query. The cause was not profiled. Treat the size of the gap as particular to this lab and its direction as general. The refusal of <code>FILTER NOT EXISTS</code> is a limit of the Ontop engine bundled with GraphDB 10.8.14, version 5.1.0: the script uses <code>queries/cq4_virtual.rq</code>, which writes the negation with <code>MINUS</code>. And the virtual repository returns no organizations because it was given no ontology, and nothing in the mappings states that type.</p>
+    <p>The source module reports a large latency gap on CSV-backed views, but did not profile its cause. Treat that result as specific to the setup. It also reports rewriting cq4 with <code>MINUS</code> after a <code>FILTER NOT EXISTS</code> failure; compare the rewritten query’s results rather than generalising that behaviour to Ontop releases. The virtual repository returns no organizations because the lab supplies neither the ontology nor explicit type mappings for them.</p>
     <p>In testing for this page the virtual repository was created through the REST interface, which is what the script does. The Workbench form in step 1 was opened and its labels read, and the form was not submitted.</p>
   </div>
 
@@ -1698,7 +1707,7 @@ source		SELECT a.AGREEMENT_ID, x.GOLDEN_KEY, a.COMPONENT_ID, a.PLANT_ID, a.VALID
       <tr><td>RDF and property graphs</td><td>RDF stores have W3C standards for reasoning, validation and interchange. Property graphs have properties on relationships, path queries and algorithm libraries. Neo4j with neosemantics exchanges RDF and uses hierarchies at query time, and is not an OWL reasoner.</td></tr>
       <tr><td>Physical graph</td><td>Mint identifiers from golden keys. Validate every load against shapes and reject on violation. Materialise OWL 2 RL inferences. Answer the competency questions in SPARQL. GraphDB validates after it infers, so shapes constrain stated values such as keys, names and dates.</td></tr>
       <tr><td>Temporal semantics</td><td>Valid time says when a fact held, transaction time when the graph learned it, and provenance what source said so. Give relationships half-open validity periods with a sentinel end date, and filter by date in as-of queries.</td></tr>
-      <tr><td>Virtual graph</td><td>Mappings in R2RML or a product's own format rewrite SPARQL to SQL at query time. Data is fresh and nothing is copied. Data quality, inconsistent identifiers and incompatible source semantics pass through unchanged.</td></tr>
+      <tr><td>Virtual graph</td><td>Mappings in R2RML or a native format expose source tables as a graph view. Freshness follows the visible source snapshot. Source quality, identifiers and semantics still require controls and mapping tests.</td></tr>
       <tr><td>Toolchain</td><td>WebProtege is where the ontology is designed and reviewed. GraphDB is where the ontology and the data are stored, validated, reasoned over and queried. The exported file, under version control, connects them.</td></tr>
       <tr><td>Lifecycle</td><td>Refresh without deleting history. Validate on every load and quarantine what fails. Track conformance, identity coverage, completeness, consistency, competency coverage and currency, and publish currency with every answer.</td></tr>
     </tbody>
@@ -1715,7 +1724,7 @@ source		SELECT a.AGREEMENT_ID, x.GOLDEN_KEY, a.COMPONENT_ID, a.PLANT_ID, a.VALID
 
 <section class="sec" id="refs" aria-labelledby="refs-h">
   <div class="sec-head"><span class="sec-num">Ref</span><h2 id="refs-h">References</h2></div>
-  <p class="lede">Sources for the claims in this module, checked in November 2026.</p>
+  <p class="lede">Original source list (author’s November 2026 checks); targeted revision checks are linked above.</p>
   <ol class="refs">
     <li>W3C. "OWL 2 Web Ontology Language Profiles (Second Edition)". W3C Recommendation, 11 December 2012. <a href="https://www.w3.org/TR/owl2-profiles/">w3.org/TR/owl2-profiles</a>. The source for the RL and QL profiles and what each leaves out.</li>
     <li>W3C. "Shapes Constraint Language (SHACL)". W3C Recommendation, 20 July 2017. <a href="https://www.w3.org/TR/shacl/">w3.org/TR/shacl</a>. Shapes, targets, constraint components and the validation report. The working drafts of SHACL 1.2 start from <a href="https://www.w3.org/TR/shacl12-core/">w3.org/TR/shacl12-core</a>.</li>
@@ -1791,7 +1800,7 @@ $("#themeBtn").addEventListener("click",()=>{const next=document.documentElement
 const side=$("#side"),menuBtn=$("#menuBtn");
 menuBtn.addEventListener("click",()=>{const o=side.classList.toggle("open");menuBtn.setAttribute("aria-expanded",String(o));});
 $$("#toc a").forEach(a=>a.addEventListener("click",()=>{side.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");}));
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){side.classList.remove("open");hideTip();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){side.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");hideTip();}});
 
 /* ---------- scrollspy and progress ---------- */
 const links=$$("#toc a");
@@ -1841,13 +1850,15 @@ function showTip(el){const d=G[el.dataset.k];if(!d)return;tip.innerHTML="<b>"+es
   let left=r.left+window.scrollX+r.width/2-tw/2;left=Math.max(12+window.scrollX,Math.min(left,window.scrollX+window.innerWidth-tw-12));tip.style.left=left+"px";
   let top=r.bottom+window.scrollY+8;if(r.bottom+tip.offsetHeight+16>window.innerHeight)top=r.top+window.scrollY-tip.offsetHeight-8;tip.style.top=top+"px";}
 function hideTip(){tip.classList.remove("show");if(tipFor)tipFor.removeAttribute("aria-describedby");tipFor=null;}
+window.addEventListener("resize",()=>{if(tipFor)showTip(tipFor);});
 $$(".kw").forEach(el=>{el.type="button";el.addEventListener("mouseenter",()=>showTip(el));el.addEventListener("mouseleave",hideTip);el.addEventListener("focus",()=>showTip(el));el.addEventListener("blur",hideTip);el.addEventListener("click",e=>{e.preventDefault();if(tipFor===el)hideTip();else showTip(el);});});
 Object.keys(G).sort((a,b)=>G[a][0].localeCompare(G[b][0])).forEach(k=>{const d=document.createElement("div");d.innerHTML="<b>"+esc(G[k][0])+"</b><p>"+esc(G[k][1])+"</p>";$("#gloss").appendChild(d);});
 
 /* ---------- copy ---------- */
 document.addEventListener("click",e=>{const b=e.target.closest(".copy");if(!b)return;const txt=b.closest(".code").querySelector("pre").textContent;
   const done=()=>{const o=b.textContent;b.textContent="Copied";setTimeout(()=>{b.textContent=o;},1400);};
-  try{navigator.clipboard.writeText(txt).then(done,done);}catch(err){done();}});
+  const fallback=()=>{const field=document.createElement("textarea");field.value=txt;field.setAttribute("readonly","");field.style.cssText="position:fixed;left:-9999px";document.body.appendChild(field);field.select();let ok=false;try{ok=document.execCommand("copy");}catch(e){}field.remove();if(ok)done();else{b.textContent="Copy failed";setTimeout(()=>{b.textContent="Copy";},1800);}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,fallback);else fallback();});
 
 
 /* ---------- drill: thirteen terms ---------- */

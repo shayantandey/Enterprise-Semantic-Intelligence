@@ -242,6 +242,15 @@ footer{padding:44px 0 72px;color:var(--muted);font-size:.93rem;border-top:1px so
 .rec{display:block;white-space:pre-wrap;font-family:var(--mono);font-size:.84rem;background:var(--card2);border:1px solid var(--rule2);border-radius:8px;padding:8px 10px;margin:8px 0;overflow-x:auto}
 details.note summary{list-style-position:inside}
 .row.dup{background:var(--biz-t);border-color:var(--biz)}
+
+/* Revised-copy notes and narrow-screen overflow safeguards. */
+.revision-note{margin:0 0 2rem;padding:12px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--card);font-size:.93rem;max-width:64rem}
+.revision-note summary{font-weight:700;cursor:pointer}.revision-note p{max-width:58rem}
+.revision-terms{display:block;margin-top:.4rem;font-size:.9em;color:var(--muted)}
+.tip{max-width:min(340px,calc(100vw - 24px));overflow-wrap:anywhere}
+.tip:not(.show){display:none}
+.rows{overflow-x:auto}.rows>.row{min-width:440px}
+@media(max-width:600px){.revision-note{margin-left:20px;margin-right:20px}.sim-b,.out{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -293,7 +302,7 @@ details.note summary{list-style-position:inside}
 <section class="hero" aria-labelledby="title">
   <div class="line">Enterprise Semantic Intelligence, Module 5 of 8, 4 hours</div>
   <h1 id="title">Semantic retrieval over enterprise content</h1>
-  <p class="sub">Modules 3 and 4 answered questions from tables and from a graph. Most of what an enterprise knows about its own rules is written in documents: policies, procedures, tariffs. This module builds the component that finds the right passage in them, for the person who is allowed to read it, in the version that is in force, and measures how often it succeeds.</p>
+  <p class="sub">This module builds retrieval over enterprise policies, procedures and tariffs. The pipeline must find relevant passages, preserve their document context and versions, and return only content the requester may read. Evaluation then separates finding a plausible passage from finding sufficient, current evidence.</p>
   <div class="pills">
     <span class="pill">Case study: bank product-policy search for contact-centre staff</span>
     <span class="pill">Lab tools: PostgreSQL with pgvector in Docker, Python 3.13, OpenAI embeddings, a local reranker</span>
@@ -342,14 +351,14 @@ details.note summary{list-style-position:inside}
     </div>
     <figcaption><b>Figure 5.1.</b> The module in one picture. The upper row is built in labs 1 to 3. The lower box is labs 4 to 6, where measurement decides which part of the upper row to change.</figcaption>
   </figure>
-</section>
+</section><details class="revision-note"><summary>Revised copy: evidence and lab status</summary><p>Editorial and technical review: 6 December 2026. Fictional cases and authored exercises are teaching material. Terminal transcripts, package versions and statements of prior testing are retained from the original author; external lab folders, datasets and sealed sets were not attached and have not been rerun for this revision. Browser checks and their limits are documented in the <a href="change-validation-report.html">change and validation report</a>.</p><p>Primary sources used for targeted checks: <a href="https://github.com/pgvector/pgvector">pgvector types, filtering and iterative scans</a>; <a href="https://www.postgresql.org/docs/17/textsearch-controls.html#TEXTSEARCH-RANKING">PostgreSQL full-text ranking</a>; <a href="https://www.anthropic.com/research/contextual-retrieval">Anthropic contextual-retrieval experiment</a>.</p></details>
 
 <section class="sec" id="intro" aria-labelledby="intro-h">
   <div class="sec-head"><span class="sec-num">5.0</span><h2 id="intro-h">From facts to passages</h2></div>
   <p class="lede">A contact-centre agent has a customer on the line who wants to close a fixed deposit early. The penalty is in a policy document, in a paragraph that calls it "premature withdrawal". The agent types "penalty for breaking an FD".</p>
   <div class="prose">
-    <p>Nothing in Modules 3 and 4 answers this. The penalty is one sentence in a document, and the question uses none of that sentence's words. The reference architecture of Module 1 gives the job to the retrieval component, which returns passages as evidence for a person or for an answering model.</p>
-    <p>Retrieval over enterprise content differs from retrieval over a public benchmark in four ways, and each has a section here. Documents have versions, and an answer from a superseded version is wrong. Documents have audiences, and a passage shown to the wrong role is a breach. Much of the content is in tables. And the organization has a glossary (Module 2) that says which words mean the same thing, which a general-purpose model does not know.</p>
+    <p>The question and policy use different words for the same action. The course’s retrieval component addresses that vocabulary mismatch and returns passages for a person or answering model. A metric or graph could encode a charge, but the evidence in this exercise remains in the policy document.</p>
+    <p>Four requirements shape the lab: effective document versions, access rights, tables whose cells need headers and context, and business synonyms from the glossary. Public benchmarks may cover some of these; an enterprise deployment must verify all four for its own sources and users.</p>
     <p>The lab bank, Lakemont Bank, is fictional. Its products, charges, forms and policies are invented for this module and are no real bank's terms.</p>
   </div>
   <h3>Learning outcomes</h3>
@@ -404,9 +413,9 @@ details.note summary{list-style-position:inside}
     </tbody>
   </table></div>
   <div class="prose">
-    <p>Similarity is cheap and is all that a vector index computes. Relevance is what users want and can only be established by people, which is why a gold set exists. A set of relevant passages can still be insufficient, as in the table example.</p>
+    <p>A vector index computes similarity, not a verdict that a passage answers the question. Human relevance judgments define the gold set; automated rankers approximate those judgments. Even a relevant passage may omit an exception, date or table cell needed for a complete answer.</p>
     <p>An answer can be faithful to its passages and false, when the passages are out of date: the version 3 answer above quotes its source exactly. And an answer can be true without being faithful, when the model answered from what it learned in training and the passages happened not to contradict it. That last case passes a correctness check today and fails on the day the policy changes.</p>
-    <p>The first three belong to retrieval and are this module's subject. Correctness and faithfulness belong to the answering step and return in Module 6, where an assistant writes answers from metrics, graph facts and passages. The reason to separate them now is diagnostic. When an answer is wrong, the first question is whether sufficient evidence was retrieved. If it was, the fault is in generation. If it was not, no prompt will fix it.</p>
+    <p>This module measures similarity, relevance and evidence sufficiency at retrieval time. Module 6 checks the resulting answer for correctness and faithfulness. Diagnose a wrong answer by inspecting the evidence first. Missing evidence calls for a retrieval or source fix; sufficient evidence shifts attention to generation, interpretation and verification.</p>
     <p>Answer relevance is a sixth term you will meet, in the Ragas framework and elsewhere: whether the answer addresses the question that was asked, regardless of truth. An answer that correctly states the annual fee is irrelevant to a question about the late payment charge.</p>
   </div>
   <figure class="fig">
@@ -453,7 +462,7 @@ details.note summary{list-style-position:inside}
   <p class="lede">Retrieval can only return what ingestion stored. Seven decisions are made before the first question is asked, and most retrieval failures in the lab trace back to one of them.</p>
   <h3>Parsing and chunking</h3>
   <div class="prose">
-    <p>Parsing turns a file into text with its structure kept: title, headings, paragraphs, lists, tables. A <button class="kw" data-k="chunk">chunk</button> is the unit that is embedded, indexed and returned. Its size is a trade. A small chunk gives a precise vector, because it is about one thing, and may leave out the sentence that makes it intelligible. A large chunk carries its context and has a vector that averages several topics. The lab's pipeline makes one chunk per paragraph and keeps, on every chunk, the whole section it came from, so that the choice can be changed at query time (section 5.5).</p>
+    <p>Parsing preserves a file’s headings, paragraphs, lists and tables. A <button class="kw" data-k="chunk">chunk</button> is the unit embedded, ranked and returned; chunking chooses its boundaries. Smaller chunks can isolate a topic but lose its subject or qualification; larger chunks preserve context but may mix topics and exceed model limits. The lab indexes paragraphs and retains their parent sections so that query-time expansion can be evaluated.</p>
     <p>Where the text comes from matters more than the chunking rule. The lab's documents are Markdown with a metadata header, which parses reliably. PDF, scanned forms and slide decks need a layout-aware parser, and its errors (columns read across, headers repeated on every page, tables flattened into a run of numbers) reach the index unnoticed unless a sample of parsed output is read by a person.</p>
   </div>
   <h3>Tables and structured content</h3>
@@ -475,7 +484,7 @@ Total amount due (INR): above 20,000; Charge (INR): 950.</pre></div>
     </tbody>
   </table></div>
   <div class="prose">
-    <p>A range lookup shows the limit of retrieval. Neither search method knows that 12,000 lies between 5,001 and 20,000. Retrieval can return the table, and the reading of it is left to the person or the answering model.</p>
+    <p>Neither lexical matching nor vector similarity executes a reliable numeric range lookup. Search should retrieve the complete table and its conditions. If this is a frequent operational question, parse the ranges into structured rules and test boundary values, rather than relying on the answering model to calculate a fee from prose.</p>
   </div>
   <h3>Metadata enrichment with glossary terms</h3>
   <div class="prose">
@@ -501,9 +510,9 @@ Total amount due (INR): above 20,000; Charge (INR): 950.</pre></div>
   </div>
   <h3>Incremental indexing and deletions</h3>
   <div class="prose">
-    <p>Rebuilding the index for every change costs an embedding call per chunk and, with an approximate index, a rebuild. <button class="kw" data-k="incremental">Incremental indexing</button> embeds only what changed. The lab computes a hash for each chunk from everything that affects retrieval: its search text, its glossary synonyms, its entitlement tags and the name of the embedding model. On a refresh, a chunk whose key and hash are unchanged keeps its vector. A changed or new chunk is embedded. A chunk that the new file no longer produces is deleted. Version 4 of the Gold card policy changes two of nine chunks, so the refresh makes two embedding calls.</p>
+    <p><button class="kw" data-k="incremental">Incremental indexing</button> compares stable chunk keys and hashes, then embeds new or changed retrieval text and deletes removed chunks. The lab’s hash also includes synonyms, entitlement tags and the model name, so some metadata changes trigger re-embedding even when the vector input is unchanged. Approximate indexes generally support updates; their maintenance or rebuild requirements depend on the index and deployment.</p>
     <p>Deletion needs its own path, because a document that is withdrawn sends no new file. The lab reads a list of withdrawn document identifiers and removes their rows. Until it does, the withdrawn festive deposit offer is returned for two gold questions, with a rate the bank no longer pays. A source system that can only say "these are the documents that exist now" is handled by comparing that list with the index and deleting the difference. Where regulation requires proof of removal, a <button class="kw" data-k="tombstone">tombstone</button> row records what was removed and when.</p>
-    <p>The hash includes the model name because vectors from two models cannot be compared. A change of embedding model, or of what is put in front of each chunk before embedding, changes every hash, and the next refresh embeds the whole corpus. Lab 6 shows this when you switch on contextual headers.</p>
+    <p>Record the embedding model, revision, dimension, preprocessing and normalization used by the index. Query and document vectors must occupy a compatible space; equal dimension alone is insufficient. A model or vector-input change normally requires re-embedding. A metadata-only change may require only an index-row update, although the lab’s combined hash takes the simpler re-embedding path.</p>
   </div>
   <div class="sim" id="sim-incr">
     <div class="sim-h"><span class="try">Try it</span><h4>What does a refresh have to embed?</h4></div>
@@ -523,15 +532,15 @@ Total amount due (INR): above 20,000; Charge (INR): 950.</pre></div>
   <div class="tbl"><table>
     <thead><tr><th>Where the filter is applied</th><th>What happens</th><th>Verdict</th></tr></thead>
     <tbody>
-      <tr><td>Inside the query, as a WHERE condition on both searches (the lab)</td><td style="font-weight:400">A chunk the asker may not read is never a candidate. The asker gets the best five permitted chunks.</td><td style="font-weight:400">Use this</td></tr>
+      <tr><td>Inside the query, as a WHERE condition on both searches (the lab)</td><td style="font-weight:400">The database returns only permitted chunks. Approximate index scans may encounter filtered candidates internally; measure recall among the permitted rows.</td><td style="font-weight:400">Use this</td></tr>
       <tr><td>After retrieval, by dropping forbidden results from the top five</td><td style="font-weight:400">The asker gets fewer than five results, sometimes none, and the gaps reveal that something was withheld. Forbidden text has already left the database and may be logged.</td><td style="font-weight:400">Avoid</td></tr>
       <tr><td>In the prompt, by asking the model not to use restricted passages</td><td style="font-weight:400">The restricted text is in the model's input. An instruction is not a control.</td><td style="font-weight:400">Never</td></tr>
       <tr><td>One index per audience</td><td style="font-weight:400">Strong separation. Documents with several audiences are stored several times, and every new audience is a new index to build and refresh.</td><td style="font-weight:400">For hard boundaries such as legal entities</td></tr>
     </tbody>
   </table></div>
   <div class="prose">
-    <p>Three rules make inheritance safe. Fail closed: a document with no audience is refused at ingestion, because a filter cannot exclude a row that has no tag. Propagate changes: when a document's audience is narrowed at the source, its chunks must be retagged at once, so the audience is part of the content hash. And test it: the gold set contains questions asked by a role that may not read the answer, and the expected result is that no restricted chunk comes back. The OWASP Top 10 for LLM Applications lists this class of fault as LLM08:2025, vector and embedding weaknesses, and recommends permission-aware vector stores.</p>
-    <p>With an approximate vector index a filter has a cost. pgvector applies the WHERE condition after the index scan, so a condition that keeps 10 percent of rows leaves about 4 of the 40 candidates the index returns by default. Since version 0.8.0, iterative index scans continue the scan until enough rows pass the filter. Section 5.4 returns to this.</p>
+    <p>Reject a document whose required audience is missing. Propagate audience changes to existing chunks promptly, and test denied-role queries. An empty audience array should match no user under a fail-closed query; it is not inherently unfilterable. The ingestion rejection makes that uncertainty explicit instead of silently choosing a default audience.</p>
+    <p>With pgvector approximate indexes, filtering can occur after index candidates are scanned. Unauthorized rows must still be excluded before results leave the trusted database; the concern here is recall, not permission to return restricted candidates. If few rows pass, use an appropriate exact search, partitioning or iterative scans and measure filtered recall for each role.</p>
   </div>
   <div class="sim" id="sim-acl">
     <div class="sim-h"><span class="try">Try it</span><h4>Filter in the query or after it</h4></div>
@@ -589,7 +598,7 @@ Total amount due (INR): above 20,000; Charge (INR): 950.</pre></div>
   <div class="sec-head"><span class="sec-num">5.3</span><h2 id="models-h">Choosing an embedding model</h2></div>
   <p class="lede">An <button class="kw" data-k="embedding">embedding</button> model turns a text into a vector so that texts with similar meaning are close together. The choice fixes the dimension of every vector you store, the price of every refresh, and where your text is sent.</p>
   <div class="tbl"><table>
-    <thead><tr><th>Family</th><th>Current models</th><th>Dimensions</th><th>Input limit</th><th>How it is run</th><th>Query and document handling</th></tr></thead>
+    <thead><tr><th>Family</th><th>Models listed in the source module (verify availability)</th><th>Dimensions</th><th>Input limit</th><th>How it is run</th><th>Query and document handling</th></tr></thead>
     <tbody>
       <tr><td>OpenAI</td><td style="font-weight:400">text-embedding-3-small, text-embedding-3-large</td><td style="font-weight:400">1,536 and 3,072 by default; shorter with the <code>dimensions</code> parameter</td><td style="font-weight:400">8,192 tokens</td><td style="font-weight:400">API</td><td style="font-weight:400">Same call for both</td></tr>
       <tr><td>Cohere</td><td style="font-weight:400">embed-v5.0-pro, embed-v5.0-fast (released 30 September 2026)</td><td style="font-weight:400">256 to 2,048</td><td style="font-weight:400">128,000 tokens</td><td style="font-weight:400">API</td><td style="font-weight:400"><code>input_type</code> of search_document or search_query</td></tr>
@@ -599,18 +608,18 @@ Total amount due (INR): above 20,000; Charge (INR): 950.</pre></div>
     </tbody>
   </table></div>
   <div class="prose">
-    <p>The table was checked against each vendor's documentation or model card on 18 November 2026 (references 3 to 7). Model line-ups in this field change within months, so read the documentation again before a decision.</p>
+    <p>The source module’s model table records its November 2026 documentation check. Use it as a comparison of model properties, and verify the actual model card, availability and deployment terms before making a choice. The revision does not retest the hosted models.</p>
     <p>Four questions decide the choice, in this order.</p>
-    <p>Where may the text go? A hosted API receives every chunk and every question. If policy documents may not leave the bank's environment, the candidates are open-weight models on the bank's own hardware or a hosted model inside the bank's cloud tenancy.</p>
+    <p>First establish where text may be processed. Hosted embedding requests include document chunks and user questions. Check the endpoint, region, retention, logging and network controls against the organization’s requirements. A service within a cloud tenancy still requires that review; local deployment adds hardware and operating responsibilities.</p>
     <p>Which model retrieves best on your questions? Public leaderboards rank models on public datasets. Your corpus has parallel products, internal codes and house vocabulary. The only reliable comparison is to index your corpus with each candidate and run your gold set, which is what the lab's adapter is for: the scripts take their vectors from OpenAI's model or from a local one, depending on whether <code>OPENAI_API_KEY</code> is set, with <code>EMBED_PROVIDER</code> to override it.</p>
     <p>What does the dimension cost? pgvector stores a vector in 4 bytes per dimension plus 8, so a 1,536-dimension vector takes about 6 KB and ten million of them take about 61 GB before any index. Its HNSW and IVFFlat indexes accept the <code>vector</code> type up to 2,000 dimensions and the half-precision <code>halfvec</code> type up to 4,000, so a 3,072-dimension vector must be shortened or stored as halfvec to be indexed. Models trained with <button class="kw" data-k="matryoshka">Matryoshka</button> representation learning let you keep the first part of the vector: OpenAI's guide states that text-embedding-3-large shortened to 256 dimensions still scores above the older ada-002 at 1,536 on the MTEB benchmark.</p>
-    <p>What does a change cost? The price of embedding is small. OpenAI's guide lists 62,500 pages per dollar for text-embedding-3-small and 9,615 for text-embedding-3-large, which at about 800 tokens a page is USD 0.02 and USD 0.13 per million tokens. The expensive event is a change of model, because every vector must be recomputed and the index rebuilt while the old one keeps serving. Budget for that at the start, since the model you choose will be superseded.</p>
+    <p>Budget for tokens, compute, storage, index maintenance and migration. The source module uses illustrative rates of USD 0.02 and USD 0.13 per million tokens for two embedding models; these are pricing assumptions, not a current quote. Changing model may require a parallel index, full re-embedding and quality comparison before switching traffic.</p>
     <p>Two practical rules. Embed queries and documents the way the model card says: a model trained with prefixes or an <code>input_type</code> loses quality without them, and the loss is silent. And record the model name and dimension with the index, as the lab does in its content hash and its <code>index_runs</code> table.</p>
   </div>
   <div class="sim" id="sim-cost">
     <div class="sim-h"><span class="try">Try it</span><h4>Embedding cost and vector storage</h4></div>
     <div class="sim-b">
-      <p style="margin-top:0">Choose a corpus size and a model. A chunk is taken as 300 tokens. Prices are derived from the pages per dollar in OpenAI's embeddings guide. A local model has no price per token and has a hardware cost that is not shown.</p>
+      <p style="margin-top:0">Choose a corpus size and model. The calculator assumes 300 tokens per chunk and the source module’s recorded embedding rates. It estimates raw vector storage and embedding charges, excluding index overhead, replicas, query embeddings and operational work. A local model has compute and hardware costs even without a per-token API charge.</p>
       <div class="ctrls" id="co-n" role="group" aria-label="Choose the number of chunks"></div>
       <div class="ctrls" id="co-m" role="group" aria-label="Choose a model and dimension"></div>
       <div class="g2" style="align-items:start">
@@ -639,7 +648,7 @@ Total amount due (INR): above 20,000; Charge (INR): 950.</pre></div>
   <div class="prose">
     <p><button class="kw" data-k="fts">Full-text search</button> stores each chunk as a <code>tsvector</code>: its words reduced to stems, without stop words, with positions. "Charges" and "charged" both become <code>charg</code>. A question becomes a <code>tsquery</code>, and the <code>@@</code> operator tests the match. A GIN index makes the test fast.</p>
     <p>Two properties of the built-in functions shape the lab's query. First, <code>plainto_tsquery</code> joins the words of its input with AND. A question of twelve words almost never finds a paragraph containing all of them, so the lab turns the ANDs into ORs and lets ranking sort the candidates.</p>
-    <p>Second, <code>ts_rank</code> and <code>ts_rank_cd</code> score a document from how often and how close together the query words appear in that document. They use no statistics about the collection, so a word that appears in every policy counts as much as a word that appears in one. This is weaker than the BM25 ranking of a search engine, which weights rare words more. The PostgreSQL documentation calls its two ranking functions examples and invites you to write your own. Extensions and dedicated engines provide BM25. Fusion and the reranker compensate for part of the difference.</p>
+    <p>PostgreSQL’s <code>ts_rank</code> and <code>ts_rank_cd</code> use information about matching lexemes and positions within a document; their behaviour depends on normalization settings. They do not implement BM25’s collection-based term weighting. Which ranking works better depends on the corpus and queries. The lab evaluates fusion and reranking rather than treating either as a guaranteed compensation.</p>
   </div>
   <div class="code"><div class="hd"><span>The full-text search of the lab (lab03_hybrid.py)</span><button class="copy">Copy</button></div><pre>WITH q AS (SELECT to_tsquery('english',
              replace(plainto_tsquery('english', %(qtext)s)::text, ' &amp; ', ' | ')) AS t)
@@ -652,9 +661,9 @@ ORDER BY ts_rank_cd(tsv, q.t) DESC, chunk_key
 LIMIT %(n)s</pre></div>
   <h3>Vector search with pgvector</h3>
   <div class="prose">
-    <p>pgvector adds a <code>vector</code> column type and distance operators. <code>&lt;=&gt;</code> is cosine distance, <code>&lt;-&gt;</code> Euclidean distance and <code>&lt;#&gt;</code> negative inner product. Ordering by the operator and taking the first rows is a nearest-neighbour search. Without an index the search is exact: PostgreSQL computes the distance to every row. That is the right choice for the lab's 127 chunks and stays practical into the tens of thousands.</p>
+    <p>pgvector provides <code>vector</code> types and distance operators: <code>&lt;=&gt;</code> for cosine distance, <code>&lt;-&gt;</code> for Euclidean distance and <code>&lt;#&gt;</code> for negative inner product. An ordered distance query without an approximate index gives exact nearest neighbours under that distance. The lab’s 127 chunks make exact search appropriate; the size at which an index helps depends on dimension, hardware, filters and latency requirements.</p>
     <p>Beyond that an approximate index is used. <button class="kw" data-k="hnsw">HNSW</button> builds a layered graph of neighbours and searches it greedily. Its build parameters are <code>m</code> (connections per node, 16 by default) and <code>ef_construction</code> (64), and the query parameter <code>hnsw.ef_search</code> (40) sets how many candidates a search keeps. A higher value finds more of the true neighbours and takes longer.</p>
-    <p>IVFFlat, the other index type, clusters the vectors and searches the nearest clusters: it builds faster, uses less memory, and has lower recall at the same speed. An approximate index adds a second kind of miss, on top of the model's: the right chunk is close to the question and the index does not reach it. The optional script <code>hnsw_demo.py</code> measures this on the lab corpus.</p>
+    <p>IVFFlat partitions vectors into lists and searches selected lists. HNSW and IVFFlat have different build, memory and recall trade-offs; compare them at the required latency and filtered recall. Approximate search can miss a passage even when the embedding places it nearby. The optional <code>hnsw_demo.py</code> compares approximate results with the exact-search reference.</p>
   </div>
   <div class="code"><div class="hd"><span>The vector search of the lab, and the index statement for a large table</span><button class="copy">Copy</button></div><pre>SELECT chunk_key, row_number() OVER (ORDER BY embedding &lt;=&gt; %(qvec)s::vector) AS rank
 FROM chunks
@@ -669,7 +678,7 @@ SET hnsw.ef_search = 100;
 SET hnsw.iterative_scan = strict_order;   <span class="c-c">-- keep scanning until enough rows pass the WHERE filter (pgvector 0.8.0 and later)</span></pre></div>
   <h3>Fusing two rankings</h3>
   <div class="prose">
-    <p>The two searches return scores on unrelated scales: a cosine distance between 0 and 2, and a cover-density rank with no upper bound. Adding them is meaningless. <button class="kw" data-k="rrf">Reciprocal rank fusion</button> uses only positions. Each chunk scores 1 / (k + rank) in each list it appears in, and the scores are summed. Cormack, Clarke and Buettcher introduced it in 2009 with k = 60, and that value is still the common default. A chunk ranked first by one search and absent from the other scores 1/61. A chunk ranked fifth by both scores 2/65, which is higher. Agreement between the methods is rewarded over a single high rank.</p>
+    <p>Cosine distance and full-text rank use different scales, so an uncalibrated sum has no stable interpretation. <button class="kw" data-k="rrf">Reciprocal rank fusion</button> instead adds 1 / (k + rank) for each list containing a chunk. With k = 60, first in one list scores 1/61, while fifth in both scores 2/65 and ranks higher. This rewards agreement without requiring score calibration.</p>
     <p>The constant k controls how much the top positions dominate. With k = 1, first place (1/2) is worth one and a half times second place (1/3). With k = 60 the first ten places are worth nearly the same, and appearing in both lists decides the order.</p>
   </div>
   <div class="sim" id="sim-rrf">
@@ -725,7 +734,7 @@ SET hnsw.iterative_scan = strict_order;   <span class="c-c">-- keep scanning unt
   <h3>What one engine buys, and where it stops</h3>
   <div class="prose">
     <p>Keeping text, metadata, full-text index and vectors in one PostgreSQL has four concrete advantages. A refresh is one transaction, so the vector and the text of a chunk cannot disagree. The entitlement filter is one WHERE condition that both searches share. Results join to any other table, such as the documents table that the lab uses to find product names. And the bank already knows how to back up, secure and audit PostgreSQL.</p>
-    <p>It stops being enough when full-text ranking quality matters more than the lab shows (a search engine with BM25, phrase boosts and analyzers per language), when the vector count reaches hundreds of millions, or when query volume needs the search tier scaled separately from the database. Those are reasons to add a search engine or a dedicated vector database, and each adds a second copy of the content that must be kept in step, including its deletions and its entitlements.</p>
+    <p>Consider a separate search tier when measurements show a need for different lexical ranking, analyzers, vector capacity, availability or independent scaling. There is no universal vector-count cutoff. Compare representative workloads and include the cost of synchronizing content, deletions, versions and entitlements across stores.</p>
   </div>
 </section>
 
@@ -745,8 +754,8 @@ SET hnsw.iterative_scan = strict_order;   <span class="c-c">-- keep scanning unt
   </table></div>
   <div class="prose">
     <p>Anthropic and Microsoft have published measurements for two of the six. Anthropic reported in 2024 that prepending a model-written context of 50 to 100 tokens to each chunk reduced the share of questions whose relevant chunk was missing from the top 20 by 35 percent, by 49 percent when the contextualised text was also indexed for BM25, and by 67 percent with a reranker added.</p>
-    <p>The lab uses the cheapest form of the idea, the document title and section heading, which needs no model. Microsoft's GraphRAG paper (Edge and others, 2024) builds a graph from the documents themselves and answers corpus-wide questions from community summaries, which passage retrieval cannot do at all.</p>
-    <p>The architectures act at three points. Contextual chunks are an index-time choice, and changing it re-embeds the corpus. Metadata filters, decomposition and multi-query act on the question before the search. Parent-child acts on the results after ranking. A change at query time can be switched per question type and rolled back in minutes. An index-time change cannot.</p>
+    <p>The lab adds document titles and section headings without a model call. Microsoft’s GraphRAG paper studies a different approach: building a document-derived graph and community summaries for collection-wide questions. Ordinary top-k passage retrieval can miss distributed evidence for those questions; iterative or broader retrieval can also be considered and measured.</p>
+    <p>Contextual headers change the indexed representation and require re-embedding. Metadata filtering, decomposition and multiple queries change query planning. Parent-child retrieval expands selected results. Query-time changes can often be rolled back without rebuilding the index, but still need evaluation, access checks and compatible configuration versions.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
@@ -790,7 +799,7 @@ SET hnsw.iterative_scan = strict_order;   <span class="c-c">-- keep scanning unt
     <thead><tr><th>Metric</th><th>Definition</th><th>Reads as</th><th>Blind to</th></tr></thead>
     <tbody>
       <tr><td><button class="kw" data-k="recallk">Recall@k</button></td><td style="font-weight:400">Relevant items in the first k results, divided by all relevant items</td><td style="font-weight:400">Did we find what there was to find?</td><td style="font-weight:400">Order within the first k; how much irrelevant text came with it</td></tr>
-      <tr><td>Precision@k</td><td style="font-weight:400">Relevant items in the first k, divided by the number of items returned. The lab counts the distinct sections among its five chunks.</td><td style="font-weight:400">How much of what we returned was useful?</td><td style="font-weight:400">Missed items. When a question has one relevant section, precision stays low however good the ranking is.</td></tr>
+      <tr><td>Precision@k (lab convention)</td><td style="font-weight:400">Conventional precision@k divides the relevant top-k items by k. The lab evaluates distinct sections among the returned chunks and states its returned-item denominator; keep that deduplication and denominator explicit when comparing runs.</td><td style="font-weight:400">How much of what we returned was useful?</td><td style="font-weight:400">Missed items. When a question has one relevant section, precision stays low however good the ranking is.</td></tr>
       <tr><td><button class="kw" data-k="mrr">MRR</button></td><td style="font-weight:400">Mean over questions of 1 / (position of the first result that answers the question)</td><td style="font-weight:400">How far down does a reader go before the first answer?</td><td style="font-weight:400">Everything after the first relevant result</td></tr>
       <tr><td><button class="kw" data-k="ndcg">nDCG@k</button></td><td style="font-weight:400">Sum of (2^grade - 1) / log2(position + 1) over the first k, divided by the same sum for the ideal order</td><td style="font-weight:400">Are the best results at the top? Uses graded relevance.</td><td style="font-weight:400">Whether the set is enough to answer</td></tr>
       <tr><td>Evidence sufficiency</td><td style="font-weight:400">1 if the returned passages contain every fact needed for the answer, else 0</td><td style="font-weight:400">Could a careful reader answer from this alone?</td><td style="font-weight:400">Rank, and how much else was returned</td></tr>
@@ -799,8 +808,8 @@ SET hnsw.iterative_scan = strict_order;   <span class="c-c">-- keep scanning unt
     </tbody>
   </table></div>
   <div class="prose">
-    <p>The lab judges relevance at the level of a section of a document, with two grades: 2 when the section answers the question and 1 when it is related and does not answer it. Judging at section level means the gold set stays valid when the chunking changes. Evidence sufficiency is checked with short phrases recorded for each question, such as "5,001 to 20,000" and "900", which must all appear in the returned text from the right document. The check is strict and cheap. Its weakness is that a phrase can be present in a passage that a reader would still find confusing.</p>
-    <p>High recall with low sufficiency means the right sections are found through the wrong chunks, which points at chunking or parent-child. High sufficiency with low nDCG means the evidence is there and badly ordered, which matters when a person reads the list and matters less when a model reads all five. Report several metrics and say which one the decision rests on. For an assistant that answers from the top five, that is evidence sufficiency.</p>
+    <p>The gold set grades document sections: 2 for answering evidence and 1 for related material. Section-level identifiers remain stable across chunking changes. The lab’s sufficiency check requires recorded phrases to appear in text from the correct document. Treat it as a reproducible proxy, not proof of complete support: it can miss paraphrases and accept phrases whose qualifications do not answer the question.</p>
+    <p>High section recall with low sufficiency may indicate that retrieval found an introductory chunk but omitted the answering table or paragraph. Sufficient evidence with low nDCG indicates poor ordering, which can affect both people and models. Inspect failed questions before choosing a remedy, and report several metrics with the one governing the decision made explicit.</p>
   </div>
   <div class="sim" id="sim-metrics">
     <div class="sim-h"><span class="try">Try it</span><h4>Grade five results and watch the metrics</h4></div>
@@ -827,12 +836,12 @@ SET hnsw.iterative_scan = strict_order;   <span class="c-c">-- keep scanning unt
   <h3>What 60 questions can and cannot tell you</h3>
   <div class="prose">
     <p>A metric over 60 questions is an estimate from a sample, and another 60 questions would give another number. A <button class="kw" data-k="bootstrap">bootstrap</button> confidence interval expresses this: resample the per-question results with replacement 2,000 times, compute the mean each time, and report the range that holds the middle 95 percent of those means. In the baseline run for this page, recall@5 was 0.909 with an interval of 0.827 to 0.973, and evidence sufficiency 0.836 with 0.745 to 0.927, over 55 answerable questions. The intervals are about 15 and 18 points wide.</p>
-    <p>The course's evaluation plan sets an acceptance threshold for retrieval of recall@5 at 0.85 or higher on this gold set. The baseline's 0.909 passes. Its interval starts at 0.827, below the threshold, so a second set of 55 questions could plausibly fail. A threshold should be read against the interval, and a result this close to it is a reason to enlarge the set before signing off.</p>
+    <p>The programme’s point-estimate threshold is recall@5 &gt;= 0.85. The reported baseline 0.909 passes that rule, but its interval, 0.827 to 0.973, leaves material sampling uncertainty under the resampling assumptions. It is not a prediction interval for a second test set. Use additional representative questions before treating this as evidence of a stable production rate.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>A 60-question set can</th><th>A 60-question set cannot</th></tr></thead>
     <tbody>
-      <tr><td style="font-weight:400">Show a large difference between two systems, when the same questions are run through both and the interval of the paired difference excludes zero</td><td style="font-weight:400">Separate two systems that differ by 3 or 4 points. The interval of the difference will include zero.</td></tr>
+      <tr><td style="font-weight:400">Show a large difference between two systems, when the same questions are run through both and the interval of the paired difference excludes zero</td><td style="font-weight:400">Reliably resolve small differences without a suitable sample and paired design. The interval width depends on the per-question outcomes, not just the difference in aggregate rates.</td></tr>
       <tr><td style="font-weight:400">Catch a regression before release, as a fixed test that runs on every change</td><td style="font-weight:400">Give a rate for a category. With 3 to 8 questions in a category, one question moves the rate by 12 to 33 points.</td></tr>
       <tr><td style="font-weight:400">Show which kinds of question fail, as material for failure analysis</td><td style="font-weight:400">Represent what agents ask, unless it was sampled from what they ask. A set written by the project team measures the team's idea of the questions.</td></tr>
       <tr><td style="font-weight:400">Show that a leak or a stale answer occurs, when one of its questions triggers it</td><td style="font-weight:400">Show that leaks do not occur. Zero leaks on three probing questions is weak evidence. Entitlement needs its own tests over every restricted document and role.</td></tr>
@@ -845,7 +854,7 @@ SET hnsw.iterative_scan = strict_order;   <span class="c-c">-- keep scanning unt
   <div class="sim" id="sim-ci">
     <div class="sim-h"><span class="try">Try it</span><h4>How wide is the interval?</h4></div>
     <div class="sim-b">
-      <p style="margin-top:0">Choose the number of questions and the observed success rate. The interval is the Wilson 95 percent interval for a proportion, which is close to what the bootstrap gives for a yes-or-no metric such as evidence sufficiency.</p>
+      <p style="margin-top:0">Choose the question count and observed success rate. The display uses a Wilson 95 percent interval for a binary proportion. It illustrates the effect of sample size; it is not the lab’s bootstrap interval for graded retrieval metrics, and the two methods can differ substantially near zero or one.</p>
       <div class="ctrls" id="ci-n" role="group" aria-label="Choose the number of questions"></div>
       <div class="ctrls" id="ci-p" role="group" aria-label="Choose the observed rate"></div>
       <div class="g2" style="align-items:start">
@@ -904,7 +913,7 @@ SET hnsw.iterative_scan = strict_order;   <span class="c-c">-- keep scanning unt
 
 <section class="sec" id="case" aria-labelledby="case-h">
   <div class="sec-head"><span class="sec-num">5.7</span><h2 id="case-h">Case study: bank product-policy search for contact-centre staff</h2></div>
-  <p class="lede">A fictional teaching case. Lakemont Bank, its staff, its incidents and its policies are invented. The measurements quoted are real: they come from running the lab's corpus and gold set for this page.</p>
+  <p class="lede">Lakemont Bank and its incidents are fictional. The figures in this case are reported outputs of the source module’s lab runs on its authored corpus and gold set, not observations from a real bank. The external lab files were not supplied for this revision, so the measurements are retained without independent reproduction.</p>
   <h3>The situation</h3>
   <div class="prose">
     <p>Lakemont Bank's contact centre answers questions about savings accounts, deposits, cards and loans. The rules are in 23 policy and process documents that the product teams re-issue several times a year. Agents searched them through a document portal with keyword search, and when the search failed they asked a team lead, with the customer on hold. A pilot replaced the portal's search with vector search over the documents, split into fixed-size pieces. Agents liked it for a month. Then three things happened.</p>
@@ -934,7 +943,7 @@ SET hnsw.iterative_scan = strict_order;   <span class="c-c">-- keep scanning unt
   <div class="prose">
     <p>With those decisions in place the baseline, on the 55 questions that have an answer the asker may read, returned sufficient evidence in the top five for 0.836 of them, with a 95 percent interval of 0.745 to 0.927. Nine questions failed. Reading them one at a time showed three patterns. Paragraphs such as "No closure charge applies at any time" never name their product, so the same paragraph of a sibling product outranked the right one. Several right sections were found through the introductory paragraph while the table with the amount was left out. And questions naming two products returned evidence for one.</p>
     <p>The team switched on contextual headers and parent-child retrieval. Evidence sufficiency rose to 0.982, a paired difference of +0.145 with a 95 percent interval of +0.055 to +0.236. The price was a re-embedding of every chunk, which costs little at this size, and about 274 words returned per question in place of 230, which will matter when an answering model reads them.</p>
-    <p>The metadata filter was tried and rejected for now: it fixed several of the same failures and removed the answer for a question about a process that applies to a product. The decision record states that the interval on 55 questions is wide, that the project team wrote the questions with the policies in view, and that the comparison will be repeated when 200 logged questions have been judged.</p>
+    <p>The team rejected its metadata filter after observing a lost answer about a process applying to a product. That case identifies a failure mechanism, not a population error rate. The proposed follow-up uses 200 judged logged questions; it should also separate tuning questions from the final comparison set.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
@@ -985,9 +994,9 @@ SET hnsw.iterative_scan = strict_order;   <span class="c-c">-- keep scanning unt
   </div>
   <div class="note warn">
     <h5><span class="ic">!</span>What was tested for this page</h5>
-    <p>Run, on Linux with PostgreSQL in Docker and the local embedding model: setup, all six exercises in starter form (to confirm that each unfinished TODO is reported) and in worked form, every check, the optional index demonstration and the reset. Every block of terminal output on this page is copied from those runs.</p>
+    <p>Original author’s reported validation: Linux, PostgreSQL in Docker and local embeddings; setup, all six exercises in starter and worked forms, checks, the optional index demonstration and reset. The transcripts remain as expected outputs. None of those external lab runs was reproduced for this revision because the lab folder and corpus were not included.</p>
     <p>Not run against OpenAI's service: no API key was available where the page was built. The OpenAI code path (batching, the request, reading the response and the token count) was run against a local stand-in server that returns responses in the format of OpenAI's API reference. To confirm the real service, run <code>python confirm_openai.py</code> once with your key. It makes two calls that cost a fraction of a US cent and prints what it checks.</p>
-    <p>With OpenAI embeddings the chunk counts, the checks and the entitlement results are the same as on this page. Ranks, metric values and the list of failing questions will differ, because a different model places the chunks differently.</p>
+    <p>With a different embedding provider, expect ranks, retrieved passages, latency and evaluation scores to change. Chunk counts and entitlement behaviour should remain invariant if ingestion and filters are unchanged, but that is an acceptance check to run, not a result established by the local stand-in server.</p>
     <p>Not run by the author: the lab on Windows or macOS. The commands for those systems follow the Python and Docker documentation. A first run on Windows 11 by the course owner found one requirement that Linux does not have, the Microsoft Visual C++ runtime, which is now in the table of problems below. Timings on this page are from a CPU without a GPU and will differ on your machine.</p>
   </div>
   <div class="tbl"><table>
@@ -1264,7 +1273,7 @@ By category, hybrid_rerank (n is small: use these to choose what to read in lab 
 Per-question results saved to results/last_eval.json
 Next: python check.py 4</pre></div>
   <div class="prose">
-    <p>Read the table with the intervals in mind. Hybrid search has higher recall than either single method, and the recall intervals of all four methods overlap, so on 55 questions the ordering of the methods by recall is suggestive and no more. Lab 6 compares two runs properly, as a paired difference. The reranker raises nDCG and MRR, which measure order, lowers evidence sufficiency from 0.891 to 0.836, and multiplies latency by about 35 on a CPU. Lab 5 shows why sufficiency fell: the reranker reads chunks that do not name their product.</p>
+    <p>The reported hybrid recall is higher than either single method. Compare configurations using per-question paired differences; overlap between separate intervals does not test the difference. In this local run the reranker improved nDCG and MRR but reduced sufficiency from 0.891 to 0.836 and added substantial latency. Lab 5 traces the lost evidence to chunks without product context.</p>
     <p>Precision@5 is low for every method because most questions have one relevant section and five results are returned. The category table has between 3 and 15 questions per row: use it to choose what to read in lab 5 and do not quote its rates. The line that begins "5 questions" is the safety check on the questions that have no valid answer.</p>
   </div>
 
@@ -1353,7 +1362,7 @@ The index is left as the changed configuration built it. Record the decision in 
   <div class="prose">
     <p>Four readings. Contextual headers alone repair seven of the nine failures, because most of them come from chunks that do not name their product. The metadata filter repairs most of the same questions at no indexing cost and removes the answer to Q38, which asks about a process that applies to a product. Parent-child repairs the three chunking failures and returns about a fifth more text.</p>
     <p>One pair reaches 55 of 55. Before reading that as solved, note that the glossary and the vocabulary questions were written by the same people, that the options were chosen by looking at these 55 questions, and that a 95 percent interval for 55 successes out of 55 still reaches down to about 0.93.</p>
-    <p>None of this transfers to another corpus as a rule. Contextual headers win here because the lab bank's products share one policy template, which is common in banks and insurers and absent in, for example, a collection of engineering reports.</p>
+    <p>The results apply to this authored corpus and question set. Contextual headers help here because several policies share wording and omit the product name within individual paragraphs. Other collections can have the same problem; inspect their actual failure patterns before transferring the configuration.</p>
   </div>
 
   <h3>If something goes wrong</h3>
@@ -1398,7 +1407,7 @@ The index is left as the changed configuration built it. Record the decision in 
       <tr><td>Embedding models</td><td>Decide where text may go, then measure candidates on your own gold set. Dimension sets storage and index limits: pgvector indexes the vector type to 2,000 dimensions and halfvec to 4,000. A change of model re-embeds everything.</td></tr>
       <tr><td>Hybrid retrieval</td><td>Full-text search finds exact tokens and vector search finds paraphrases. Reciprocal rank fusion combines positions, never scores. A cross-encoder reranks the top candidates at a cost in latency. One PostgreSQL holds all of it in one transaction with one entitlement filter.</td></tr>
       <tr><td>Architectures</td><td>Metadata-aware, decomposition and multi-query act on the question. Contextual chunks act at index time. Parent-child acts on results. Graph-assisted retrieval needs a graph. Each fixes one measured failure and has a cost.</td></tr>
-      <tr><td>Evaluation</td><td>Judge relevance at section level, record evidence phrases and the asker's role, and include questions with no valid answer. Report intervals. Sixty questions separate large differences and catch regressions. They do not resolve small differences, rate categories or prove the absence of leaks.</td></tr>
+      <tr><td>Evaluation</td><td>Judge section relevance, record evidence phrases and roles, and include questions without a valid answer. Report paired outcomes and uncertainty. A small fixed set detects covered regressions and some large differences; sparse categories and untested access paths remain limitations.</td></tr>
       <tr><td>Failure analysis</td><td>For each failed question find the stage that lost the evidence: ingestion, candidates, fusion, reranking, chunking, or the gold label. Change what that stage needs, run the same questions again and compare the paired difference.</td></tr>
     </tbody>
   </table></div>
@@ -1486,7 +1495,7 @@ $("#themeBtn").addEventListener("click",()=>{const next=document.documentElement
 const side=$("#side"),menuBtn=$("#menuBtn");
 menuBtn.addEventListener("click",()=>{const o=side.classList.toggle("open");menuBtn.setAttribute("aria-expanded",String(o));});
 $$("#toc a").forEach(a=>a.addEventListener("click",()=>{side.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");}));
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){side.classList.remove("open");hideTip();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){side.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");hideTip();}});
 
 /* ---------- scrollspy and progress ---------- */
 const links=$$("#toc a");
@@ -1536,13 +1545,15 @@ function showTip(el){const d=G[el.dataset.k];if(!d)return;tip.innerHTML="<b>"+es
   let left=r.left+window.scrollX+r.width/2-tw/2;left=Math.max(12+window.scrollX,Math.min(left,window.scrollX+window.innerWidth-tw-12));tip.style.left=left+"px";
   let top=r.bottom+window.scrollY+8;if(r.bottom+tip.offsetHeight+16>window.innerHeight)top=r.top+window.scrollY-tip.offsetHeight-8;tip.style.top=top+"px";}
 function hideTip(){tip.classList.remove("show");if(tipFor)tipFor.removeAttribute("aria-describedby");tipFor=null;}
+window.addEventListener("resize",()=>{if(tipFor)showTip(tipFor);});
 $$(".kw").forEach(el=>{el.type="button";el.addEventListener("mouseenter",()=>showTip(el));el.addEventListener("mouseleave",hideTip);el.addEventListener("focus",()=>showTip(el));el.addEventListener("blur",hideTip);el.addEventListener("click",e=>{e.preventDefault();if(tipFor===el)hideTip();else showTip(el);});});
 Object.keys(G).sort((a,b)=>G[a][0].localeCompare(G[b][0])).forEach(k=>{const d=document.createElement("div");d.innerHTML="<b>"+esc(G[k][0])+"</b><p>"+esc(G[k][1])+"</p>";$("#gloss").appendChild(d);});
 
 /* ---------- copy ---------- */
 document.addEventListener("click",e=>{const b=e.target.closest(".copy");if(!b)return;const txt=b.closest(".code").querySelector("pre").textContent;
   const done=()=>{const o=b.textContent;b.textContent="Copied";setTimeout(()=>{b.textContent=o;},1400);};
-  try{navigator.clipboard.writeText(txt).then(done,done);}catch(err){done();}});
+  const fallback=()=>{const field=document.createElement("textarea");field.value=txt;field.setAttribute("readonly","");field.style.cssText="position:fixed;left:-9999px";document.body.appendChild(field);field.select();let ok=false;try{ok=document.execCommand("copy");}catch(e){}field.remove();if(ok)done();else{b.textContent="Copy failed";setTimeout(()=>{b.textContent="Copy";},1800);}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,fallback);else fallback();});
 
 /* ---------- drill: five things ---------- */
 drill("dr-five",["Similarity","Relevance","Evidence sufficiency","Factual correctness","Faithfulness"],[
@@ -1550,7 +1561,7 @@ drill("dr-five",["Similarity","Relevance","Evidence sufficiency","Factual correc
  ["Five passages are returned for \"Can a Tax Saver Deposit be withdrawn early, and can a loan be taken against it?\". All five concern early withdrawal, and each is relevant to the question. None mentions loans. Which property fails?",2,"Every passage is relevant and the set still cannot answer the second half of the question. Sufficiency is a property of the whole returned set."],
  ["The answer says the charge is INR 750 and cites its passage, which says exactly that. The passage is from version 3 of the policy. Version 4, in force today, says INR 900. Which property fails?",3,"The answer is faithful to what was retrieved and false today. The fault lies in ingestion, which left a superseded version in the index."],
  ["The passages state the EMI return charge. The answer gives the charge correctly and adds that it is refunded after three on-time instalments, which no passage says. Which property fails?",4,"The added sentence has no support in the returned passages. It may even be true. Faithfulness asks only whether the passages support each claim."],
- ["After a change of embedding model, the average cosine similarity between each question and its top result rises from 0.71 to 0.78. Which property has been shown to improve?",0,"Only similarity. Similarity values from two models are on different scales and say nothing about whether the top result is the right passage. A gold set is needed to show that."],
+ ["After a change of embedding model, the average cosine similarity between each question and its top result rises from 0.71 to 0.78. Which quantity changed without establishing retrieval quality?",0,"The reported similarity values rose, but scores from different models are not directly comparable. No relevance improvement has been established; evaluate the retrieved passages against a judged gold set."],
  ["The answer states correctly that premature withdrawal carries a penalty of one percentage point. The five retrieved passages were all about loans against deposits, so retrieval has already failed. Which property of the answer fails?",1,"The answer is correct, and the passages do not support it: the model answered from what it learned elsewhere. This passes a correctness check until the day the penalty changes.",["Factual correctness","Faithfulness"]]
 ]);
 
@@ -1661,7 +1672,7 @@ drill("dr-arch",null,[
   function draw(){
     const z=1.96,nn=N[n],ph=P[p],den=1+z*z/nn,c=(ph+z*z/(2*nn))/den,h=z*Math.sqrt(ph*(1-ph)/nn+z*z/(4*nn*nn))/den,lo=c-h,hi=c+h;
     $("#ci-out").innerHTML="<p class='big'>"+lo.toFixed(2)+" to "+hi.toFixed(2)+"</p><p>"+Math.round(ph*nn)+" successes in "+nn+" questions. The interval is "+Math.round((hi-lo)*100)+" points wide.</p>";
-    const T=["With this few questions the result is an anecdote. Two systems would have to differ by a wide margin to be told apart.","This is the size of the lab's set. A change that adds 10 points or more can be detected when both runs use the same questions. A change of 3 points cannot.","A set of this size supports decisions about moderate differences, and one category within it has about as many questions as the whole lab set.","A set this large resolves small differences. Building it means judging a thousand questions, which is weeks of an expert's time, so teams grow towards it from logged questions."];
+    const T=["With this few questions the result is an anecdote. Two systems would have to differ by a wide margin to be told apart.","This is the size of the lab set. Evidence for a difference depends on per-question gains and losses as well as the size of the change. Use a paired analysis; this plot describes one success proportion.","A set of this size supports decisions about moderate differences, and one category within it has about as many questions as the whole lab set.","A set this large resolves small differences. Building it means judging a thousand questions, which is weeks of an expert's time, so teams grow towards it from logged questions."];
     $("#ci-note").innerHTML="<p>"+T[n]+"</p>";
   }
   chips($("#ci-n"),N.map(x=>x+" questions"),i=>{n=i;draw();},1);

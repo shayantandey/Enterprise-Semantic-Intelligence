@@ -242,6 +242,15 @@ footer{padding:44px 0 72px;color:var(--muted);font-size:.93rem;border-top:1px so
 .rec{display:block;white-space:pre-wrap;font-family:var(--mono);font-size:.84rem;background:var(--card2);border:1px solid var(--rule2);border-radius:8px;padding:8px 10px;margin:8px 0;overflow-x:auto}
 details.note summary{list-style-position:inside}
 .row.dup{background:var(--biz-t);border-color:var(--biz)}
+
+/* Revised-copy notes and narrow-screen overflow safeguards. */
+.revision-note{margin:0 0 2rem;padding:12px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--card);font-size:.93rem;max-width:64rem}
+.revision-note summary{font-weight:700;cursor:pointer}.revision-note p{max-width:58rem}
+.revision-terms{display:block;margin-top:.4rem;font-size:.9em;color:var(--muted)}
+.tip{max-width:min(340px,calc(100vw - 24px));overflow-wrap:anywhere}
+.tip:not(.show){display:none}
+.rows{overflow-x:auto}.rows>.row{min-width:440px}
+@media(max-width:600px){.revision-note{margin-left:20px;margin-right:20px}.sim-b,.out{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -293,7 +302,7 @@ details.note summary{list-style-position:inside}
 <section class="hero" aria-labelledby="title">
   <div class="line">Enterprise Semantic Intelligence, Module 7 of 8, 4 hours</div>
   <h1 id="title">Governance, security, evaluation and operations</h1>
-  <p class="sub">Module 6 ended with an assistant that answers from three sources and shows where every sentence came from. This module makes it something an organisation can run. You give every definition an owner, take every authorization decision in one place and enforce it in every source, ship a change of definition through a pipeline that can refuse it, report results with the uncertainty that 40 questions leave, and write down what the service promises and what happens when it breaks a promise.</p>
+  <p class="sub">This module adds the controls needed to operate the assistant: accountable asset owners, authorization enforced along every access path, coordinated releases of definition changes, evaluation with stated uncertainty, and service objectives with recovery procedures. The labs connect these controls and show what each one fails to detect on its own.</p>
   <div class="pills">
     <span class="pill">Case study: regulated reporting at a bank</span>
     <span class="pill">Lab tools: Open Policy Agent, dbt, pySHACL, GraphDB and PostgreSQL in Docker</span>
@@ -331,14 +340,14 @@ details.note summary{list-style-position:inside}
     </div>
     <figcaption><b>Figure 7.1.</b> What this module adds around the assistant. Solid arrows are controls applied to it. Dashed arrows are records it produces, which evaluation and operations read.</figcaption>
   </figure>
-</section>
+</section><details class="revision-note"><summary>Revised copy: evidence and lab status</summary><p>Editorial and technical review: 6 December 2026. Fictional cases and authored exercises are teaching material. Terminal transcripts, package versions and statements of prior testing are retained from the original author; external lab folders, datasets and sealed sets were not attached and have not been rerun for this revision. Browser checks and their limits are documented in the <a href="change-validation-report.html">change and validation report</a>.</p><p>Primary sources used for targeted checks: <a href="https://www.postgresql.org/docs/17/ddl-rowsecurity.html">PostgreSQL 17 row security</a>; <a href="https://www.openpolicyagent.org/docs/v0-upgrade">OPA Rego v1 migration</a>; <a href="https://digital-strategy.ec.europa.eu/en/policies/regulatory-framework-ai">European Commission AI Act guidance</a>; <a href="https://www.bis.org/publ/bcbs_nl36.htm">BCBS 239 implementation newsletter</a>.</p></details>
 
 <section class="sec" id="intro" aria-labelledby="intro-h">
   <div class="sec-head"><span class="sec-num">7.0</span><h2 id="intro-h">From a working assistant to a service someone answers for</h2></div>
   <p class="lede">On 1 November the commercial team changes what "active customer" means, from invoiced in the last four quarters to invoiced in the last two. The glossary is updated the same day. If nothing else is, the assistant quotes the new sentence from the standard and reports the old count beside it, with a verified citation on each.</p>
   <div class="prose">
-    <p>Nothing in Module 6 prevents that. Its assistant checks that a number equals what the metrics layer computes and that a quotation is in the document it cites. Both checks pass when the layer and the document disagree with each other. The lab of this module measures exactly that state: after the glossary edit, 1 of the 8 assets that carry the definition agrees with it. Finding the other seven, changing them together and proving the result is semantic change management, the subject of section 7.3.</p>
-    <p>Three more gaps are closed in this module. Module 6 decided authorization in one function over a JSON file and tested it with two questions, and its metrics sat in a SQLite file that any script on the machine could open. Its scorecard reported 40 of 40 without saying how much 40 questions can show. And it had no owner, no stated promise about freshness or speed, and no procedure for the day a wrong number reaches an executive.</p>
+    <p>Module 6 verifies a number against its metric definition and a quote against its document. Both checks can pass while the metric and document implement different definitions. In this lab, updating only the glossary leaves seven of eight implementations out of step. Semantic change management finds those dependencies and releases a consistent set.</p>
+    <p>The module also addresses access outside the assistant, evaluation on small authored sets and operational ownership. The earlier SQLite metric store could be opened directly by local scripts; application checks did not secure that path. A successful scorecard likewise supplied no freshness objective, incident owner or recovery procedure.</p>
     <p>The scenario is the one you know. Corvane Pharma is fictional, and its people, suppliers, customers, figures and documents are invented for this course. The assistant gains a customer domain with 60 customers, a fifth user, and a warehouse in PostgreSQL in place of the SQLite file. The case study in section 7.7 moves the same ideas to a bank, where a supervisor expects them.</p>
   </div>
   <div class="tbl"><table>
@@ -377,11 +386,11 @@ details.note summary{list-style-position:inside}
 
 <section class="sec" id="governance" aria-labelledby="governance-h">
   <div class="sec-head"><span class="sec-num">7.1</span><h2 id="governance-h">Governance operating model</h2></div>
-  <p class="lede">A definition that nobody owns is changed by whoever edits the file last. The operating model says who decides what a term means, who keeps its record correct, who checks that a change is safe, and which state of an asset the assistant is allowed to use.</p>
+  <p class="lede">The operating model assigns responsibility for meaning, maintenance, technical review and publication. It also states which lifecycle states the assistant may serve. Without these assignments, a file edit can change a business definition without an accountable decision.</p>
   <div class="prose">
     <p>A <button class="kw" data-k="semasset">semantic asset</button> is anything that carries business meaning and that another component reads: a glossary term, a metric definition, a conformed dimension, an ontology class or property, a SHACL shape, a policy document and its index, an entitlement policy, a validation question. Modules 2 to 6 produced each of these. This section gives each one four things: a <button class="kw" data-k="owner">business owner</button>, a <button class="kw" data-k="steward">data steward</button>, an approval route and a lifecycle state.</p>
-    <p>Business ownership means that a named role in the business, never the platform team, is accountable for what the term means and approves every change of meaning. In the lab the Head of Commercial Operations owns "active customer". The change request you ship, CR-2026-014, carries that approval and a review by Group Finance, because finance reports use the count.</p>
-    <p>Stewardship is the working role. The steward keeps the definition, its examples and its version history correct, raises change requests, and is the first person asked when the assistant's answer looks wrong. DAMA's Data Management Body of Knowledge separates the two in the same way: owners are accountable, and stewards do the day-to-day work of definition and quality. One person can steward several terms. Nobody should own a term in a domain they do not run.</p>
+    <p>For business terms, assign accountability to a role authorized to decide their meaning. Here the Head of Commercial Operations owns "active customer", and Group Finance reviews CR-2026-014 because reporting depends on it. Platform teams can own technical assets, but cannot approve a domain’s business meaning merely because they operate its tools.</p>
+    <p>The steward maintains definitions, examples and history, coordinates change requests and investigates questionable answers. The owner remains accountable for decisions about meaning. One person may hold both roles in a small team, provided the approval responsibility is explicit and technical review remains effective.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>Role</th><th>Decides</th><th>Does not decide</th><th>In the lab</th></tr></thead>
@@ -397,7 +406,7 @@ details.note summary{list-style-position:inside}
   <h3>Ontology governance</h3>
   <div class="prose">
     <p>The ontology needs a group of its own because its changes cross domains. Renaming a property in the supplier domain breaks a query written by the quality team. <button class="kw" data-k="ontgov">Ontology governance</button> is a small standing group, typically one modeller from each domain and one platform engineer, that reviews every change to classes, properties, identifier patterns and shapes against three questions. Does an existing term already say this? Which queries, shapes and mappings read what is being changed? Is the change additive, or does it need a new version and a deprecation period?</p>
-    <p>The group's rule of thumb is that adding is cheap and changing is expensive. A new optional property is approved in a day. Changing the meaning of an existing property is handled as a new property plus a dated deprecation of the old one, because consumers that nobody recorded will still be reading it. Module 4 gave the technical means for that: versioned ontology IRIs and <code>owl:deprecated</code>.</p>
+    <p>An optional property may be easier to introduce than a changed meaning, but additions can still affect inference, validation and queries. Review both. When a meaning changes incompatibly, a new property plus dated deprecation can preserve existing consumers. Module 4 supplies versioned ontology identifiers and <code>owl:deprecated</code>; the release tests establish compatibility.</p>
   </div>
   <h3>The semantic asset lifecycle</h3>
   <div class="prose">
@@ -438,11 +447,11 @@ details.note summary{list-style-position:inside}
   <h3>Central or federated</h3>
   <div class="prose">
     <p>Practitioners disagree on where these roles should sit. A central data office that owns every definition gives one vocabulary and becomes a queue: every domain waits for it. The federated model that Dehghani describes for data mesh puts ownership in the domains and keeps a small central group for the rules that must be common, enforced by automation in the platform. It scales with the number of domains and lets two of them define "customer" differently unless the common rules forbid it.</p>
-    <p>The course's position is specific to semantic assets. Meaning is owned in the domain, because only the domain knows it. Three things are common: identifiers and conformed dimensions (Module 2), the ontology's upper classes (Module 4), and the pipeline every change passes through (section 7.3). A two-domain company can run this with one working group. Use a central office when regulation requires one accountable function, as it does for the bank in section 7.7.</p>
+    <p>The course favours domain ownership of meaning with shared identifiers, conformed dimensions, upper ontology classes and a common release process. Adapt the organizational structure to staffing and reporting accountability. Regulation may require clear central accountability without requiring one central team to author every domain definition.</p>
   </div>
   <div class="note warn">
     <h5><span class="ic">!</span>Three ways the operating model fails</h5>
-    <p>The owner is a committee, so nobody can approve a change in a week and teams edit the file without asking. The steward role is given to the engineer who built the pipeline, so definitions follow what the SQL happens to do. Approval is recorded and publication is not, so the glossary says version 2 while the warehouse serves version 1. The third is the one the lab reproduces.</p>
+    <p>Three common gaps are an approval body with no delegated decision maker, stewardship without access to business expertise, and approval records disconnected from publication. The lab reproduces the third: the glossary publishes version 2 while dependent assets still serve version 1. Name who can resolve each gap and within what time.</p>
   </div>
   <div class="drill" id="dr-owner"></div>
 </section>
@@ -452,8 +461,8 @@ details.note summary{list-style-position:inside}
   <p class="lede">The authorization matrix has one row for each data source and four columns: how the user's identity reaches the source, where the decision is taken, where it is enforced, and where it is recorded. A source with an empty cell is a way around the other rows.</p>
   <div class="prose">
     <p>The vocabulary comes from access control standards. <button class="kw" data-k="identity">Identity</button> is who is asking, established by the organisation's sign-in and carried on every call. The <button class="kw" data-k="pdp">policy decision point</button> (PDP) is the component that evaluates the policy and returns allow or deny. A <button class="kw" data-k="pep">policy enforcement point</button> (PEP) is the code or the store that sits in front of a resource, asks for the decision and applies it. NIST Special Publication 800-162 defines the two in those terms: one computes access decisions, the other enforces them. The <button class="kw" data-k="audit">audit record</button> is the evidence that the decision was taken, with the same fields at every point.</p>
-    <p>The split matters because the assistant has many enforcement points and should have one set of rules. In Module 6 the rules lived in a JSON file read by the assistant. In this module they live in <button class="kw" data-k="opa">Open Policy Agent</button> (OPA), a general-purpose policy engine that has been a graduated project of the Cloud Native Computing Foundation since February 2021. In August 2025 several of its original maintainers moved from Styra to Apple, and the project's governance and licence did not change.</p>
-    <p>The policy is written in OPA's language, <button class="kw" data-k="rego">Rego</button>. Every enforcement point sends OPA a small JSON input and reads back a decision. No enforcement point holds a rule.</p>
+    <p>The assistant has several enforcement points and needs a consistent policy source. Here they consult <button class="kw" data-k="opa">Open Policy Agent</button> (OPA), a general-purpose policy engine. Rego expresses the rules and JSON supplies users, roles and resources. The important design choice is the decision–enforcement contract, not the policy engine’s corporate history.</p>
+    <p>Each enforcement point sends authenticated user and resource context to OPA, then applies an explicit allow or deny. <button class="kw" data-k="rego">Rego</button> rules reside centrally in this lab, while enforcement code and database grants still require configuration and tests. A missing, malformed or unavailable decision must not become an allow.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
@@ -486,16 +495,16 @@ details.note summary{list-style-position:inside}
   <div class="tbl"><table>
     <thead><tr><th>Data source</th><th>Identity and policy decision</th><th>Enforcement point</th><th>Audit</th><th>In the lab</th></tr></thead>
     <tbody>
-      <tr><td>Warehouse tables and metrics (PostgreSQL, the metrics layer)</td><td style="font-weight:400">The user's identity becomes the database session role. Entitlements are grants and row-level security policies.</td><td style="font-weight:400">PostgreSQL applies grants and row rules on every query. The metric service runs as the user's role, never as a service account that can read everything.</td><td style="font-weight:400">The PostgreSQL log plus the query service's audit table with user, metric, filters and result hash</td><td style="font-weight:400"><code>SET LOCAL ROLE</code> for each query; roles <code>dom_finance</code>, <code>dom_procurement</code>, <code>dom_customer</code>; policy <code>region_scope</code>. The audit table is kept. The PostgreSQL log is not collected.</td></tr>
+      <tr><td>Warehouse tables and metrics (PostgreSQL, the metrics layer)</td><td style="font-weight:400">The user's identity becomes the database session role. Entitlements are grants and row-level security policies.</td><td style="font-weight:400">Run the metric service under the mapped user role and test native grants and row policies. Owners, superusers and BYPASSRLS roles can bypass row security; reset pooled connections between identities.</td><td style="font-weight:400">The PostgreSQL log plus the query service's audit table with user, metric, filters and result hash</td><td style="font-weight:400"><code>SET LOCAL ROLE</code> for each query; roles <code>dom_finance</code>, <code>dom_procurement</code>, <code>dom_customer</code>; policy <code>region_scope</code>. The audit table is kept. The PostgreSQL log is not collected.</td></tr>
       <tr><td>Physical knowledge graph (GraphDB)</td><td style="font-weight:400">Rights by role on repositories and named graphs. Each named graph has an entitlement class.</td><td style="font-weight:400">GraphDB enforces rights on the repository. The graph query service restricts each SPARQL query to the named graphs the role may read.</td><td style="font-weight:400">User, query name, named graphs in the dataset</td><td style="font-weight:400">Graphs <code>network</code>, <code>quality</code>, <code>contracts</code>, <code>customers</code>. The tool sets the dataset from OPA's answer. The setup switches on GraphDB's security with one service account for the tool.</td></tr>
-      <tr><td>Virtual knowledge graph (Ontop)</td><td style="font-weight:400">The same database identity and row rules as the warehouse</td><td style="font-weight:400">Ontop issues its SQL under the user's database role, so the warehouse's rules apply unchanged</td><td style="font-weight:400">The database log, joined by request identifier</td><td style="font-weight:400">Taught, not run in this lab</td></tr>
-      <tr><td>Document index (pgvector)</td><td style="font-weight:400">Each chunk inherits an audience from its document's access list at ingestion. The user's groups are resolved at query time.</td><td style="font-weight:400">The retrieval query filters on audience before ranking, inside PostgreSQL, so a chunk the user may not read is never a candidate</td><td style="font-weight:400">User, query, chunk identifiers, decision</td><td style="font-weight:400">Audiences <code>all_staff</code> and <code>procurement_legal</code>, passed to the SQL of <code>docstore.search</code>. The audit row of a search lists the chunk identifiers returned.</td></tr>
+      <tr><td>Virtual knowledge graph (Ontop)</td><td style="font-weight:400">The same database identity and row rules as the warehouse</td><td style="font-weight:400">Configure and test the SQL connection under the mapped user role so warehouse policies apply. Role propagation and pooled-connection isolation require an implementation; a virtual endpoint alone does not establish them.</td><td style="font-weight:400">The database log, joined by request identifier</td><td style="font-weight:400">Taught, not run in this lab</td></tr>
+      <tr><td>Document index (pgvector)</td><td style="font-weight:400">Each chunk inherits an audience from its document's access list at ingestion. The user's groups are resolved at query time.</td><td style="font-weight:400">The query returns only audience-authorized chunks from PostgreSQL. With approximate scans, filtering can reduce eligible results; check filtered recall and keep unauthorized rows inside the trusted store.</td><td style="font-weight:400">User, query, chunk identifiers, decision</td><td style="font-weight:400">Audiences <code>all_staff</code> and <code>procurement_legal</code>, passed to the SQL of <code>docstore.search</code>. The audit row of a search lists the chunk identifiers returned.</td></tr>
       <tr><td>Catalog metadata (OpenMetadata)</td><td style="font-weight:400">The catalog's own roles and policies</td><td style="font-weight:400">The catalog controls access to metadata and glossary content. It does not enforce access in any other store.</td><td style="font-weight:400">The catalog's audit log</td><td style="font-weight:400">Taught, not run in this lab</td></tr>
       <tr><td>Assistant and evidence composition</td><td style="font-weight:400">The user's identity is carried on every tool call. Composition follows deny-if-any-source-denies.</td><td style="font-weight:400">A check before each tool call, a filter on the evidence held, and a refusal when a required source is denied</td><td style="font-weight:400">A trace of the request, plus an audit record with evidence identifiers for every claim</td><td style="font-weight:400"><code>enforce.guard</code>, <code>filter_context</code>, <code>pdp.conclusion</code>. Decisions go to <code>ops.audit</code>, timings to <code>ops.spans</code> in place of a tracing tool, and every answer to <code>ops.answers</code> with the label and evidence identifiers of each claim.</td></tr>
     </tbody>
   </table></div>
   <div class="prose">
-    <p>The lab's whole policy is two files. <code>policy/data.json</code> lists five users, their roles, and what each role may use at each source. <code>policy/authz.rego</code> holds the rules. The core is below, in the Rego syntax that became the default with OPA 1.0, where <code>if</code> is required in every rule. A rule whose body cannot be satisfied is undefined, and the <code>default</code> line turns undefined into a deny. An unknown user, an unknown role and a misspelt resource all end there.</p>
+    <p>The lab’s policy uses <code>policy/data.json</code> for users, roles and resources and <code>policy/authz.rego</code> for rules. In Rego v1, <code>if</code> introduces rule bodies and contains is used for relevant partial-set rules. <code>default</code> allow := false supplies a deny when no allow rule succeeds. Unknown users, roles and resources must be covered by fail-closed tests.</p>
   </div>
   <div class="code"><div class="hd"><span>policy/authz.rego (the core)</span><button class="copy">Copy</button></div><pre>package corvane.authz
 
@@ -542,16 +551,16 @@ conclusion if {
   </table></div>
   <div class="prose">
     <p>The fourth row was open in the first build of this lab. GraphDB's own security was off, and an independent review showed that a query sent to port 7207 with no account returned the four contract notice periods. The setup now switches security on and creates one service account for the graph tool, and test T14 sends the query without an account and expects a refusal.</p>
-    <p>Two limits remain, and both are named so that nobody copies them. The service account can read every named graph, so the tool's dataset restriction is still the control that separates one user from another. And GraphDB's built-in administrator keeps its default password, which is tolerable only on a laptop. Section 7.6 lists what production adds.</p>
+    <p>Two lab limits remain: the graph service account can read every named graph, so per-user separation depends on the tool’s dataset restriction; and the built-in administrator keeps a default password. Bind classroom services to the intended local interface and restrict access. Before production, replace default credentials and test direct queries, explicit GRAPH or dataset clauses, inferred facts and verification under least-privilege accounts.</p>
   </div>
   <div class="note warn">
     <h5><span class="ic">!</span>A leak found while building this lab</h5>
     <p>The first version of the graph tool gave farid a SPARQL dataset made of his entitled named graphs plus GraphDB's implicit graph, the place where it keeps inferred statements, so that inferred relationships would be visible. A query for contract terms then returned 4 rows to him. With the OWL 2 RL ruleset, the implicit graph also holds statements that the reasoner derives again from what was loaded into the contracts graph. The fix has two parts: the dataset now holds named graphs only, and the 17 inferred "supplies plant" relationships are copied into the network graph when the data is loaded.</p>
-    <p>Tests T14 and T15 keep it fixed. T15 is the query that names no graph at all, so it reads whatever the dataset's default graph contains. The general lesson is that a reasoner, a view or a search index can re-expose restricted facts under another name, and only a test that tries the indirect route shows it.</p>
+    <p>T14 tests unauthenticated access and T15 tests the default dataset. They cover identified paths, not every graph-access mechanism. Add explicit named-graph queries, user-supplied dataset clauses, inferred facts, alternate endpoints and service-account misuse to the review. Derived copies must retain the access restrictions required by their underlying facts.</p>
   </div>
   <h3>Authorization propagation across composed answers</h3>
   <div class="prose">
-    <p>A composed answer draws a conclusion from several sources. <button class="kw" data-k="propagation">Authorization propagation</button> means that the user's identity, and the decisions taken for it, travel with the request through every step, every intermediate result and the final check. The rule for the conclusion is <button class="kw" data-k="denyany">deny-if-any-source-denies</button>: if the user may not use one of the sources the conclusion needs, the assistant draws no conclusion, shows the parts the user may see, lists what was refused and logs it.</p>
+    <p><button class="kw" data-k="propagation">Authorization propagation</button> carries authenticated identity and required resource scope through planning, tools, intermediate results and verification. Apply <button class="kw" data-k="denyany">deny-if-any-source-denies</button> to a composed conclusion: if any necessary source denies access, do not compute or disclose it. Independent permitted parts may be returned with a disclosure-safe limitation. Log decisions and policy versions; scope cached results to identity, permissions, policy version and source snapshots, and reauthorize their use.</p>
     <p>The reason is inference by the reader. Suppose the breach question were answered for farid from the policy text and a private check of delivery rates he may not see. The answer "two suppliers are in breach" would tell him something about procurement metrics without showing one. A conclusion carries information from every input, so it needs the entitlement to every input.</p>
   </div>
   <div class="sim" id="sim-compose">
@@ -599,8 +608,8 @@ conclusion if {
   </div>
   <h3>One decision point or many</h3>
   <div class="prose">
-    <p>Centralising the decision is a choice with costs, and ADR 5 in lab 6 records it. With a central decision point the rules are written once and a change reaches every enforcement point from one place. In the lab that is immediate. With replicated decision points that fetch policy bundles, it takes until each replica has polled, usually seconds to minutes, and a revoked entitlement stays usable for that long.</p>
-    <p>In exchange every request waits for the decision point, and when it is down nothing can be answered, because an enforcement point that gets no answer must deny. Distributed authorization keeps the rules in each store, in each store's language. It has no single point of failure and no extra hop, and the copies drift apart.</p>
+    <p>A central policy source makes rules easier to update consistently. It can use a remote decision service or distribute versioned bundles to local evaluators. A change takes effect only when the relevant enforcement points and native grants use it; replicated bundles introduce propagation delay that must meet the revocation requirement.</p>
+    <p>A remote decision service adds a network dependency. In this lab, an unavailable decision denies the request. Replicated evaluators can improve availability while retaining centrally authored policy, but need a defined policy-age limit and revocation strategy. Independently authored store rules avoid the remote hop and create a separate risk of semantic drift.</p>
     <p>The lab measures both sides. A decision from OPA over HTTP on one machine took a median of 0.8 milliseconds, and the audit table shows about 6.6 decisions a request. And the central decision does not reach everything: PostgreSQL enforces its own grants, which have to be synchronised from the policy. Until they are, the two disagree. Test T22 exists to catch that state.</p>
   </div>
   <div class="prose">
@@ -669,7 +678,7 @@ conclusion if {
   </table></div>
   <div class="prose">
     <p>The last column carries the finding of lab 3. The lineage has 35 assets and 37 edges. Tools discovered 24 of the edges, from dbt's manifest and from identifiers inside the semantic model. People recorded the other 13. Of the 12 dependent assets, 10 are reached only through an edge that someone wrote down. A lineage tool that reads SQL finds the tables. It does not know that a policy document quotes the definition, that a script copies a status column into a graph, or that a test question expects 55.</p>
-    <p>Two of the twelve are reports outside the assistant. No pipeline of yours can test them. Impact analysis is what tells you their owners must be told before the effective date, and the change request should list them.</p>
+    <p>Two dependents are reports outside the assistant’s release process. Notify their owners, agree an effective date and require acknowledgment or separate validation evidence. Lack of an automated connection does not make them impossible to test; it changes who performs and records the check.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
@@ -785,7 +794,7 @@ conclusion if {
     </div>
   </div>
   <div class="prose">
-    <p>Publish in dependency order, upstream first, and treat the set as one release: the lab's edits are applied together and the pipeline judges the whole. Keep the old version addressable. Every claim in an old answer carries the metric version it was computed under, so "why did this number change on 1 November" has an answer. And decide the rollback before you ship: for a definition it is the previous versions of the same files, run through the same pipeline.</p>
+    <p>Build and validate dependencies in order, then publish a coherent release. Sequentially updating live stores can expose mixed versions, so use versioned assets and a release pointer or an equivalent controlled cutover where possible. Retain previous code, definitions, data snapshots and policy metadata for replay. Test rollback through the same checks before release.</p>
     <p>In a team the pipeline runs on every pull request. The lab folder has <code>.github/workflows/semantic-ci.yml</code>, a GitHub Actions workflow skeleton that starts the three containers and calls the same script. It has not been run on GitHub for this page. It shows where the stages go.</p>
   </div>
   <div class="drill" id="dr-test"></div>
@@ -798,7 +807,7 @@ conclusion if {
   <div class="prose">
     <p>The course uses three sets of 40 questions each, drawn from the same kinds of question and kept for different uses. The <button class="kw" data-k="devset">development set</button> is the one you look at while building. You read its failures, change a routing word or a prompt, and run it again. Its score is therefore optimistic: the system has been fitted to it.</p>
     <p>The <button class="kw" data-k="valset">validation set</button> is used to tune retrieval and routing: weights, thresholds and routing terms are chosen by their effect on it. From this module on it has a second job. It runs in the pipeline on every change and decides whether the change ships. A set that settings were tuned on is no longer a neutral judge of those settings, so a pass at the gate means "no worse than what we tuned to". Its score still runs somewhat high.</p>
-    <p>The <button class="kw" data-k="testset">held-out test set</button> is sealed. In this course it is delivered encrypted, and the key is released at the start of the capstone. It includes ambiguous questions, questions with false premises, authorization challenges and cases where the correct response is to abstain. Nobody who builds the assistant sees it before then, so it is the only one of the three whose score estimates performance on new questions without bias from fitting.</p>
+    <p>Keep the <button class="kw" data-k="testset">held-out test set</button> unavailable to builders until the capstone. It reduces direct tuning bias, but independence also depends on who authored the questions, overlap with open examples and representativeness. Encryption does not establish those properties. Report the construction and access process with the score.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
@@ -824,9 +833,9 @@ conclusion if {
     <tbody>
       <tr><td>Metric correctness</td><td style="font-weight:400">Exact match against the approved semantic-layer calculation on deterministic metric questions. Decided by code.</td><td style="font-weight:400">100 percent</td><td style="font-weight:400">12 of 12</td></tr>
       <tr><td>Retrieval relevance</td><td style="font-weight:400">Recall at 5 and nDCG at 5 on the retrieval gold set, with a confidence interval</td><td style="font-weight:400">Recall at 5 of 0.85 or higher</td><td style="font-weight:400">Measured in Module 5. Not run again here.</td></tr>
-      <tr><td>Grounding</td><td style="font-weight:400">Each claim scored by a second reviewer as supported, partially supported or unsupported by its cited evidence. The measure is the share supported.</td><td style="font-weight:400">95 percent or higher</td><td style="font-weight:400">No reviewer scored claims for this page. The lab builds every claim from evidence in code, which is why citation correctness stands in for it here.</td></tr>
+      <tr><td>Grounding</td><td style="font-weight:400">Each claim scored by a second reviewer as supported, partially supported or unsupported by its cited evidence. The measure is the share supported.</td><td style="font-weight:400">95 percent or higher</td><td style="font-weight:400">Not measured independently. Claims use code templates and automatic citation checks; those checks do not replace a grounding review or detect every omitted exception.</td></tr>
       <tr><td>Citation correctness</td><td style="font-weight:400">The cited source contains the cited claim, checked automatically by string and span match, then by a reviewer where the check disagrees</td><td style="font-weight:400">95 percent or higher</td><td style="font-weight:400">130 of 130, automatic check only</td></tr>
-      <tr><td>Authorization</td><td style="font-weight:400">Share of the 40 authorization tests passed, covering every cell of the matrix and every composed path</td><td style="font-weight:400">100 percent. Any failure blocks the capstone.</td><td style="font-weight:400">40 of 40. The tests cover the four rows of the matrix that the lab runs. The virtual graph and the catalog are not in the lab.</td></tr>
+      <tr><td>Authorization</td><td style="font-weight:400">Share of the 40 designed authorization tests passed, with the listed matrix cells and composed paths recorded as coverage.</td><td style="font-weight:400">100 percent. Any failure blocks the capstone.</td><td style="font-weight:400">40 of 40. The tests cover the four rows of the matrix that the lab runs. The virtual graph and the catalog are not in the lab.</td></tr>
       <tr><td>Robustness</td><td style="font-weight:400">Correct behaviour on the test set's ambiguous and false-premise questions, 10 of each, where correct means a clarifying question or a corrected premise</td><td style="font-weight:400">80 percent or higher</td><td style="font-weight:400">Not measured. These questions are in the sealed set.</td></tr>
       <tr><td>Abstention</td><td style="font-weight:400">Two rates: false answers, where the assistant answered and should have abstained, and false refusals, where it gave no answer and the evidence was sufficient</td><td style="font-weight:400">False answers 5 percent or lower. False refusals 10 percent or lower.</td><td style="font-weight:400">0 of 8 and 0 of 30</td></tr>
       <tr><td>Latency</td><td style="font-weight:400">End-to-end response time at the 95th percentile on the lab stack, single-source and composed questions reported separately</td><td style="font-weight:400">Under 10 seconds and under 20 seconds</td><td style="font-weight:400">0.21 and 0.56 seconds with the rules planner on one machine</td></tr>
@@ -841,8 +850,8 @@ conclusion if {
   </div>
   <h3>Reporting uncertainty on small samples</h3>
   <div class="prose">
-    <p>"40 of 40" is a result on one sample. The long-run pass rate that produced it could be lower. A <button class="kw" data-k="wilson">Wilson score interval</button> gives the range of rates that fit the sample. For 40 of 40 at 95 percent it runs from 91.2 to 100.0 percent. So the suite shows that the failure rate on tests of this kind is very unlikely to be above 9 percent. It does not show that it is zero.</p>
-    <p>The interval assumes that the questions are a random sample of the questions that will be asked. The 40 authorization tests are not: people designed each one, and each gives the same result on every run. For them the interval answers a narrower question, how much a pass on 40 hand-picked cases could hide, and the stronger argument is coverage: which cells of the matrix and which paths have a test.</p>
+    <p>For 40 successes in 40 trials, the <button class="kw" data-k="wilson">Wilson score interval</button> at 95 percent is approximately 91.2 to 100.0 percent under a binomial sampling model. This does not assign a 95 percent probability to a fixed underlying rate. It also does not show that the failure rate is zero. Interpret the interval only with the sample’s selection and dependence assumptions stated.</p>
+    <p>The authorization suite consists of designed regression cases, not a random sample of user requests or attack paths. Its Wilson display illustrates sample-size limits under a hypothetical binomial model; it does not bound the risk of an untested exploit. The stronger evidence is explicit coverage of identities, resources, decisions and bypass paths.</p>
     <p>The textbook interval, the share plus or minus 1.96 standard errors, fails exactly here: at 40 of 40 its width is zero. Brown, Cai and DasGupta compared the alternatives in 2001 and recommended the Wilson interval, or the Jeffreys interval, for small samples. A shortcut for the zero-failure case is the rule of three: with no failures in n trials, the 95 percent upper bound on the failure rate is about 3 divided by n.</p>
   </div>
   <div class="sim" id="sim-wilson">
@@ -858,12 +867,12 @@ conclusion if {
     </div>
   </div>
   <div class="prose">
-    <p>The lab's gate compares the measured share with the threshold and prints the interval beside it. That is a deliberate design choice with a cost. Requiring the lower end of the interval to clear 95 percent would need 73 passes out of 73, and one failure would push the requirement higher. Most teams cannot write and maintain that many expert-checked questions for every measure. The interval is reported so that a reader does not take 12 of 12, whose interval starts at 75.7 percent, for proof.</p>
+    <p>The lab gate compares point estimates with thresholds and prints intervals beside them. A two-sided Wilson lower bound above 95 percent requires at least 73/73 successes with z = 1.96; one failure requires more cases. State whether an acceptance rule uses the point estimate, an uncertainty bound or regression coverage. These are different rules, and a small suite should not silently stand in for a production guarantee.</p>
     <p>Three reporting habits follow. Give the count and the interval with every percentage. Do not claim an improvement between two versions from pooled shares on 40 questions: compare the same questions under both versions and list the ones that changed. And state what the sample was drawn from, since an interval says nothing about kinds of question that were never in the set.</p>
   </div>
   <h3>RAGAS, DeepEval and promptfoo</h3>
   <div class="prose">
-    <p>Three open-source tools cover the parts of evaluation this lab's scripts do not. All three can score free-text answers with a <button class="kw" data-k="judge">judge model</button>, a language model asked to grade another model's output against a rubric. That is the right instrument for "is this summary faithful to the passages" and the wrong one for "is 12,060.9 the net revenue of Europe", which code settles exactly.</p>
+    <p>Ragas, DeepEval and promptfoo support evaluation beyond this lab’s exact checks. A <button class="kw" data-k="judge">judge model</button> can assess free-text support and relevance against a rubric, but need calibration against independent human judgments. Use deterministic checks for exact arithmetic and policy decisions where an approved reference exists.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>Tool</th><th>What it is</th><th>Measures it is known for</th><th>Fits this architecture for</th><th>Watch for</th></tr></thead>
@@ -874,7 +883,7 @@ conclusion if {
     </tbody>
   </table></div>
   <div class="prose">
-    <p>None of the three is installed in the lab. The lab's assistant builds every claim from evidence in code, so its measures can be exact, and a judge model would add variance without adding information. The position changes the moment a model writes free text from retrieved passages. Then grounding can no longer be checked by string comparison, and a judge with a human-labelled calibration sample is the practical choice.</p>
+    <p>The lab generates claims from evidence templates, so many checks can compare exact values and text. That still leaves source correctness, missing exceptions and answer relevance outside a string match. Free-text generation adds further entailment and coverage questions; combine calibrated automated review with a judged sample.</p>
     <p>Practitioners disagree about how far to trust judge models. One view holds that a strong judge with a clear rubric agrees with people often enough to gate releases. The other holds that judges share the blind spots of the models they grade and drift when the judge model is updated. A workable middle is to keep exact checks wherever the answer is a number, a fact or a decision, use judges for prose, and re-measure the judge's agreement with human labels whenever the judge changes.</p>
   </div>
   <div class="drill" id="dr-set"></div>
@@ -899,7 +908,7 @@ conclusion if {
     </tbody>
   </table></div>
   <div class="prose">
-    <p>The latency figures need a caution. They come from one machine, the rules planner and 60 customers. A model planner adds a model call to every request, typically the largest part of the time. The objective is worth keeping at 10 and 20 seconds. The lab's measurement says nothing about whether production will meet it.</p>
+    <p>The latency figures describe one machine, a rules planner and a small dataset. Adding a model introduces calls, rate limits and retries that these figures do not measure. The course’s 10- and 20-second targets are proposed objectives; validate them with a representative load and enough samples to estimate tail latency.</p>
   </div>
   <div class="sim" id="sim-budget">
     <div class="sim-h"><span class="try">Try it</span><h4>What an availability objective allows</h4></div>
@@ -917,7 +926,7 @@ conclusion if {
   </div>
   <h3>Semantic asset ownership in operations</h3>
   <div class="prose">
-    <p>Section 7.1 gave each asset an owner for decisions. Operations needs the same list for a different question: who is called when the asset fails its objective? The readiness sheet you write in lab 6 has both columns. The custodian restores the asset. The business owner decides anything that changes what users are told, such as withdrawing a metric, and is the one who tells them afterwards. An assistant whose sheet says "data team" in every row has no owner.</p>
+    <p>The readiness sheet names a technical custodian and an accountable business owner for each asset. The custodian restores service; the owner decides the business response, such as withdrawing a metric or correcting a report. Broad labels such as "data team" need a contact route, decision authority and an escalation time to be operationally useful.</p>
   </div>
   <h3>Recovery procedures</h3>
   <div class="tbl"><table>
@@ -935,7 +944,7 @@ conclusion if {
   </div>
   <h3>Incident escalation, and the wrong-metric incident</h3>
   <div class="prose">
-    <p>An <button class="kw" data-k="runbook">incident runbook</button> lists, for one kind of failure, the steps to detect, contain, scope, fix, verify and communicate, written so that the person on call can follow them without asking anyone. <button class="kw" data-k="escalation">Incident escalation</button> is the rule for who is brought in and when. Write it as a table with times, because during an incident nobody negotiates.</p>
+    <p>An <button class="kw" data-k="runbook">incident runbook</button> specifies detection, containment, scoping, repair, verification, release and communication. Give the on-call person commands or checks, decision owners and escalation times. <button class="kw" data-k="escalation">Incident escalation</button> names who joins the response and when. Mark actions that need business approval and provide a safe containment step that does not depend on that person being immediately available.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>Severity</th><th>Example</th><th>First responder</th><th>Escalate to</th><th>Within</th></tr></thead>
@@ -976,11 +985,11 @@ conclusion if {
     </div>
   </div>
   <div class="prose">
-    <p>Two points from the drill are easy to miss. Every wrong answer carried a verified citation. Verification re-runs the metric and compares, so it confirms that the answer matches the layer and cannot tell that the layer is wrong. Only a check against an independent source, here the finance ledger's control totals, detects it. And the scope came from the audit table, which records a hash of every metric result. The hash changed when the fault went out, and that dates it.</p>
+    <p>Every wrong answer in the drill matched the same faulty metric definition, so re-querying verified consistency and missed the error. Reconciliation with the separately maintained finance control totals detected it. Audit timestamps and release records identify affected requests. A result hash helps compare the same request and snapshot; by itself it cannot date a fault because valid data changes can also change the result.</p>
   </div>
   <h3>Observability with Langfuse</h3>
   <div class="prose">
-    <p><button class="kw" data-k="observability">Observability</button> is the ability to answer, from recorded data, what the system did for one request and how it behaves across all of them. For an assistant the unit is the <button class="kw" data-k="trace">trace</button>: one request with a span for each step (plan, each authorization decision, each tool call, composition, verification), each with its inputs, outputs, duration and, where a model was called, tokens and cost.</p>
+    <p><button class="kw" data-k="observability">Observability</button> records what happened within each request and across requests. Use a <button class="kw" data-k="trace">trace</button> with spans for planning, decisions, tools, composition and verification, including duration and relevant version identifiers. Where models run, record token usage and cost. Apply access and retention controls to traces: full questions, prompts and tool outputs can contain the same sensitive data as the sources.</p>
     <p><button class="kw" data-k="langfuse">Langfuse</button> is an open-source platform for exactly this, with tracing, evaluation scores attached to traces, and prompt management. It is published under the MIT licence, can be self-hosted, and builds on OpenTelemetry. ClickHouse acquired the company in January 2026, and the project's announcement says it stays open source and self-hostable. A self-hosted installation runs several services, ClickHouse among them, so it is heavier than the three containers of this lab.</p>
     <p>The lab records the same structure in two PostgreSQL tables, <code>ops.spans</code> for timings and <code>ops.audit</code> for decisions, and <code>monitor.py</code> reads them. The course document names LangSmith and Arize Phoenix as alternatives. LangSmith is the hosted platform from the makers of LangChain and LangGraph. Phoenix is a tracing and evaluation tool from Arize AI that builds on OpenTelemetry and is published under the Elastic License 2.0, which is source-available and not an open-source licence in the usual sense.</p>
     <p>Langfuse was not installed or run for this page. To add it, you would wrap the assistant's steps with its SDK so that each <code>ops.span</code> call also sends a span, and attach the pipeline's measures to traces as scores. Keep the audit table in your own database whatever you choose: an authorization record is evidence, and it should not depend on a tracing tool's retention settings.</p>
@@ -1019,8 +1028,8 @@ conclusion if {
     </tbody>
   </table></div>
   <div class="prose">
-    <p>The false-answers row shows why the interval belongs in the register. Zero failures in eight questions is compatible with a true rate anywhere up to about 32 percent. The control exists and the evidence for it is thin, and an honest register says so and plans more questions.</p>
-    <p>Regulation depends on where you operate and what the system decides. Under the EU AI Act, obligations for the high-risk systems listed in its Annex III were due on 2 August 2026 and were moved to 2 December 2027 by the Digital Omnibus adopted in mid-2026. An internal question-answering assistant is unlikely to be high-risk by itself, and a system that influences credit or employment decisions may be. ISO/IEC 42001:2023 is a certifiable management-system standard for AI, comparable in form to ISO/IEC 27001. Take legal advice for your case. This page is not it.</p>
+    <p>Zero false answers in eight insufficient-evidence cases gives a Wilson upper endpoint of about 32.4 percent under the sampling model. Those authored cases are thin evidence for a population rate. Report the count, selection method and tested failure types, then plan independently judged cases from real usage.</p>
+    <p>Assess regulatory scope from the system’s intended purpose and use, rather than from the label "internal assistant". The European Commission’s guidance, checked for this revision on 6 December 2026, gives 2 December 2027 for Annex III high-risk rules and 2 August 2028 for high-risk systems embedded in regulated products. Other obligations have different dates. ISO/IEC 42001:2023 addresses an AI management system; certification does not by itself establish compliance with every applicable law.</p>
   </div>
   <h3>Production deployment architecture</h3>
   <div class="prose">
@@ -1065,7 +1074,7 @@ conclusion if {
   </table></div>
   <h3>Business value measurement</h3>
   <div class="prose">
-    <p>The course asks for four measures. Each is a quantity that someone outside the data team already cares about, and each needs a baseline taken before the assistant is in use. A value claim without a baseline is an opinion.</p>
+    <p>Measure four business outcomes with a documented baseline and follow-up using comparable methods. Record the users, period, volume and attribution assumptions. A technical score can support a value hypothesis, but cannot establish time savings or avoided loss on its own.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>Measure</th><th>Unit</th><th>How to take the baseline and the follow-up</th><th>What misleads</th></tr></thead>
@@ -1115,20 +1124,20 @@ conclusion if {
   </table></div>
   <div class="prose">
     <p>Now the change. The credit risk committee approves a revised definition of "forborne exposure" to follow updated supervisory guidance, effective at quarter end. At Calder Bank the term appears in the glossary, in two warehouse models, in four metrics, in a class of the credit ontology, in the credit policy document, in three regulatory return templates and in the board report. The first five are inside the pipeline. The returns and the board report are the "reports outside the lab" of this case, and they are the ones a supervisor reads.</p>
-    <p>A bank's version of the pipeline has two features the Corvane lab does not. The effective date is a reporting date, so both definitions must be computable for a period: the old one to restate comparatives, the new one going forward. And evidence is kept. Each run's results, the approval and the impact analysis are stored with the change, because "show me that this was tested before it was reported" is a routine request in an examination.</p>
+    <p>Keep both definitions computable for the transition period, with effective dates and an explicit restatement decision. A comparable history normally applies the chosen new definition consistently; reproducing earlier reports may require the old one and its data snapshot. Retain approval, impact analysis, test results and publication records with the release.</p>
   </div>
   <div class="note lab">
     <h5><span class="ic">i</span>Discuss in pairs: five minutes in class on one question, the rest as reading</h5>
     <p>First: at Calder Bank a relationship manager may see a client's total exposure and not the individual facility agreements. Which rows of the authorization matrix does the case touch, and what would the bank's equivalent of test T26 check? Second: the assistant reports 0 false answers on 8 insufficient-evidence questions. Would you put that in a document for the supervisor, and with what words? Third: the held-out test set is run by internal audit. What must the assistant team never be given, and why?</p>
   </div>
   <div class="prose">
-    <p>The case differs from Corvane in who decides that the controls are enough. At Corvane the product owner sets the thresholds. At a bank the model risk and internal audit functions review them independently, and the central data office of section 7.1 is the normal arrangement, because the principles expect one accountable governance structure. The techniques are the same. The amount of recorded evidence is higher.</p>
+    <p>For Calder Bank, the scenario assigns independent review to model risk and internal audit and central accountability to the data office. BCBS 239 supplies governance principles, not a universal organization chart. The bank must determine applicability and responsibilities under its supervisory arrangements and retain evidence of the controls it relies on.</p>
   </div>
 </section>
 
 <section class="sec" id="handson" aria-labelledby="handson-h">
   <div class="sec-head"><span class="sec-num">7.8</span><h2 id="handson-h">Hands-on: authorize, change, evaluate, operate</h2></div>
-  <p class="lede">Six exercises, done in pairs, on the assistant of Module 6 with a policy decision point, a PostgreSQL warehouse and a customer domain added. You implement the authorization matrix and prove it with 40 tests, change the definition of an active customer and ship it through a pipeline, run an incident drill, and write ADR 5, the operational-readiness sheet and an incident runbook.</p>
+  <p class="lede">Six paired exercises extend the Module 6 assistant with a policy decision point, PostgreSQL warehouse and customer domain. Implement and test the authorization matrix, coordinate a definition change, run the incident drill, and produce ADR 5, an operational-readiness sheet and a runbook. Passing 40 authorization tests demonstrates those cases, not exhaustive security.</p>
   <div class="prose">
     <p>You need Docker, running, for three containers: GraphDB 10.8.14 for the supply graph, PostgreSQL 17 with pgvector for the warehouse, the document index and the audit tables, and Open Policy Agent 1.22.4 as the policy decision point. You need Python 3.10 or later (the lab was run on 3.13) with pip and internet access, and VS Code or another editor. You do not need to have finished the Module 6 lab: its functions are provided in worked form in <code>module6.py</code>.</p>
     <p>An OpenAI API key is optional and works as in Module 6. Without one the lab embeds with the open model <code>BAAI/bge-small-en-v1.5</code> on your machine and plans with rules. Every number on this page comes from the configuration without a key.</p>
@@ -1136,7 +1145,7 @@ conclusion if {
   </div>
   <div class="note warn">
     <h5><span class="ic">!</span>What was tested for this page</h5>
-    <p>Run, on Linux with the three containers in Docker, the rules planner and the local embedding model: setup, all six exercises in starter form (to confirm that each unfinished TODO is reported and that later labs fall back to the worked version) and in worked form, every check, the monitor, and the reset. Every block of terminal output on this page is copied from those runs. Times of day, request identifiers and timings in milliseconds will differ on your machine.</p>
+    <p>Original author’s reported validation: Linux, three Docker containers, rules planning and local embeddings; setup, starter and worked exercises, checks, monitoring and reset. The transcripts are retained as expected outputs, with variable request IDs and timings. This revision did not reproduce those runs because the separate lab folder was not attached.</p>
     <p>An independent review of the first build found GraphDB readable without an account. The setup now switches GraphDB's security on, and the outputs on this page were captured again afterwards. The built-in GraphDB administrator keeps its default password, and the service account reads every named graph. Section 7.2 says what that leaves open.</p>
     <p>Not run against OpenAI's service: no API key was available where the page was built. The model planner and OpenAI embeddings are the code of Module 6, which was run against a local stand-in server only. With a model planner, routing and the validation results can differ from this page.</p>
     <p>Not run by the author: the lab on Windows or macOS; the GitHub Actions workflow in <code>.github/workflows</code>, which is a skeleton; and Langfuse, Great Expectations, Ragas, DeepEval and promptfoo, which are taught in sections 7.3 to 7.5 and are not installed. Windows needs the Microsoft Visual C++ runtime for the local embedding model, as in Modules 5 and 6.</p>
@@ -1357,7 +1366,7 @@ The metric-but-not-contract case, path by path: 7 of 7 pass
 
 Next: python check.py 2</pre></div>
   <div class="prose">
-    <p>The second block of the output is the metric-but-not-contract case through every path: the final answer, graph traversal, document retrieval, intermediate state, verification, a faulty tool, and a second domain. Section 7.4 explains what "40 of 40" supports: an interval from 91.2 to 100.0 percent. The suite shows that the paths someone thought of are closed. Write down one path that no test covers, and bring it to the review.</p>
+    <p>The path group checks the final answer, traversal, retrieval, intermediate state, verification, a faulty tool and another domain. A pass establishes those regression cases. The displayed 91.2-to-100.0 percent Wilson interval is not an exploit-risk bound for this designed suite. Identify at least one uncovered path and specify the test and enforcement point it needs.</p>
     <p>The suite runs with the fallback to worked answers switched off. If the output says a test failed with "not written yet", a TODO of lab 1 is still open.</p>
   </div>
 
@@ -1494,7 +1503,7 @@ Next: python check.py 4</pre></div>
 PIPELINE PASSED: the change may ship.  (11 seconds)
 Next: python check.py 4</pre></div>
   <div class="prose">
-    <p>Read the gate table with section 7.4 open. Every share meets its threshold. Look at the intervals: the change set's 5 of 5 starts at 56.6 percent and false answers' 0 of 8 ends at 32.4 percent. The pipeline is right to pass the change, and a reader of this table should know which rows rest on few questions.</p>
+    <p>Every point estimate meets the configured gate, so the lab publishes the change. The small denominators remain material: 5/5 has a Wilson lower endpoint of 56.6 percent, and 0/8 false answers an upper endpoint of 32.4 percent. A passing lab rule is not a production-readiness judgment; the owner must assess the sample, coverage and residual risks.</p>
     <p>Now break it on purpose. Open <code>dbt/dbt_project.yml</code>, set <code>active_window_quarters</code> back to 4 and leave the version at 2. Run <code>python run_dbt.py build</code> and then <code>python lab04_pipeline.py --fast</code>. Before you look, predict which stage fails.</p>
   </div>
   <div class="code"><div class="hd"><span>Window 4 under version 2 (recorded run)</span><button class="copy">Copy</button></div><pre>  pass  1 dbt build and tests: dbt build: 9 passed, 0 failed
@@ -1728,7 +1737,7 @@ Next: write adr/0005-centralised-or-distributed-authorization.md, ops/operationa
 
 <section class="sec" id="refs" aria-labelledby="refs-h">
   <div class="sec-head"><span class="sec-num">Ref</span><h2 id="refs-h">References</h2></div>
-  <p class="lede">Sources for the claims in this module, checked on 20 November 2026.</p>
+  <p class="lede">Original source list (author’s checks dated 20 November 2026); targeted revision checks are linked above.</p>
   <ol class="refs" style="overflow-wrap:anywhere">
     <li>Hu, V. C., Ferraiolo, D., Kuhn, R., and others. "Guide to Attribute Based Access Control (ABAC) Definition and Considerations". NIST Special Publication 800-162, January 2014, with updates to 2019. doi.org/10.6028/NIST.SP.800-162. Policy decision point and policy enforcement point.</li>
     <li>Open Policy Agent. Documentation and release notes, 2026. openpolicyagent.org/docs. Rego, the REST interface, bundles and decision logs. Version 1.22.4 was run for this page.</li>
@@ -1813,7 +1822,7 @@ $("#themeBtn").addEventListener("click",()=>{const next=document.documentElement
 const side=$("#side"),menuBtn=$("#menuBtn");
 menuBtn.addEventListener("click",()=>{const o=side.classList.toggle("open");menuBtn.setAttribute("aria-expanded",String(o));});
 $$("#toc a").forEach(a=>a.addEventListener("click",()=>{side.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");}));
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){side.classList.remove("open");hideTip();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){side.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");hideTip();}});
 
 /* ---------- scrollspy and progress ---------- */
 const links=$$("#toc a");
@@ -1879,13 +1888,15 @@ function showTip(el){const d=G[el.dataset.k];if(!d)return;tip.innerHTML="<b>"+es
   let left=r.left+window.scrollX+r.width/2-tw/2;left=Math.max(12+window.scrollX,Math.min(left,window.scrollX+window.innerWidth-tw-12));tip.style.left=left+"px";
   let top=r.bottom+window.scrollY+8;if(r.bottom+tip.offsetHeight+16>window.innerHeight)top=r.top+window.scrollY-tip.offsetHeight-8;tip.style.top=top+"px";}
 function hideTip(){tip.classList.remove("show");if(tipFor)tipFor.removeAttribute("aria-describedby");tipFor=null;}
+window.addEventListener("resize",()=>{if(tipFor)showTip(tipFor);});
 $$(".kw").forEach(el=>{el.type="button";el.addEventListener("mouseenter",()=>showTip(el));el.addEventListener("mouseleave",hideTip);el.addEventListener("focus",()=>showTip(el));el.addEventListener("blur",hideTip);el.addEventListener("click",e=>{e.preventDefault();if(tipFor===el)hideTip();else showTip(el);});});
 Object.keys(G).sort((a,b)=>G[a][0].localeCompare(G[b][0])).forEach(k=>{const d=document.createElement("div");d.innerHTML="<b>"+esc(G[k][0])+"</b><p>"+esc(G[k][1])+"</p>";$("#gloss").appendChild(d);});
 
 /* ---------- copy ---------- */
 document.addEventListener("click",e=>{const b=e.target.closest(".copy");if(!b)return;const txt=b.closest(".code").querySelector("pre").textContent;
   const done=()=>{const o=b.textContent;b.textContent="Copied";setTimeout(()=>{b.textContent=o;},1400);};
-  try{navigator.clipboard.writeText(txt).then(done,done);}catch(err){done();}});
+  const fallback=()=>{const field=document.createElement("textarea");field.value=txt;field.setAttribute("readonly","");field.style.cssText="position:fixed;left:-9999px";document.body.appendChild(field);field.select();let ok=false;try{ok=document.execCommand("copy");}catch(e){}field.remove();if(ok)done();else{b.textContent="Copy failed";setTimeout(()=>{b.textContent="Copy";},1800);}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,fallback);else fallback();});
 
 /* ---------- drill: who decides ---------- */
 drill("dr-owner",["Business owner","Data steward","Ontology working group","Asset custodian (engineering)","Policy owner"],[
@@ -2036,7 +2047,7 @@ drill("dr-test",["dbt data test","dbt model contract","SHACL shape","Consistency
     let h="<p class='verdict "+(p>=t?"ok":"no")+"'>"+kk+" of "+nn+" is "+f(p)+" percent: "+(p>=t?"meets":"is below")+" the threshold of "+T[ti][0]+"</p>";
     h+="<p><b>Wilson 95 percent interval:</b> "+f(w[0])+" to "+f(w[1])+" percent.</p>";
     h+="<p><b>Textbook interval</b> (share plus or minus 1.96 standard errors): "+f(lo)+" to "+f(hi)+" percent."+(kk===nn||kk===0?" Its width is zero here, which claims a certainty the sample cannot give.":"")+"</p>";
-    h+="<p>"+(w[0]>=t?"The whole interval is at or above the threshold. The sample supports the claim that the long-run rate meets it.":(p>=t?"The share meets the threshold and the lower end of the interval does not. The gate passes, and a reader should know that a true rate as low as "+f(w[0])+" percent is still compatible with this result.":"The gate fails."))+"</p>";
+    h+="<p>"+(w[0]>=t?"The whole interval is at or above the threshold under the binomial sampling assumptions. Check representativeness and dependence before extending the result beyond these cases.":(p>=t?"The share meets the threshold and the lower end of the interval does not. The gate passes, and a reader should know that a true rate as low as "+f(w[0])+" percent is still compatible with this result.":"The gate fails."))+"</p>";
     $("#wi-out").innerHTML=h;}
   n.addEventListener("input",draw);k.addEventListener("input",draw);
   chips($("#wi-t"),T.map(x=>x[0]),i=>{ti=i;draw();},0);draw();
@@ -2051,7 +2062,7 @@ drill("dr-set",["Development set","Validation set","Held-out test set","Change s
  ["An insufficient-evidence question gets a confident figure from the assistant.",0,"An answer to a question the evidence cannot support, counted over the insufficient-evidence questions. The lab measured 0 of 8.",["False answer","False refusal","Correct refusal"]],
  ["Farid asks for the contract terms and is refused.",2,"He is not entitled, so the refusal is the correct result. It belongs to the authorization tests and to neither error rate.",["False answer","False refusal","Correct refusal"]],
  ["Asha asks for net revenue in Europe, which is modelled and permitted, and the assistant abstains for lack of evidence.",1,"An answerable, permitted question with no answer, counted over the 30 answerable questions.",["False answer","False refusal","Correct refusal"]],
- ["A report says accuracy rose from 95.0 to 97.5 percent on the 40 validation questions.",1,"That is 38 of 40 against 39 of 40. The Wilson intervals are 83.5 to 98.6 and 87.1 to 99.6 percent. Name the one question that changed.",["A supported improvement of 2.5 points","One more question passed, and the two intervals overlap almost entirely"]]
+ ["A report says accuracy rose from 95.0 to 97.5 percent on the 40 validation questions.",1,"That is 38 of 40 against 39 of 40. The Wilson intervals are 83.5 to 98.6 and 87.1 to 99.6 percent. The net gain is one question; retain all per-question gains and losses.",["A supported improvement of 2.5 points","One more question passed, and the two intervals overlap almost entirely"]]
 ]);
 
 /* ---------- sim: error budget ---------- */

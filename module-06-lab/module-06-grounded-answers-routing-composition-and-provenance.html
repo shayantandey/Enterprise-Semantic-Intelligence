@@ -242,6 +242,15 @@ footer{padding:44px 0 72px;color:var(--muted);font-size:.93rem;border-top:1px so
 .rec{display:block;white-space:pre-wrap;font-family:var(--mono);font-size:.84rem;background:var(--card2);border:1px solid var(--rule2);border-radius:8px;padding:8px 10px;margin:8px 0;overflow-x:auto}
 details.note summary{list-style-position:inside}
 .row.dup{background:var(--biz-t);border-color:var(--biz)}
+
+/* Revised-copy notes and narrow-screen overflow safeguards. */
+.revision-note{margin:0 0 2rem;padding:12px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--card);font-size:.93rem;max-width:64rem}
+.revision-note summary{font-weight:700;cursor:pointer}.revision-note p{max-width:58rem}
+.revision-terms{display:block;margin-top:.4rem;font-size:.9em;color:var(--muted)}
+.tip{max-width:min(340px,calc(100vw - 24px));overflow-wrap:anywhere}
+.tip:not(.show){display:none}
+.rows{overflow-x:auto}.rows>.row{min-width:440px}
+@media(max-width:600px){.revision-note{margin-left:20px;margin-right:20px}.sim-b,.out{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -293,7 +302,7 @@ details.note summary{list-style-position:inside}
 <section class="hero" aria-labelledby="title">
   <div class="line">Enterprise Semantic Intelligence, Module 6 of 8, 4 hours</div>
   <h1 id="title">Grounded answers: routing, composition and provenance</h1>
-  <p class="sub">Modules 3, 4 and 5 each built a source that can be trusted for one kind of question: a metrics layer for numbers, a knowledge graph for relationships, retrieval for what documents say. This module puts one assistant in front of all three. It decides which source a question needs, combines evidence when a question needs several, carries the asker's entitlements into every source, and shows for every sentence of its answer where the sentence came from.</p>
+  <p class="sub">This module connects the metrics layer, knowledge graph and document retrieval behind one assistant. It routes questions, composes evidence across sources, propagates the requester’s identity and attaches provenance to each claim. Its checks distinguish a supported answer from a plausible statement assembled from incomplete or inaccessible evidence.</p>
   <div class="pills">
     <span class="pill">Case study: executive Q&amp;A over finance, supply chain and policy documents</span>
     <span class="pill">Lab tools: LangGraph, GraphDB and PostgreSQL in Docker, Python 3.13</span>
@@ -339,13 +348,13 @@ details.note summary{list-style-position:inside}
     </div>
     <figcaption><b>Figure 6.1.</b> The assistant of this module. The three sources are the ones built in Modules 3, 4 and 5. Everything between the question and the answer is this module's subject.</figcaption>
   </figure>
-</section>
+</section><details class="revision-note"><summary>Revised copy: evidence and lab status</summary><p>Editorial and technical review: 6 December 2026. Fictional cases and authored exercises are teaching material. Terminal transcripts, package versions and statements of prior testing are retained from the original author; external lab folders, datasets and sealed sets were not attached and have not been rerun for this revision. Browser checks and their limits are documented in the <a href="change-validation-report.html">change and validation report</a>.</p><p>Primary sources used for targeted checks: <a href="https://spider2-sql.github.io/">Spider 2.0 benchmark</a>; <a href="https://github.com/vanna-ai/vanna">Vanna repository status</a>; <a href="https://arxiv.org/abs/2305.14627">ALCE citation evaluation</a>; <a href="https://developers.openai.com/api/docs/guides/structured-outputs">OpenAI structured-output contract</a>.</p></details>
 
 <section class="sec" id="intro" aria-labelledby="intro-h">
   <div class="sec-head"><span class="sec-num">6.0</span><h2 id="intro-h">One question, three sources</h2></div>
   <p class="lede">An executive asks which suppliers breach the termination policy and account for more than 10 percent of procurement spend. No single source can answer. The policy's thresholds are in a document, the delivery rates and spend shares are metrics, and the audit findings and good manufacturing practice (GMP) certificates are facts in the graph.</p>
   <div class="prose">
-    <p>The reference architecture of Module 1 gave each component an authority: what it may be trusted for. The metrics layer is the authority for how a number is calculated. The graph holds connected facts and is only as reliable as its sources. Retrieval returns evidence and is never an authority for a business definition. An assistant that respects those authorities has four jobs that no source does for it: choosing the source, composing across sources, enforcing who may see what, and showing its evidence. This module covers each and the lab builds each.</p>
+    <p>Each source has a defined role. The metrics layer implements approved calculations; the graph records relationships with source and time limits; retrieval finds passages whose authority must be checked against their documents. The assistant selects sources, composes their evidence, carries authorization context and exposes provenance. It must not treat any source’s successful response as sufficient proof that a conclusion is valid.</p>
     <p>The lab company, Corvane Pharma, is fictional. Its suppliers, plants, figures, policies and staff are invented. It continues the manufacturer of Module 4 with a smaller data set.</p>
   </div>
   <h3>Learning outcomes</h3>
@@ -399,7 +408,7 @@ details.note summary{list-style-position:inside}
     </tbody>
   </table></div>
   <div class="prose">
-    <p>The first two patterns differ in degree. The third differs in kind: the model no longer writes the calculation. It names a metric and the metrics layer writes the SQL, the same SQL every time.</p>
+    <p>The first two patterns allow the model to write SQL with different amounts of context. Text-to-metric constrains that freedom: the model selects a metric request and the layer compiles it. The result still depends on correct interpretation, definitions, inputs and access context.</p>
     <p>Lab 1 runs one question three ways on the lab warehouse. The semantic-layer answer for net revenue in Europe last quarter is EUR 12,060.9 thousand. A plausible raw statement returns 6,844.8, because it sums the gross amount and filters on a region code that covers only part of Europe. A plausible schema-aware statement returns 15,171.9, because it forgets rebates and joins credit notes in a way that counts some invoices twice. Both statements run without error, and nothing about the output tells a reader which of the three numbers to believe.</p>
     <p>Published evidence points the same way for hard cases. The Spider 2.0 benchmark (Lei and others, ICLR 2025) took 632 text-to-SQL tasks from real enterprise workflows, with large schemas and several SQL dialects. Its authors report that their agent based on the o1-preview model solved 21.3 percent of them, against 91.2 percent on the older Spider 1.0 benchmark and 73.0 percent on BIRD. The first preprint, of November 2024, gave 17.0 percent. The gap between textbook schemas and enterprise ones is what the benchmark was built to show.</p>
     <p>The patterns are a toolbox, and an assistant uses several. The design question is which pattern owns which kind of question. In this module, numbers go to the semantic layer, relationships go to the graph, and rules go to retrieval. Text-to-SQL is kept out of the executive assistant and left to analyst tools where a person reads the SQL.</p>
@@ -454,7 +463,7 @@ details.note summary{list-style-position:inside}
   <div class="sec-head"><span class="sec-num">6.2</span><h2 id="metric-h">Text-to-metric</h2></div>
   <p class="lede"><button class="kw" data-k="text2metric">Text-to-metric</button> is semantic-layer querying with a model in front: the model translates the question into a request for a modelled metric, and the semantic layer does the rest.</p>
   <div class="prose">
-    <p>The metrics layer is exposed to the model as a <button class="kw" data-k="typedtool">typed tool</button>. The tool has a schema: a metric name, a list of dimensions to group by, and filters on dimension values. The model fills in the schema. It never sees table names and never writes SQL. With <button class="kw" data-k="structured">structured output</button>, the model's reply is constrained to the schema, so a reply that is not a valid request cannot be produced, and a request that names something the layer does not model is rejected by the tool before any SQL exists.</p>
+    <p>Expose the metrics layer as a <button class="kw" data-k="typedtool">typed tool</button> with a metric name, grouping dimensions and filters. <button class="kw" data-k="structured">structured output</button> can constrain a supported model response to that shape, but it does not establish that the chosen metric or period answers the question. Handle refusals and incomplete responses, then validate every request server-side against the semantic model and authorization policy before compiling SQL.</p>
   </div>
   <div class="code"><div class="hd"><span>Question, typed request, compiled SQL</span><button class="copy">Copy</button></div><pre><span class="c-c"># "What was net revenue in Europe last quarter?"</span>
 {"metric": "net_revenue", "group_by": [], "filters": {"region": ["Europe"], "quarter": ["2026-Q3"]}}
@@ -465,16 +474,16 @@ FROM ( ... gross less credit notes less rebate accruals, joined to the governed 
 WHERE region IN ('Europe') AND quarter IN ('2026-Q3')</pre></div>
   <div class="prose">
     <p>Three constraints do the work, and the lab's check in lab 1 enforces each.</p>
-    <p>The metric must exist. "EBITDA" is not in the model, so the request is refused with the list of metrics that are. The assistant then says it cannot answer, which is correct. A text-to-SQL system would have found columns that look like earnings and returned a number.</p>
+    <p>Reject a metric absent from the semantic model. For "EBITDA", the assistant should explain that the model does not define it and, where permitted, offer available metrics. A text-to-SQL system might instead construct a plausible calculation, which would require separate review rather than being treated as a governed number.</p>
     <p>The dimensions must belong to the metric. Net revenue can be broken down by region, product family and quarter. A request to break it down by supplier is refused, because the model of the business has no path from an invoice to a supplier.</p>
-    <p>The filter values must exist. The region dimension has four values. "EMEA" is not one of them, and the refusal lists the four. The governed country mapping of the revenue policy supplies those values, so Europe means the same countries in every answer.</p>
+    <p>Validate filter values against the dimension’s allowed domain and the requester’s access. The lab rejects "EMEA" because its region mapping has four other values. Offer alternatives only if their disclosure is permitted. A shared country mapping makes the selected region explicit; the model must still choose the region intended by the question.</p>
     <p>What the typed tool leaves to the model is the reading of the question: which metric "sales" means, which quarter "last quarter" is. The lab records each such reading as an interpretation and shows it in the answer, so that a reader can see that "last quarter" was taken as 2026-Q3.</p>
   </div>
   <h3>MetricFlow and Cube as the tool</h3>
   <div class="prose">
     <p>The lab's metrics layer is a small Python stand-in, as in Module 3, so that it runs without a warehouse. In production the same tool is backed by a real semantic layer.</p>
     <p>MetricFlow, the engine of the dbt Semantic Layer, has been under the Apache 2.0 licence since version 0.209.0 of October 2025, and dbt publishes a server for the <button class="kw" data-k="mcp">Model Context Protocol (MCP)</button>, an open protocol through which an assistant calls tools on a server. That server exposes a <code>query_metrics</code> tool that takes metrics, dimensions and filters. Cube serves its model over SQL, REST and GraphQL interfaces and, according to Cube, over MCP. In both, a request is checked against the model and compiled to SQL by the layer.</p>
-    <p>The lab's request maps onto either with a small adapter: <code>metric</code> becomes a list of metrics or measures, <code>group_by</code> becomes the group-by items or dimensions, and each filter becomes a where expression in MetricFlow or an object of member, operator and values in Cube.</p>
+    <p>An adapter translates the lab request into the backend’s <code>metric</code>, grouping and filter syntax. Do not concatenate model-written filter fragments into SQL or template expressions. Parse supported operators and values, use safe bindings where available, and revalidate the resulting request against the model and access policy.</p>
     <p>Two things to check in any such integration. The request should run under the asking user's identity or role, so that the warehouse's own access rules apply. The course design calls for a query service that runs under the user's database role. And the response should carry the metric's definition and version, because an answer that cites "net revenue, version 2" can be compared with a board paper that used version 1.</p>
   </div>
   <figure class="fig">
@@ -563,9 +572,9 @@ WHERE region IN ('Europe') AND quarter IN ('2026-Q3')</pre></div>
     <figcaption><b>Figure 6.4.</b> The five members on one drawing. Members 1 to 3 need a graph that exists already. Member 4 builds its graph from documents. Member 5 needs links between the two.</figcaption>
   </figure>
   <div class="prose">
-    <p>Community summarisation exists because ordinary retrieval cannot answer a question about a whole collection. "What are the main themes?" has no passage that answers it. Microsoft's GraphRAG extracts entities and relationships from every chunk with a model, clusters the resulting graph with the Leiden algorithm into a hierarchy of communities, and writes a report for each. Its global search answers a broad question by map-reduce over those reports. Its local search starts from the entities in the question, which makes it a form of members 1 and 2. A third mode, DRIFT, combines the two.</p>
+    <p>Collection-wide questions such as "What are the main themes?" require coverage beyond a few similar passages. Microsoft GraphRAG builds document-derived entities and relationships, groups them into communities and generates reports used by global search. Local search and DRIFT use other combinations of graph and text evidence. Compare this coverage and indexing cost with broader retrieval and summarisation alternatives.</p>
     <p>The cost sits at indexing time. In the project's standard method every chunk goes through a model at least once, and so does every community. The project also documents a fast method that extracts noun phrases with ordinary language-processing libraries and uses the model only for the community reports. It is cheaper and gives a noisier graph.</p>
-    <p>The extracted graph also inherits the model's mistakes: two spellings of one supplier become two nodes unless something resolves them. For questions with an exact answer, such as who supplies a plant today, a graph built from agreements in master data is both cheaper and more reliable than one extracted from prose. Lab 6 measures the difference on six questions, with a document as the weaker source.</p>
+    <p>A document-derived graph can duplicate entities or introduce extraction errors. When current, governed agreements exist, use them to answer exact supply relationships and trace each result to its source. That is a design preference to validate, not an inherent accuracy guarantee for graphs. Lab 6 compares six authored questions against an older memo and states the limits of that comparison.</p>
   </div>
   <div class="sim" id="sim-family">
     <div class="sim-h"><span class="try">Try it</span><h4>Which member of the family answers it?</h4></div>
@@ -581,7 +590,7 @@ WHERE region IN ('Europe') AND quarter IN ('2026-Q3')</pre></div>
       <tr><td>What the model produces</td><td style="font-weight:400">The name of a query and its parameters: <code>suppliers_of_plant</code>, <code>plant = PL-AHM</code></td><td style="font-weight:400">The text of a SPARQL query</td></tr>
       <tr><td>Coverage</td><td style="font-weight:400">The questions someone wrote a query for. The lab has nine.</td><td style="font-weight:400">Anything the ontology can express</td></tr>
       <tr><td>Failure</td><td style="font-weight:400">"No query for that", which leads to abstention</td><td style="font-weight:400">A valid query that asks something else, or one that scans the whole store</td></tr>
-      <tr><td>Controls needed</td><td style="font-weight:400">Check that each parameter is an identifier of the right kind in the entity index</td><td style="font-weight:400">A read-only endpoint, a timeout, a check that every class and property is in the ontology, and a result limit</td></tr>
+      <tr><td>Controls needed</td><td style="font-weight:400">Check that each parameter is an identifier of the right kind in the entity index</td><td style="font-weight:400">Read-only credentials, time and result limits, allowed query operations and datasets, safe parameter handling, and authorization. Vocabulary checks alone are insufficient.</td></tr>
       <tr><td>Authorization</td><td style="font-weight:400">Each query belongs to an area of the graph, and the role is checked against the area</td><td style="font-weight:400">Has to be enforced by the store, per named graph, because the query text is not known in advance</td></tr>
     </tbody>
   </table></div>
@@ -593,7 +602,7 @@ SELECT DISTINCT ?supplier ?name WHERE {
 <span class="c-c"># ontology.ttl: nobody states "supplies plant". It follows from an agreement in force that delivers to the plant.</span>
 ph:suppliesPlant owl:propertyChainAxiom ( ph:hasActiveAgreement ph:toPlant ) .</pre></div>
   <div class="prose">
-    <p>The lab uses prepared queries. The tool accepts a parameter only when it is the identifier of a plant or supplier in its entity index, whichever planner wrote the request, so text from the question never becomes part of a query. A question about a plant the index does not know stops there: "Plant Z" resolves to nothing, and the assistant abstains instead of running a query that returns an empty list and reporting "no suppliers".</p>
+    <p>The lab uses prepared SPARQL queries with parameters resolved through an approved entity index. Unknown "Plant Z" therefore leads to abstention before a query, rather than an empty result misreported as "no suppliers". Use parameter binding or validated serialization for resolved identifiers; typed parameters alone do not prevent unsafe query construction.</p>
     <p>The tool also reports which of its answers rest on inference. The rows of <code>suppliers_of_plant</code> exist because GraphDB applied the property chain above. The rows of <code>open_findings</code> are stated facts loaded from the quality system. Section 6.5 gives the two different provenance labels, because a reader who doubts an inferred relationship needs to check the rule and the agreement behind it, and a reader who doubts a stated fact needs the source system.</p>
   </div>
 </section>
@@ -616,7 +625,7 @@ ph:suppliesPlant owl:propertyChainAxiom ( ph:hasActiveAgreement ph:toPlant ) .</
     </tbody>
   </table></div>
   <div class="prose">
-    <p>A <button class="kw" data-k="router">router</button> can be written as rules, as a model call, or as both. Rules are fast, cost nothing per question and can be read by an auditor. They break on wording nobody anticipated. A model reads unanticipated wording well and can be wrong in ways that vary from run to run.</p>
+    <p>Rules are predictable, inexpensive to execute and easy to inspect, but cover only anticipated patterns. A model can interpret a wider range of wording and can also select the wrong source or vary across runs. Evaluate either <button class="kw" data-k="router">router</button> on representative questions and apply the same validation and authorization after planning.</p>
     <p>The lab has both behind one function. The rules planner matches the terms in <code>routing_terms.json</code> and is the default. With <code>OPENAI_API_KEY</code> and <code>OPENAI_CHAT_MODEL</code> set, a chat model writes the plan through structured output, constrained to a draft of the plan. OpenAI's structured outputs accept a schema only when every object is closed and every field is required, so the draft has lists where the lab's own <code>Plan</code> has dictionaries, and the lab converts one into the other.</p>
     <p>The <button class="kw" data-k="plan">plan</button> is a typed object in both cases. Whichever planner writes it, the plan then passes the same validation, authorization and verification. The model proposes a plan and the code around it decides whether the plan runs.</p>
     <p>One route in the lab is wrong. "How is net revenue defined?" matches a metric term and a document term, so the rules planner sends it to both sources. The answer is still correct, with one metric value nobody asked for. The validation set counts it as a routing miss, 31 of 32, and section 6.8 asks what you would change.</p>
@@ -638,9 +647,9 @@ ph:suppliesPlant owl:propertyChainAxiom ( ph:hasActiveAgreement ph:toPlant ) .</
   </table></div>
   <h3>Composing evidence</h3>
   <div class="prose">
-    <p><button class="kw" data-k="composition">Composition</button> is a join, and a join needs a key. The metrics layer names a supplier as "G-SUP-0004 Sagar Pharma Ingredients" and the graph as an IRI ending in <code>G-SUP-0004</code>. Both carry the <button class="kw" data-k="golden">golden key</button> that Module 2 assigned, and that is the only reason the three sources can be combined without guessing from names. An assistant over sources that do not share keys has an entity-resolution project to finish before it has a composition problem.</p>
-    <p>In the lab the join is code. The thresholds come from the passage, the tests are comparisons, and the conclusion ("2 suppliers breach the policy and account for more than 10 percent") is assembled from the rows that passed. A model could be asked to do the same from the evidence in its prompt. For an arithmetic conclusion over dozens of rows, code is exact and repeatable, and the model's reading is neither. The model's place is the step before, turning the question into the plan, and the step after, if a prose summary is wanted. That summary would carry the label "model interpretation".</p>
-    <p>If any one part is missing, the composed conclusion is not drawn. A list of breaching suppliers computed without the certificate check would look complete and be wrong.</p>
+    <p><button class="kw" data-k="composition">Composition</button> needs shared entity identifiers, such as the <button class="kw" data-k="golden">golden key</button>. The metric row and graph IRI both carry <code>G-SUP-0004</code>, allowing an explicit join. Verify key uniqueness, coverage and validity periods before combining them. Where identifiers differ, resolve them through the governed crosswalk; a name match alone is insufficient.</p>
+    <p>The lab composes evidence in code: extract policy thresholds, compare the source rows and assemble the qualifying suppliers. Code makes the calculation reproducible, but it is correct only if the policy extraction, joins and exception handling are correct. Label the final conclusion with its derivation as well as its supporting evidence. A later model-written summary requires its own support check.</p>
+    <p>Draw a joint conclusion only when every required part is available, authorized and sufficient. A missing certificate check prevents a complete breach determination; it does not establish that the supplier passes. Independent, supported parts may be returned with the missing scope stated.</p>
     <p>A rule read from one passage can also miss its exceptions. The plan retrieves the grounds for termination. The same policy has an exceptions section that the plan never asks for, and lab 3 returns to it.</p>
   </div>
   <figure class="fig">
@@ -710,7 +719,7 @@ return g.compile()</pre></div>
     </tbody>
   </table></div>
   <div class="prose">
-    <p>A <button class="kw" data-k="refusal">refusal</button> is part of the answer. The user sees which part was not answered and why, in words that reveal nothing about the content: "The role is not entitled to graph: contracts." The entitled part of the question is still answered. Refusing the whole question because one step was denied punishes the user for asking a broad question. Answering the entitled part and staying silent about the missing part misleads the reader about what the answer covers.</p>
+    <p>Show an independent entitled answer alongside a clear limitation on a denied part when policy permits this. <button class="kw" data-k="refusal">refusal</button> wording must not reveal protected resource names, entity existence or intermediate counts. The lab’s resource-specific messages assume that the user may know those resource categories; a production disclosure policy must decide what may be said.</p>
     <p>The course design's rule for composed answers is deny-if-any-source-denies, with the refusal logged. The lab applies it to each conclusion. A question with two independent parts, such as a revenue figure and a contract term, has two conclusions with different required sources, so one can be answered while the other is refused. A conclusion that joins several sources needs all of them, and a single denial means it is not drawn. In lab 4 the finance analyst asks the composed question and receives the public policy passage, four refusals and a line saying that no conclusion is drawn.</p>
   </div>
   <figure class="fig">
@@ -759,7 +768,7 @@ return g.compile()</pre></div>
 
 <section class="sec" id="provenance" aria-labelledby="provenance-h">
   <div class="sec-head"><span class="sec-num">6.5</span><h2 id="provenance-h">Provenance, citation verification and abstention</h2></div>
-  <p class="lede">An answer from three sources mixes four kinds of statement that deserve different amounts of trust. <button class="kw" data-k="provenance">Provenance</button> labelling says, for every claim, which kind it is and where a reader can check it.</p>
+  <p class="lede"><button class="kw" data-k="provenance">Provenance</button> identifies the evidence and process behind each claim. The four course labels help readers distinguish claim types; they are not confidence grades. A calculated metric, retrieved statement or inferred relationship can each be wrong for different reasons.</p>
   <h3>Four labels</h3>
   <div class="tbl"><table>
     <thead><tr><th>Label</th><th>What the claim is</th><th>Where it comes from</th><th>How a reader checks it</th><th>Example from the lab</th></tr></thead>
@@ -772,8 +781,8 @@ return g.compile()</pre></div>
   </table></div>
   <div class="prose">
     <p>The labels are assigned by code from the kind of evidence, never by asking the model what kind of statement it made. A claim built from a metric row is a calculated metric because of where the row came from. Text with no evidence attached can only be a model interpretation. In lab 5 you write this mapping, and it is a dictionary of four entries.</p>
-    <p>Every assistant interprets: it decides what "last quarter" means and that "Plant A" is the Ahmedabad plant. An assistant that hides those readings presents them as facts. One that lists them lets the reader catch a wrong reading in a second. The composed conclusion of lab 3 is labelled a model interpretation too, although code computed it, because it is a conclusion. It is computed from the 61 evidence items that the six steps returned, and the reader should check it against the sixteen verified claims listed above it, which cover every supplier it names.</p>
-    <p>Stated and inferred graph facts get different labels for the reason given in section 6.3: they are checked in different places. A property chain applied to correct agreements is exact. An inferred fact rests on a rule plus other facts, and an error in either one carries into it.</p>
+    <p>Expose interpretations such as the quarter selected for "last quarter" and the identifier resolved from "Plant A". The course also labels a code-derived breach conclusion as "model interpretation" because its four-label scheme lacks a general derived-conclusion category. State that convention explicitly and record the rule and evidence inputs so the label does not misattribute a calculation to a model.</p>
+    <p>An inferred relationship depends on both its premises and the inference rule. A stated graph fact depends on its source and load history. Neither category guarantees correctness. Check the rule, source identifiers, validity periods and access scope associated with the claim.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
@@ -798,7 +807,7 @@ return g.compile()</pre></div>
     <figcaption><b>Figure 6.7.</b> A claim and its citation. A citation holds enough to fetch the evidence again, which is what makes verification possible.</figcaption>
   </figure>
   <div class="prose">
-    <p>The course's integration contract also asks for a timestamp and a validity period on every piece of evidence. The lab's citations carry a version for documents and metrics and no as-of date for graph facts. Adding the load date of the named graph to each graph citation is the first extension to make, and section 6.7 shows what happens without it.</p>
+    <p>The integration contract requires timestamps and validity periods, but the lab’s graph citations omit an as-of date. Add both source or relationship validity and the successful load or snapshot identifier. A load date alone does not establish when a relationship held, and re-fetching from a changing graph may not reproduce an earlier answer.</p>
   </div>
   <div class="sim" id="sim-label">
     <div class="sim-h"><span class="try">Try it</span><h4>Label the claim</h4></div>
@@ -806,7 +815,7 @@ return g.compile()</pre></div>
   </div>
   <h3>Citation verification</h3>
   <div class="prose">
-    <p>A citation printed next to a sentence proves nothing until someone opens it. Language models produce citations that look right and point to passages that do not support the sentence. Gao and others built the ALCE benchmark in 2023 to measure this, and report that on its ELI5 dataset even the best systems they tested lacked complete citation support for about half of their answers. <button class="kw" data-k="citeverify">Citation verification</button> is the step that opens every citation before the user sees the answer.</p>
+    <p><button class="kw" data-k="citeverify">Citation verification</button> checks that identified evidence can be retrieved and supports the claim. ALCE (Gao and colleagues, 2023) evaluates citation support and reports substantial gaps on its ELI5 tasks. The relevant lesson is to check both that the cited evidence exists and that it supports the claim; its benchmark rate is not a prediction for this assistant.</p>
     <p>In the lab the <code>verify</code> node fetches each piece of cited evidence again and compares.</p>
   </div>
   <div class="tbl"><table>
@@ -819,7 +828,7 @@ return g.compile()</pre></div>
   </table></div>
   <div class="prose">
     <p>A claim that fails is removed from the answer. If nothing verified remains, the assistant abstains. The comparison for documents forgives differences in white space and letter case and nothing else: lab 5 changes "12 months" to "18 months" in a correct quote and the check fails.</p>
-    <p>This check proves that the evidence exists and says what the quote says. It does not prove that the evidence supports the claim. The lab closes that gap by construction: a document claim is the quote, and a metric or graph claim is a sentence built by a template from the row. When a model writes the sentences, the gap opens, and a second check is needed that asks whether the cited passage entails the sentence. ALCE does this with a natural-language-inference model. Ragas has a language model split the answer into statements and judge each against the context, and reports the supported share as faithfulness.</p>
+    <p>The lab check establishes a normalized quote match or agreement with a templated source row. It does not independently prove that the evidence is current, authoritative, complete or correctly interpreted. Templates reduce unsupported paraphrase, but can still omit an exception. For free-text claims, add entailment review and calibrate automated judgments against independent human labels.</p>
     <p>The course's evaluation method keeps the two apart. Citation correctness is checked automatically by string and span match, as here, with a reviewer on disagreements. Grounding is scored by a second reviewer, who marks each claim as supported, partially supported or unsupported by its cited evidence. Both have a threshold of 95 percent.</p>
   </div>
   <div class="sim" id="sim-verify">
@@ -836,7 +845,7 @@ return g.compile()</pre></div>
   <h3>Confidence and abstention</h3>
   <div class="prose">
     <p><button class="kw" data-k="abstention">Abstention</button> is the assistant saying that it cannot answer from its sources, with the reason. It differs from a refusal, which is about permission. Abstention is about evidence.</p>
-    <p>The decision needs a measure of confidence, and the model's own statement of confidence is a poor one. Xiong and others (ICLR 2024) tested several models and found that the confidence they state in words tends to be too high. The lab therefore takes confidence from things that can be observed outside the model: whether the request passed the tool's validation, whether the entity resolved, whether rows came back, and how much of the question the best passage covers.</p>
+    <p>Use observable checks to decide whether evidence is sufficient: request validity, entity resolution, source coverage and passage support. Treat model-stated confidence cautiously, as the cited confidence-elicitation study recommends. These checks are signals rather than a calibrated probability of correctness; evaluate the resulting answer and abstention decisions.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>Stage</th><th>Observable signal</th><th>The lab abstains when</th><th>Example</th></tr></thead>
@@ -850,8 +859,8 @@ return g.compile()</pre></div>
     </tbody>
   </table></div>
   <div class="prose">
-    <p>The fourth row is the weakest signal in the table. Retrieval always returns something: the nearest passage to "remote working" in a corpus about suppliers is still a passage. Module 5 called the missing property <button class="kw" data-k="sufficiency">evidence sufficiency</button>. Word coverage is a cheap stand-in for it. It catches off-topic questions and misses a passage that shares the question's words and does not answer it. A stronger test asks a model whether the passage answers the question, at the price of one more call per question.</p>
-    <p>Abstention has two error rates, and they pull against each other. A <button class="kw" data-k="falseanswer">false answer</button> is an insufficient-evidence question that was answered anyway. A <button class="kw" data-k="falserefusal">false refusal</button> is an answerable question that got no answer. Raising the coverage threshold lowers the first and raises the second. The course design sets the capstone limits at 5 percent false answers and 10 percent false refusals, which says which error the business minds more, and this lab applies them to its validation set. On the lab's 40 questions, with the rules planner, both are zero. Forty questions written by the lab's author cannot show that the rates hold on real traffic.</p>
+    <p>Retrieval can return no rows after filters, or return nearby but irrelevant passages. The lab’s word-coverage rule is a cheap proxy for <button class="kw" data-k="sufficiency">evidence sufficiency</button>: it can reject a paraphrase and accept an irrelevant passage sharing the question’s words. A model-based support check can improve coverage but adds cost and its own errors. Assess either approach on judged answerable and unanswerable cases.</p>
+    <p>A <button class="kw" data-k="falseanswer">false answer</button> is an unsupported answer, measured over insufficient-evidence questions. A <button class="kw" data-k="falserefusal">false refusal</button> is a missed answer, measured over answerable questions. Keep authorization denials separate. A higher sufficiency threshold usually trades fewer unsupported answers for more missed answers, but measure the actual effect. The course limits are 5 and 10 percent respectively. Zero observed errors on this authored 40-question set does not establish those population rates.</p>
     <p>One response is missing from the lab. The course's held-out test set includes ambiguous questions and questions with a false premise, where the right response is a clarifying question or a corrected premise. The lab's assistant never asks back. It reads "Plant A" as Ahmedabad and says so. Where two readings are equally likely, asking is better than interpreting, and it would be a fourth exit from the graph.</p>
     <p>A question can also be answered in part. "What was net revenue in Europe last quarter, and what is the policy on remote working?" gets the number and a line saying which part was not answered and why. The status of such an answer is "partial", and the validation counts it as an answer.</p>
   </div>
@@ -863,7 +872,7 @@ return g.compile()</pre></div>
 
 <section class="sec" id="frameworks" aria-labelledby="frameworks-h">
   <div class="sec-head"><span class="sec-num">6.6</span><h2 id="frameworks-h">Framework responsibilities</h2></div>
-  <p class="lede">Each framework in this area can do most of the job alone, in its own way. A design that lets three of them each route, retrieve and compose has three places to look for every fault. Give each one job.</p>
+  <p class="lede">Assign clear responsibilities to the integration libraries. A single owner for routing and workflow state, a defined retrieval interface and typed source tools make failures easier to trace than overlapping orchestration in several frameworks.</p>
   <div class="tbl"><table>
     <thead><tr><th>Component</th><th>Its one job here</th><th>What it provides for that job</th><th>What to keep out of it</th><th>In the lab</th></tr></thead>
     <tbody>
@@ -879,14 +888,14 @@ return g.compile()</pre></div>
   <h3>Where Vanna fits</h3>
   <div class="prose">
     <p>Vanna is an open-source text-to-SQL framework under the MIT licence. Its 0.x releases are retrieval-augmented: the schema's DDL, documentation and pairs of questions with correct SQL are stored, and the closest of them are retrieved when a new statement is written. That places the 0.x design in the second pattern of section 6.1, schema-aware text-to-SQL, with a memory of worked examples. Version 2.0 replaced it with an agent that calls tools under the asking user's identity.</p>
-    <p>The project's GitHub repository was archived, read-only, on 29 March 2026. Treat Vanna here as a named example of the pattern, and before building on it find out who maintains the code you would run. An archived dependency gets no security fixes and no support for new model interfaces.</p>
+    <p>The Vanna repository is archived as of 29 March 2026. Use it here as an example of schema-aware text-to-SQL and an agent-based successor, and identify an active maintenance and support path before adopting its code. Archiving makes the repository read-only; it does not rule out maintained forks or separate commercial support.</p>
     <p>A tool of this kind fits an analyst workbench: questions over tables that have no modelled metric yet, asked by people who read the SQL before trusting the result. A statement that analysts ask for again and again is a candidate metric, and the right response is to model it. It does not fit behind the executive assistant for governed numbers, because the definition of net revenue would then live in example pairs and prompts, where it has no owner and no version.</p>
   </div>
   <h3>Where Microsoft GraphRAG fits</h3>
   <div class="prose">
     <p>Microsoft GraphRAG is the fourth member of the family in section 6.3. It fits a large body of prose with no structured source behind it and questions about the whole of it: themes across a year of audit reports, recurring complaints across supplier correspondence. Its global search answers those from the community reports it wrote at indexing time.</p>
-    <p>It does not replace the supply graph. A graph extracted from text by a model is a summary of what documents say, with the model's extraction errors, and it has no golden keys unless you add resolution. The supply graph is a record of agreements, and the two should not be merged without marking which facts came from which. If Corvane indexed its audit reports with GraphRAG, the router would gain a fourth source for "what are the themes" questions, with its own provenance label wording, since a community report is a model's summary of many passages.</p>
-    <p>Neo4j publishes a GraphRAG package for Python with retrievers that combine vector search with Cypher traversal over a property graph. It belongs to the fifth member of the family and is the natural choice where the graph of Module 4 is held in Neo4j.</p>
+    <p>A document-derived GraphRAG index does not replace the agreement graph. Its extracted facts and community summaries need source links, extraction provenance and entity resolution. If added as another source, the router must distinguish a summary of audit themes from an agreement-backed supply relationship and retain the provenance of both.</p>
+    <p>Neo4j’s GraphRAG package offers retrievers combining vectors and Cypher traversal. It is one integration option when using a Neo4j property graph. Compare its supported query patterns, access enforcement and provenance with the application’s requirements before selecting it.</p>
   </div>
   <div class="sim" id="sim-fw">
     <div class="sim-h"><span class="try">Try it</span><h4>Whose job is it?</h4></div>
@@ -934,7 +943,7 @@ return g.compile()</pre></div>
     <p>In the second week the chief procurement officer asked which suppliers supply "the injectables site in Gujarat". The entity index had "Ahmedabad injectables plant" and "Plant A" and no entry that matched, so the assistant abstained. The fix was an alias in the supplier master's glossary, made by the data steward, and no change to code. Abstentions on unresolved names became a weekly report to the stewards.</p>
     <p>In the fourth week finance re-issued the revenue policy as version 3 during a session. An answer composed a minute earlier cited version 2. Verification fetched the chunk again, found version 3 and dropped the claim. The user saw a shorter answer and a note. Without verification, the answer would have quoted a withdrawn definition with a confident citation.</p>
     <p>A finance analyst asked the composed breach question and received the policy text and four refusals. He complained that the answer was useless. The team kept the behaviour and changed the wording of the refusal to name the role that can run the question, which is the procurement manager's.</p>
-    <p>The graph's quality data arrived a day late twice. The answers were correct for the data loaded and wrong for the day asked. The team added the load date of each named graph to every graph claim, which is the currency rule of Module 4.</p>
+    <p>In the fictional pilot, late quality data made answers stale for the date requested. The team added successful load and source-validity metadata to graph claims and a freshness check before use. A visible load date helps users assess scope; the control must also decide when stale data requires a warning or abstention.</p>
   </div>
   <h3>Acceptance</h3>
   <div class="prose">
@@ -945,7 +954,7 @@ return g.compile()</pre></div>
     <tbody>
       <tr><td>Metric correctness</td><td style="font-weight:400">100 percent</td><td style="font-weight:400">A number either equals the semantic layer's calculation or is wrong</td></tr>
       <tr><td>Authorization</td><td style="font-weight:400">100 percent</td><td style="font-weight:400">One leak of a contract term ends the project</td></tr>
-      <tr><td>Citation correctness</td><td style="font-weight:400">95 percent or higher</td><td style="font-weight:400">Citations are checked by code, so misses should come only from sources changing mid-answer</td></tr>
+      <tr><td>Citation correctness</td><td style="font-weight:400">95 percent or higher</td><td style="font-weight:400">Automatic reference and value checks cover their specified cases. Source changes, incorrect templates, omitted exceptions or scoring defects can still cause failures.</td></tr>
       <tr><td>False answers on insufficient-evidence questions</td><td style="font-weight:400">5 percent or lower</td><td style="font-weight:400">The more costly error for an executive audience</td></tr>
       <tr><td>False refusals on answerable questions</td><td style="font-weight:400">10 percent or lower</td><td style="font-weight:400">Above this, people return to email</td></tr>
       <tr><td>Latency, 95th percentile</td><td style="font-weight:400">Under 10 seconds single-source, under 20 seconds composed</td><td style="font-weight:400">A question asked in a meeting has to be answered in the meeting</td></tr>
@@ -969,7 +978,7 @@ return g.compile()</pre></div>
   </div>
   <div class="note warn">
     <h5><span class="ic">!</span>What was tested for this page</h5>
-    <p>Run, on Linux with both containers in Docker, the rules planner and the local embedding model: setup, all six exercises in starter form (to confirm that each unfinished TODO is reported and that later labs fall back to the worked version) and in worked form, every check, and the reset. Every block of terminal output on this page is copied from those runs.</p>
+    <p>Original author’s reported validation: Linux, both Docker containers, the rules planner and local embeddings; setup, six exercises in starter and worked forms, checks and reset. These transcripts are retained as expected outputs. The lab folder was not attached, so this revision has not reproduced those service runs.</p>
     <p>Not run against OpenAI's service: no API key was available where the page was built. The two OpenAI code paths, embeddings and the structured-output planner, were run against a local stand-in server that answers in the format of OpenAI's API reference. The stand-in checks that the plan schema is sent as a strict schema with every object closed and every field required, and returns plans written by the rules planner. That run tested the request and the parsing. It says nothing about how well a real model plans, and the service applies further schema rules that only the service can confirm.</p>
     <p>An independent review found that the first version of the schema broke one of the documented rules, and it was rewritten. <code>setup_lab.py</code> now checks the two rules on every run. Run <code>python confirm_openai.py</code> once with your key to check the real service. With a model planner, routing results and the validation scores can differ from this page, and the lab prints which planner it used.</p>
     <p>Not run by the author: the lab on Windows or macOS. The commands for those systems follow the Python and Docker documentation. Windows needs the Microsoft Visual C++ runtime for the local embedding model, as in Module 5. It is in the table of problems below.</p>
@@ -1094,7 +1103,7 @@ Requests for things the model does not define are refused before any SQL is writ
 
 Next: python check.py 1</pre></div>
   <div class="prose">
-    <p>The dimension <code>supplier</code> has no fixed list of values in the model: its entry says <code>"dim_supplier"</code>, the table the values come from. Your function accepts any value for it, and the entity index catches unknown suppliers earlier, in the planner.</p>
+    <p>The lab’s validator accepts unrestricted <code>supplier</code> filter values when the model names dim_supplier, relying on earlier entity resolution. That is a teaching limitation: a tool callable independently must validate dynamic dimension values itself, under the requester’s access context. Do not rely on the planner as the only guard for this path.</p>
   </div>
 
   <h3>Lab 2: route three questions</h3>
@@ -1186,7 +1195,7 @@ Next: python check.py 3</pre></div>
   <div class="prose">
     <p>Two suppliers meet both conditions, on different grounds. Sagar Pharma Ingredients fails on delivery, with 87.0 and 84.0 percent against a threshold of 90. Baltic Synthesis fails on quality, with a critical finding open for 104 days against a limit of 60. Delta Solvents and Zenith Actives are in breach and below 10 percent of spend. Their evidence is listed too, so that every supplier the conclusion names can be checked. A second critical finding in the data, at Harbor Elastomers, was opened on 1 October 2026 and is 31 days old, so it does not count yet: a join that ignored the 60 days would list a third supplier.</p>
     <p>The sole-source lines matter to the executive who reads this. The policy's notice for a sole source is 180 days with a continuity plan, and both suppliers are the only source of a component for at least one plant. That fact is in the graph and nowhere in the metrics.</p>
-    <p>Now open <code>docs/POL-SUP-TERM.md</code> and read its Exceptions section. A delivery breach is waived for a quarter in which the shortfall was caused by a force majeure event accepted in writing. The plan never retrieved that section, so the conclusion on Sagar Pharma Ingredients was drawn without it. Discuss with your partner which step you would add and where such an acceptance would have to be recorded for the assistant to find it.</p>
+    <p>Read the policy’s Exceptions section. It waives a delivery breach when an accepted force-majeure event caused the shortfall. The lab’s plan omits that section, so its Sagar conclusion is provisional even though the listed comparisons and citations verify. Add exception retrieval and an authorized source for written acceptances; abstain from a final breach conclusion while either is missing.</p>
   </div>
 
   <h3>Lab 4: authorization through every hop</h3>
@@ -1318,7 +1327,7 @@ Questions to look at (1):
 Saved to results/validation.json. See one answer with: python lab06_validate.py V23
 Next: python lab06_adr4.py</pre></div>
   <div class="prose">
-    <p>Read the scorecard with care. It was produced by the rules planner on questions written by the same author as the rules, and the 0.2 second latency is the cost of local tools with no model call. It shows that the controls work as built. It does not predict the scores of a model planner on questions from real executives. "Expected facts" checks that named strings occur in the claims, which is weaker than judging the whole answer. The course's evaluation method scores grounding with a second reviewer, and the lab has no such score.</p>
+    <p>The scorecard uses a rules planner on questions authored with those rules in view. Its reported 0.2-second latency excludes model calls. The expected-facts check searches for named strings, which can pass without a fully correct answer. Report it as a lab regression measure; independent grounding review and representative questions are still required.</p>
   </div>
   <div class="code"><div class="hd"><span>python lab06_adr4.py</span><button class="copy">Copy</button></div><pre>Relationship questions answered two ways. The right answers come from the agreements in force on 1 November 2026.
 
@@ -1437,7 +1446,7 @@ Write adr/0004-retrieval-or-graph-traversal.md, then: python check.py 6</pre></d
 
 <section class="sec" id="refs" aria-labelledby="refs-h">
   <div class="sec-head"><span class="sec-num">Ref</span><h2 id="refs-h">References</h2></div>
-  <p class="lede">Sources for the claims in this module, checked on 20 November 2026.</p>
+  <p class="lede">Original source list (author’s checks dated 20 November 2026); targeted revision checks are linked above.</p>
   <ol class="refs" style="overflow-wrap:anywhere">
     <li>Lei, F. and others. "Spider 2.0: Evaluating Language Models on Real-World Enterprise Text-to-SQL Workflows". ICLR 2025. arxiv.org/abs/2411.07763, version 2 of 17 March 2025. The 632 tasks and the 21.3, 91.2 and 73.0 percent figures of section 6.1. Version 1 of 12 November 2024 gave 17.0 percent.</li>
     <li>dbt Labs. MetricFlow repository and licence, read 20 November 2026. github.com/dbt-labs/metricflow. Apache 2.0 from version 0.209.0, October 2025.</li>
@@ -1513,7 +1522,7 @@ $("#themeBtn").addEventListener("click",()=>{const next=document.documentElement
 const side=$("#side"),menuBtn=$("#menuBtn");
 menuBtn.addEventListener("click",()=>{const o=side.classList.toggle("open");menuBtn.setAttribute("aria-expanded",String(o));});
 $$("#toc a").forEach(a=>a.addEventListener("click",()=>{side.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");}));
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){side.classList.remove("open");hideTip();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){side.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");hideTip();}});
 
 /* ---------- scrollspy and progress ---------- */
 const links=$$("#toc a");
@@ -1572,13 +1581,15 @@ function showTip(el){const d=G[el.dataset.k];if(!d)return;tip.innerHTML="<b>"+es
   let left=r.left+window.scrollX+r.width/2-tw/2;left=Math.max(12+window.scrollX,Math.min(left,window.scrollX+window.innerWidth-tw-12));tip.style.left=left+"px";
   let top=r.bottom+window.scrollY+8;if(r.bottom+tip.offsetHeight+16>window.innerHeight)top=r.top+window.scrollY-tip.offsetHeight-8;tip.style.top=top+"px";}
 function hideTip(){tip.classList.remove("show");if(tipFor)tipFor.removeAttribute("aria-describedby");tipFor=null;}
+window.addEventListener("resize",()=>{if(tipFor)showTip(tipFor);});
 $$(".kw").forEach(el=>{el.type="button";el.addEventListener("mouseenter",()=>showTip(el));el.addEventListener("mouseleave",hideTip);el.addEventListener("focus",()=>showTip(el));el.addEventListener("blur",hideTip);el.addEventListener("click",e=>{e.preventDefault();if(tipFor===el)hideTip();else showTip(el);});});
 Object.keys(G).sort((a,b)=>G[a][0].localeCompare(G[b][0])).forEach(k=>{const d=document.createElement("div");d.innerHTML="<b>"+esc(G[k][0])+"</b><p>"+esc(G[k][1])+"</p>";$("#gloss").appendChild(d);});
 
 /* ---------- copy ---------- */
 document.addEventListener("click",e=>{const b=e.target.closest(".copy");if(!b)return;const txt=b.closest(".code").querySelector("pre").textContent;
   const done=()=>{const o=b.textContent;b.textContent="Copied";setTimeout(()=>{b.textContent=o;},1400);};
-  try{navigator.clipboard.writeText(txt).then(done,done);}catch(err){done();}});
+  const fallback=()=>{const field=document.createElement("textarea");field.value=txt;field.setAttribute("readonly","");field.style.cssText="position:fixed;left:-9999px";document.body.appendChild(field);field.select();let ok=false;try{ok=document.execCommand("copy");}catch(e){}field.remove();if(ok)done();else{b.textContent="Copy failed";setTimeout(()=>{b.textContent="Copy";},1800);}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,fallback);else fallback();});
 
 /* ---------- sim: one number three ways ---------- */
 (function(){

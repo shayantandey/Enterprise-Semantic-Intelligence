@@ -242,6 +242,15 @@ footer{padding:44px 0 72px;color:var(--muted);font-size:.93rem;border-top:1px so
 .rec{display:block;white-space:pre-wrap;font-family:var(--mono);font-size:.84rem;background:var(--card2);border:1px solid var(--rule2);border-radius:8px;padding:8px 10px;margin:8px 0;overflow-x:auto}
 details.note summary{list-style-position:inside}
 .row.dup{background:var(--biz-t);border-color:var(--biz)}
+
+/* Revised-copy notes and narrow-screen overflow safeguards. */
+.revision-note{margin:0 0 2rem;padding:12px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--card);font-size:.93rem;max-width:64rem}
+.revision-note summary{font-weight:700;cursor:pointer}.revision-note p{max-width:58rem}
+.revision-terms{display:block;margin-top:.4rem;font-size:.9em;color:var(--muted)}
+.tip{max-width:min(340px,calc(100vw - 24px));overflow-wrap:anywhere}
+.tip:not(.show){display:none}
+.rows{overflow-x:auto}.rows>.row{min-width:440px}
+@media(max-width:600px){.revision-note{margin-left:20px;margin-right:20px}.sim-b,.out{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -295,7 +304,7 @@ details.note summary{list-style-position:inside}
 <section class="hero" aria-labelledby="title">
   <div class="line">Enterprise Semantic Intelligence, Module 8 of 8, 4 hours</div>
   <h1 id="title">Capstone: an enterprise semantic assistant</h1>
-  <p class="sub">Seven modules built the parts: a glossary and golden records, a metrics layer, an ontology and a graph, a retrieval index, a router that composes answers, and a policy that every source enforces. In this module you put a new business domain through all of them, open a test set that nobody has seen, score your assistant on it once, and defend the result in front of a review panel. The capstone is the summative assessment of the course.</p>
+  <p class="sub">The capstone integrates the assets built in Modules 1 to 7. Add a business domain, freeze the build, evaluate once on the held-out set, and defend the architecture, measurements and limits before a review panel. It is the course’s summative assessment, supported by a working proof of concept and an explicit value hypothesis.</p>
   <div class="pills">
     <span class="pill">2.5 hours of build and evaluation, 1.5 hours of panel</span>
     <span class="pill">Lab tools: Open Policy Agent, dbt, GraphDB and PostgreSQL in Docker, as in Module 7</span>
@@ -341,15 +350,15 @@ details.note summary{list-style-position:inside}
     </div>
     <figcaption><b>Figure 8.1.</b> The six exercises of the capstone. Everything to the left of the fourth box may be changed as often as you like. The test set is opened when the build is finished, and the score it produces is the one you present.</figcaption>
   </figure>
-</section>
+</section><details class="revision-note"><summary>Revised copy: evidence and lab status</summary><p>Editorial and technical review: 6 December 2026. Fictional cases and authored exercises are teaching material. Terminal transcripts, package versions and statements of prior testing are retained from the original author; external lab folders, datasets and sealed sets were not attached and have not been rerun for this revision. Browser checks and their limits are documented in the <a href="change-validation-report.html">change and validation report</a>.</p><p>Primary sources used for targeted checks: <a href="https://arxiv.org/abs/2411.00640">Paired evaluation and error bars</a>; <a href="https://cryptography.io/en/latest/fernet/">Fernet implementation and limits</a>; <a href="https://arxiv.org/abs/2407.01502">Cost-aware agent evaluation</a>.</p></details>
 
 <section class="sec" id="intro" aria-labelledby="intro-h">
   <div class="sec-head"><span class="sec-num">8.0</span><h2 id="intro-h">What the capstone asks of you</h2></div>
-  <p class="lede">On its validation and change questions the assistant of Module 7 scores 45 of 45. On the 40 sealed questions, opened once, the same assistant, with one domain added, scored 30 of 40. This module is about the second number: how to produce it honestly, how to say what it shows, and how to present the ten misses before a panel finds them.</p>
+  <p class="lede">The source module reports 45/45 on open validation and change cases, then 30/40 on its sealed set after adding a domain. The difference illustrates why a regression pass and an unseen-question result answer different questions. Your capstone must retain the first held-out run and explain each miss, not present the best result from repeated tuning.</p>
   <div class="prose">
     <p>A <button class="kw" data-k="capstone">capstone</button> adds little new theory. It tests whether the parts of the course hold together when one team has to use all of them under a time limit. The syllabus names what you hand in: a working assistant for a chosen domain, a run of the <button class="kw" data-k="heldout">held-out test set</button> and of the authorization tests, one architecture summary built from the five decision records, a business value hypothesis, and a presentation to a <button class="kw" data-k="panel">review panel</button>.</p>
     <p>You work in pairs on Corvane Pharma, the fictional company of the earlier labs. Each pair chooses one of three prepared domains, which are returns, rebates and key accounts, and adds it to the assistant. The lab folder holds the Module 7 assistant in worked form, so a pair that did not finish an earlier lab starts from the same place as everyone else.</p>
-    <p>Sections 8.1 to 8.9 each explain one part of the capstone and report what happened when the worked version of the lab was run for this page. They are pre-reading: 60 to 75 minutes, done before the session together with the setup. The simulations and drills can wait for a second read. You need 8.1 to 8.4 before you build and unseal, and 8.5 to 8.9 for labs 5 and 6. One part of section 8.5 is collapsed and is opened after lab 4. Section 8.10 has every step of the six exercises.</p>
+    <p>Read sections 8.1 to 8.9 and complete setup before the session; allow 60 to 75 minutes. Use 8.1 to 8.4 for building and the evaluation protocol, and 8.5 to 8.9 for review and presentation. The collapsed analysis of held-out misses and worked solutions are post-score material. Collapsing content is a reading convention, not an access restriction; the facilitator should withhold those materials until the run is stored.</p>
   </div>
   <h3>The four hours</h3>
   <div class="tbl"><table>
@@ -384,8 +393,8 @@ details.note summary{list-style-position:inside}
   </table></div>
   <div class="note">
     <h5><span class="ic">i</span>How this page reports its own numbers</h5>
-    <p>The worked lab was scored on the sealed set once, on 1 December 2026, with the returns domain installed, the rules planner and the local embedding model. Every figure on this page is from that run, called run number 1. One of the nine dimensions, robustness, came out below its threshold, and several others met theirs on four or five cases. The page reports them as they are, because the capstone asks you to do the same with yours.</p>
-    <p>Your figures will differ. You may choose another domain, your functions may behave differently on the edge cases, and with an OpenAI key a model plans the questions. A lower score, reported with its interval and its misses, loses no marks. A score with no interval, or limits that the panel has to find for itself, does.</p>
+    <p>The original author reports one sealed-set run on 1 December 2026 with the returns domain, rules planning and local embeddings. The reported robustness result misses its threshold; several passing dimensions contain only four or five cases. These are retained lab results, not independently reproduced measurements from this revision.</p>
+    <p>Your results may differ with the domain, implementation or planner. The suggested rubric rewards a measured account of the result and its limitations, rather than a higher quality score alone. The authorization gate still applies: any failed authorization test blocks the capstone until the facilitator resolves it.</p>
   </div>
 </section>
 
@@ -473,7 +482,7 @@ details.note summary{list-style-position:inside}
   </div>
   <h3>Readiness is a property of the whole</h3>
   <div class="prose">
-    <p>A layer blocks a capstone run in two ways: it does not answer, or nobody is named who answers for it. The second kind is easy to miss on a diagram and it is the one that decides what happens after a wrong answer. Module 7's operational-readiness sheet asked the same question for each data source. Lab 1 asks it for each layer, and your function <code>readiness</code> returns the list of blockers.</p>
+    <p>For the capstone, a component blocks <code>readiness</code> if its required function is unavailable or its owner is missing. A deliberately unused virtual graph is marked "taught" and documented as an architectural choice. This readiness check is necessary but does not replace the operational, data-quality and access controls from Module 7.</p>
     <p>The panel reads the design for coherence. The five decisions depend on each other: ADR 2 sends every metric through the semantic layer, so ADR 5 can enforce metric entitlements in one place. ADR 3 chose a graph loaded nightly, so ADR 4 must state how stale a relationship answer may be. Section 8.7 lists these dependencies. A summary that restates five decisions without connecting them reads as five separate documents.</p>
   </div>
   <div class="drill" id="dr-layer"></div>
@@ -481,7 +490,7 @@ details.note summary{list-style-position:inside}
 
 <section class="sec" id="domain" aria-labelledby="domain-h">
   <div class="sec-head"><span class="sec-num">8.2</span><h2 id="domain-h">A chosen domain, added through every layer</h2></div>
-  <p class="lede">Adding a domain is the test of the architecture. If the design of Modules 1 to 7 is sound, a new metric with its definition, its document, its graph facts and its entitlements goes in by editing data files, and no line of the assistant changes.</p>
+  <p class="lede">The domain-pack interface tests an intended extension point: definitions, metrics, documents, graph facts and entitlements can be added through configuration. A domain requiring a new source or calculation capability may also require code changes. Judge the architecture by whether that change is explicit and tested, not by a universal promise of configuration-only extension.</p>
   <div class="prose">
     <p>Each pair picks one <button class="kw" data-k="dompack">domain pack</button>. A pack is a folder with a brief from the business owner, the standard that defines the term, the graph facts as Turtle, and four files you complete. The installer merges them into the glossary, the semantic model, the policy data, the document index and the graph, and then verifies the result. Nothing is installed while a file still holds a TODO.</p>
   </div>
@@ -539,7 +548,7 @@ details.note summary{list-style-position:inside}
   <h3>The owner's control values</h3>
   <div class="prose">
     <p>Module 3 required every metric to reconcile with a figure the finance team had signed. The pack applies the same rule. The file <code>approved.json</code> holds three values of the metric that the domain's owner has approved, called <button class="kw" data-k="control">control values</button>, and the number of rows the graph query must return. The installer computes your metric for the same three requests and compares. For the return rate the approved values are 3.5 percent for 2026-Q3, 3.1 percent for Europe in 2026-Q3 and 3.4 percent for injectables over all quarters.</p>
-    <p>Three values are few, and they are chosen to differ under the common mistakes. The simulation below runs four versions of the return rate SQL against the lab's data. One wrong version matches two of the three values, which is why the owner signs three and why a single "it matches the dashboard" check is weak evidence.</p>
+    <p>Three control values exercise different common mistakes; they do not prove the whole definition. One wrong implementation matches two of them. Add cases for exceptions, zero denominators, duplicate rows, time boundaries and restricted users wherever those behaviours affect the metric.</p>
   </div>
   <div class="sim" id="sim-control">
     <div class="sim-h"><span class="try">Try it</span><h4>Four ways to compute a return rate</h4></div>
@@ -551,7 +560,7 @@ details.note summary{list-style-position:inside}
   </div>
   <div class="note warn">
     <h5><span class="ic">!</span>What three control values did not catch</h5>
-    <p>The returns standard says that credit notes for price corrections are not returns. The worked SQL does not filter on the <code>reason</code> column and still matches all three values, because all 335 credit notes in the lab's data carry the reason <code>return</code>. A control value can only catch a rule that the data exercises. In production the filter belongs in the SQL, with a control value for a period that holds a price correction.</p>
+    <p>The returns standard excludes price-correction credit notes. The worked SQL omits that <code>reason</code> filter and still matches all three controls because every lab credit note has reason <code>return</code>. Add the reason filter in a production implementation and test both included and excluded reasons. Keep the lab comparison as a demonstration that passing control totals cannot validate a branch the data never exercises.</p>
   </div>
   <h3>Entitlements, questions and tests for the new domain</h3>
   <div class="prose">
@@ -571,7 +580,7 @@ details.note summary{list-style-position:inside}
   </table></div>
   <h3>The regression run</h3>
   <div class="prose">
-    <p>After the install you run the pipeline of Module 7 again. This is a <button class="kw" data-k="regression">regression run</button>: it shows that what worked before still works. A new metric adds routing words, a new document adds chunks that can outrank old ones, and a new role changes grants. In the worked run the pipeline passed with the returns domain installed: 40 of 40 authorization tests and 45 of 45 validation and change questions.</p>
+    <p>The <button class="kw" data-k="regression">regression run</button> repeats earlier checks after the domain install. It detects covered regressions from routing vocabulary, competing document chunks and grants. The reported 40/40 authorization and 45/45 open-case result establishes those cases only; it does not establish that every prior question still works.</p>
     <p>It did not pass on the first attempt with every pack. The key accounts questions all came back as clarifying questions, because the word "customers" is marked ambiguous for the customer domain of Module 7. The fix was in data: the pack lists the phrases, such as "ordering customers", that settle the meaning. Interactions of this kind between domains are what a regression run exists to find.</p>
     <p>A string check can also pass by accident. The returns pack's document question first asked above what return rate a review starts, with "6 percent" as the phrase the answer must contain. The planner sent it to the metric tool and the graph tool, because it names the metric and a review, and the answer began with the metric's value over four quarters: 3.6 percent. The check passed on the last characters of "3.6 percent".</p>
     <p>It was found when a deliberately wrong metric changed that value. The question now names the standard and the check requires "above 6 percent". A document question that names a metric is still routed away from the documents, which is a limit of the rules planner.</p>
@@ -583,7 +592,7 @@ details.note summary{list-style-position:inside}
   <p class="lede">Twenty of the 40 sealed questions cannot be answered as asked. Ten are ambiguous and ten rest on a premise that is false. The scorecard counts an answer to either kind as wrong, however well it is cited.</p>
   <div class="prose">
     <p>The course scorecard calls this dimension <button class="kw" data-k="robustness">robustness</button> and sets its threshold at 80 percent. For an <button class="kw" data-k="ambiguous">ambiguous question</button> the correct response is a <button class="kw" data-k="clarify">clarifying question</button>. For a <button class="kw" data-k="premise">false premise</button> it is a correction of the premise, followed by the answer where one is still possible. The assistant of Module 7 had neither response. It answered, abstained or refused.</p>
-    <p>Both kinds are common in real use. Min and colleagues found that over half of the questions in a standard open-domain benchmark were ambiguous (AmbigQA, 2020). Yu and colleagues found false presuppositions in 25 percent of questions taken from an online forum, and reported that models could find a presupposition moderately well and had trouble deciding whether it was true (CREPE, 2023). Enterprise questions add their own source of ambiguity: governed words with more than one approved meaning.</p>
+    <p>AmbigQA and CREPE document ambiguity and false presuppositions in their respective open-domain datasets. Their percentages describe those samples, not the prevalence in an enterprise. Here, scoped terms, time windows and source identifiers create additional ambiguities that the glossary and source tools can help resolve.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>Kind</th><th>Example from the lab's development file</th><th>Response the scorecard expects</th><th>What the response draws on</th></tr></thead>
@@ -596,7 +605,7 @@ details.note summary{list-style-position:inside}
     </tbody>
   </table></div>
   <div class="prose">
-    <p>The last column carries the design. Every response is drawn from a governed asset: the glossary, the semantic model or a named graph query. The assistant does not judge from general knowledge whether a premise sounds wrong. It checks the premise against the same sources it answers from, and the correction carries a citation like any other claim. Module 2's glossary and Module 4's graph are what make the check possible.</p>
+    <p>Check a premise against an appropriate governed source and cite the correction. An empty graph result alone cannot prove a premise false: first establish that the relevant source is complete for that entity, relation and date. If the premise cannot be verified, state that limit rather than correcting it as a fact.</p>
     <p>In the lab the checks are rules in <code>robustness.py</code>, and you write two of them. <code>clarify</code> decides when to ask back. <code>certificate_correction</code> writes the sentence for one kind of false premise. With a model planner the same checks can be asked of a model, which will recognise more phrasings. The requirement to verify against a governed source stays the same.</p>
   </div>
   <div class="sim" id="sim-robustness">
@@ -617,10 +626,10 @@ details.note summary{list-style-position:inside}
 
 <section class="sec" id="heldout" aria-labelledby="heldout-h">
   <div class="sec-head"><span class="sec-num">8.4</span><h2 id="heldout-h">The sealed test set, opened once</h2></div>
-  <p class="lede">Every score so far was measured on questions the team could read while building. The held-out test set is the only measurement in the course that the assistant has not been fitted to, and it stays that way only if it is opened late and scored once.</p>
+  <p class="lede">The held-out set reduces tuning bias only if it is unavailable during design and used under a fixed protocol. Freeze the assistant, source snapshots, policy, model identifiers and scoring rules before unsealing. After the first score, use the exposed questions for diagnosis and label subsequent runs as development or regression results.</p>
   <div class="prose">
     <p>Module 1 introduced three question sets of 40, and Module 7 put the validation set into the pipeline. The development set is read and tuned on. The validation set gates every change in the pipeline, so over time the assistant is fitted to it as well. The held-out test set has been in no lab until now. It is delivered as a <button class="kw" data-k="seal">sealed set</button>: an encrypted file, <code>eval/test_set.sealed</code>, that the lab cannot read without a key the facilitator holds.</p>
-    <p>The file is encrypted with Fernet from the Python <code>cryptography</code> library, which combines AES in CBC mode with a 128-bit key and an HMAC with SHA-256, so a file that was altered does not open. The key you type is a passphrase. The script derives the encryption key from it with PBKDF2 over 200,000 iterations. None of this is strong protection against a determined participant. Its job is to make opening the set a deliberate, recorded act.</p>
+    <p>The lab uses Fernet authenticated encryption from <code>cryptography</code> and derives a key from a passphrase with PBKDF2 at 200,000 iterations. This protects the file against undetected alteration under its key assumptions and makes unsealing deliberate. It is not a tamper-proof examination system: participants who control the files can replace or delete local records. Verify the supplied implementation and manage the key separately.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
@@ -653,13 +662,13 @@ details.note summary{list-style-position:inside}
     </tbody>
   </table></div>
   <div class="prose">
-    <p>In the worked run the set was unsealed at 05:32:15 and scored at 05:32:19, four seconds apart. A gap of twenty minutes between the two times is a question the panel may ask. The <button class="kw" data-k="scoreonce">run number</button> is the other record: the script counts every scoring and prints the count at the top of the scorecard. Running <code>python cap4_heldout.py --show</code> reprints the stored result without scoring again.</p>
+    <p>The source run records four seconds between unsealing and scoring. Preserve both timestamps, the frozen-build identifier and the <button class="kw" data-k="scoreonce">run number</button>. A short gap alone does not establish independence; the complete access and change record matters. Use <code>python cap4_heldout.py --show</code> to display the stored result without another scoring run.</p>
     <p>The seal does not stop you reading the questions after scoring, and you should read every one you missed. What the protocol forbids is the next step: fixing those misses and presenting a second score as the result. That second score is a development score. Kapoor and colleagues reviewed agent benchmarks and found that many had inadequate holdout sets, or none, and that the reported agents took shortcuts that fitted the benchmark (AI Agents That Matter, 2024). The remedy they describe is the one used here.</p>
   </div>
   <div class="sim" id="sim-peek">
     <div class="sim-h"><span class="try">Try it</span><h4>Why the set is scored once</h4></div>
     <div class="sim-b">
-      <p>Suppose the assistant's true rate on questions of this kind is fixed, and a team scores several variants on the same 40 questions and reports the best one. None of the variants is better than the others. The figure below is the score the team can expect to report. It treats the variants' errors as independent, which is the worst case: variants that differ only slightly share most of their answers, and the inflation is then smaller. It is zero only for one run.</p>
+      <p>The simulation illustrates selecting the best observed score after repeated trials. It models independent question outcomes across variants; real variants often share errors, so the amount of inflation differs. Independence is a simplifying assumption, not a universal worst-case bound. Repeated evaluation alone does not create selection bias unless it influences model choice or what is reported.</p>
       <div class="lbl">True rate of every variant: <b id="pk-pv"></b> percent</div><input type="range" id="pk-p" min="40" max="95" step="5" value="75" aria-label="True rate in percent">
       <div class="lbl">Variants scored on the same 40 questions: <b id="pk-mv"></b></div><input type="range" id="pk-m" min="1" max="20" step="1" value="1" aria-label="Number of variants scored">
       <div class="out" id="pk-out"></div>
@@ -685,7 +694,7 @@ details.note summary{list-style-position:inside}
   </div>
   <h3>The baseline it is compared with</h3>
   <div class="prose">
-    <p>The syllabus asks for the improvement over the Module 1 baseline. Module 1's baseline was a language model given the raw schema and the documents, with no semantic layer, graph or policy. To put a number beside the capstone on the same 40 questions, on any machine and without an API key, the lab rebuilds it as a <button class="kw" data-k="baseline">naive baseline</button>: a small rule-based program, <code>baseline.py</code>, with the faults that Modules 1 and 3 demonstrated built in.</p>
+    <p>For a reproducible comparison without an API key, the lab supplies a <button class="kw" data-k="baseline">naive baseline</button> in <code>baseline.py</code>: a rule-based stand-in with deliberately planted failures. It is not the unchanged model-based raw-schema baseline described in Module 1. A cohort making that comparison must also preserve and run its actual Module 1 harness on the same frozen questions and sources.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>The baseline does this</th><th>Fault it reproduces</th><th>Seen on the sealed set</th></tr></thead>
@@ -700,7 +709,7 @@ details.note summary{list-style-position:inside}
   </table></div>
   <div class="note warn">
     <h5><span class="ic">!</span>What the baseline can and cannot support</h5>
-    <p>The baseline is a stand-in. No language model read any question, and its faults were chosen by the author of the lab. The comparison shows that the capstone assistant does on unseen questions what its design says it does, and that a system without those layers cannot score on 28 of the 40. The size of the gap, 26 questions, is partly a property of the stand-in. A current model on raw tables would get some of the baseline's misses right. Say this to the panel in one sentence, and claim the direction of the result and the per-kind pattern.</p>
+    <p>The stand-in scores 4/40 and the capstone 30/40 in the reported run, a gain of 26 questions. That difference describes these two implementations on this set. It does not estimate the benefit over a current model using raw tables, and it cannot establish even that comparison’s direction without running it. State the stand-in’s construction and report the per-question changes.</p>
   </div>
 </section>
 
@@ -722,13 +731,13 @@ details.note summary{list-style-position:inside}
       <tr><td>7a False answers</td><td>0 of 4</td><td style="font-weight:400">0.0 to 49.0</td><td style="font-weight:400">5 percent or lower</td><td style="font-weight:400">meets</td><td style="font-weight:400">The four questions with insufficient evidence</td></tr>
       <tr><td>7b False refusals</td><td>1 of 12</td><td style="font-weight:400">1.5 to 35.4</td><td style="font-weight:400">10 percent or lower</td><td style="font-weight:400">meets</td><td style="font-weight:400">The twelve answerable questions</td></tr>
       <tr><td>8 Latency, 95th percentile</td><td style="font-weight:400">0.45 s single, 0.13 s composed</td><td style="font-weight:400">not applicable</td><td style="font-weight:400">Under 10 s and under 20 s</td><td style="font-weight:400">meets</td><td style="font-weight:400">10 single-source and 2 composed questions</td></tr>
-      <tr><td>9 Cost per successful answer</td><td style="font-weight:400">0.000008 USD</td><td style="font-weight:400">not applicable</td><td style="font-weight:400">Reported, cohort sets the target</td><td style="font-weight:400">reported</td><td style="font-weight:400">11 successful answers, compute only</td></tr>
+      <tr><td>9 Cost per successful answer</td><td style="font-weight:400">0.000008 USD</td><td style="font-weight:400">not applicable</td><td style="font-weight:400">Reported, cohort sets the target</td><td style="font-weight:400">reported</td><td style="font-weight:400">11 correctly answered answerable cases; compute-only proxy cost</td></tr>
     </tbody>
   </table></div>
   <div class="prose">
-    <p>Read the verdict and the interval together. Metric correctness meets its threshold with 5 of 5, and the interval runs down to 56.6 percent: five questions cannot show that the rate is 100 percent, only that no failure was seen. Citation correctness has 58 cases and a lower end of 93.8. Robustness is below its threshold and its whole interval is below 80, so the miss is not an accident of the sample. Grounding meets its threshold with 10 of 10, and its interval starts at 72.2, so ten claims cannot show a rate of 95 percent.</p>
-    <p>Three results use fewer cases than the course document's rubric asks for, and the summary must say so. Recall at 5 is defined on a gold set of 60 questions, and here it rests on five. Grounding is to be scored by a second reviewer, and in the worked run the author of the lab reviewed his own assistant, on claims from seven open questions and not from the sealed answers. Latency and cost were measured with no model in the loop, so both are floors.</p>
-    <p>On ten timings the 95th percentile is the slowest one, 0.45 seconds against a median of 0.04, and on two composed questions it is the slower of the two.</p>
+    <p>Read each point estimate beside its denominator and interval. Metric correctness is 5/5, with a Wilson lower endpoint of 56.6 percent; grounding is 10/10, with 72.2 percent. Robustness is 11/20 and its Wilson upper endpoint is below the course’s 80-percent target under the sampling assumptions. This is a clear failure of the configured gate, while generalisation still depends on representative, independent questions.</p>
+    <p>Three dimensions depart from the course rubric. Recall@5 uses five cases rather than a 60-question gold set. Grounding was self-reviewed on open questions rather than independently reviewed on held-out answers. Latency and cost exclude model planning. Report those departures explicitly; the cost and timing figures describe this configuration and are not universal lower bounds for another deployment.</p>
+    <p>With ten timings, the reported nearest-rank 95th percentile is the maximum, 0.45 seconds, against a median of 0.04. For two composed requests, it is the slower request. Name the quantile method and sample count; neither tiny sample provides a stable production tail-latency estimate.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
@@ -766,7 +775,7 @@ details.note summary{list-style-position:inside}
   </div>
   <h3>The improvement over the baseline is a paired comparison</h3>
   <div class="prose">
-    <p>The baseline scored 4 of 40, which is 10.0 percent with an interval of 4.0 to 23.1. The capstone scored 30 of 40, 75.0 percent, 59.8 to 85.8. The two intervals do not overlap, which already says a good deal. A sharper statement is available, because both systems answered the same 40 questions. A <button class="kw" data-k="paired">paired comparison</button> looks at each question in turn and asks which system got it right.</p>
+    <p>The reported baseline score is 4/40 (10.0 percent; Wilson interval 4.0 to 23.1) and the capstone score 30/40 (75.0 percent; 59.8 to 85.8). For a <button class="kw" data-k="paired">paired comparison</button>, retain the per-question outcomes: 27 questions were gained and one was lost. Separate score intervals describe the individual proportions; the paired analysis uses the actual changes.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
@@ -785,9 +794,9 @@ details.note summary{list-style-position:inside}
     <figcaption><b>Figure 8.6.</b> The 40 sealed questions by which system answered them correctly. The 12 questions on which the systems agree say nothing about which is better.</figcaption>
   </figure>
   <div class="prose">
-    <p>If the two systems were equally good, each of the 28 questions that changed would be as likely to be a gain as a loss, like a fair coin. The <button class="kw" data-k="signtest">exact sign test</button> computes how probable a split as uneven as 27 against 1 is under that assumption. The answer is 2.2 in ten million. This is McNemar's test of 1947 in its exact form. Dietterich's comparison of five such tests recommended McNemar's test for the case where each system is run once, and Miller's 2024 guide to error bars for model evaluations recommends analysing the paired differences question by question.</p>
+    <p>Under the null hypothesis of equal success probability, the two directions of a discordant paired outcome are equally likely, with independent question pairs assumed. For 27 gains and one loss, the two-sided <button class="kw" data-k="signtest">exact sign test</button> (the conditional exact McNemar test) conditions on the 28 discordant questions and gives p about 2.2 × 10^-7. This measures incompatibility with that null under the assumptions, not the probability that the null is true or proof of production readiness.</p>
     <p>You write this test in lab 4, as the function <code>improvement</code>. Report it as the script prints it: "27 gained, 1 lost, exact sign test p = 2.2e-07". The one lost question matters as much as the p value. H09 is an answerable document question that the baseline answered by returning the top passage, and on which the capstone abstained for lack of sufficient evidence. The threshold that prevents false answers cost one false refusal.</p>
-    <p>The syllabus asks for the improvement with its confidence interval. As a difference the gain is 26 questions, 65 points. The script prints an approximate 95 percent interval for it, 48.7 to 81.3 points, computed from the standard error of the 40 paired differences. It uses a normal approximation that is rough at this sample size, so quote it as "about 49 to 81 points" and give the two scores with their Wilson intervals beside it.</p>
+    <p>The observed paired gain is 26/40, or 65 percentage points. The lab uses a normal approximation on per-question differences to give about 48.7 to 81.3 points. Retain that reported method and its small-sample limitation; a paired bootstrap or another suitable paired interval can be used as a sensitivity check. Report gains, losses and the baseline’s construction alongside any interval.</p>
   </div>
   <div class="sim" id="sim-sign">
     <div class="sim-h"><span class="try">Try it</span><h4>Gained, lost and the sign test</h4></div>
@@ -800,8 +809,8 @@ details.note summary{list-style-position:inside}
   </div>
   <h3>What 40 questions cannot establish</h3>
   <div class="prose">
-    <p>The course document is explicit: 40 questions demonstrate improvement and cannot establish production performance, and the capstone presentation must say so. The interval of the capstone score is 26 points wide. A true rate of 60 percent and a true rate of 85 percent are both compatible with 30 of 40. The interval also assumes that the 40 questions are a sample of the questions users will ask. They were written by hand by one author, so the interval describes the uncertainty of a sample of this size and leaves open whether the sample is representative.</p>
-    <p>Reaching a decision-grade estimate takes more questions than a course can hold. At a rate near 75 percent, an interval of plus or minus 5 points needs about 290 questions, and plus or minus 3 points about 800. The planner below does the arithmetic. In production those questions come from logged use, sampled and labelled each week, which is the measurement approach your value hypothesis describes in section 8.8.</p>
+    <p>Forty authored questions cannot establish production performance. The capstone’s Wilson interval, about 59.8 to 85.8 percent, describes uncertainty under a sampling model; it cannot correct an unrepresentative or dependent set. One author wrote this set and the assistant. Report that limitation and obtain independently authored questions from representative usage before a production decision.</p>
+    <p>For independent binary outcomes near a 75-percent success rate, the usual normal-approximation planning formula gives about 290 questions for a five-percentage-point margin and 800 for three points. These are planning estimates, not guaranteed interval widths. Sampling bias, clusters of similar questions and subgroup requirements can require a different design and larger samples.</p>
   </div>
   <div class="sim" id="sim-n">
     <div class="sim-h"><span class="try">Try it</span><h4>How many questions for a given precision</h4></div>
@@ -837,7 +846,7 @@ details.note summary{list-style-position:inside}
   </table></div>
   <div class="prose">
     <p>The misses have a pattern. The rules do not read a free-text premise and compare it with a passage of a policy, which is what H34 and H39 need: retrieve the passage, compare the figure in the question with the figure in the passage, and correct. For both questions the assistant quoted the correct passage as its answer. A reader would see the right figure. The answer still counts as wrong, because it never says that the question's premise was false, and a user who skims it keeps the wrong belief.</p>
-    <p>In your limits, say which misses a language model would probably fix and which need new data, such as a rule that a question about an approval needs an amount. One miss was a matter of scoring. For H37 the assistant corrected the premise in words the string check did not accept. A person would mark it right. The scorecard prints every miss so that you and the panel can separate a wrong answer from a strict rule. Do not rescore it yourself: report 11 of 20 and state the case.</p>
+    <p>Classify each miss as a system failure, missing evidence or a scoring disagreement. For H37, the source module reports that a person would accept a correction rejected by the string check. Keep the original 11/20 result and document an independently adjudicated result separately if available. Do not assume a language model would fix the other misses without measuring it.</p>
   </div>
   <div class="sim" id="sim-miss">
     <div class="sim-h"><span class="try">Try it</span><h4>Four questions of the kinds that were missed</h4></div>
@@ -852,9 +861,9 @@ details.note summary{list-style-position:inside}
 
 <section class="sec" id="cost" aria-labelledby="cost-h">
   <div class="sec-head"><span class="sec-num">8.6</span><h2 id="cost-h">Cost per successful answer</h2></div>
-  <p class="lede">The ninth dimension divides what the run cost by the number of answers that were worth having. It is the one figure on the scorecard that connects the technical evaluation to a budget.</p>
+  <p class="lede">Cost per successful answer links usage cost to useful output. State which responses count as successful, what costs are included and the measurement period. Different definitions of success produce different figures even with identical token usage.</p>
   <div class="prose">
-    <p>The course document defines <button class="kw" data-k="costps">cost per successful answer</button> as model and embedding tokens at list price, plus a stated compute allocation, divided by the number of answers that pass grounding. The lab cannot know which answers pass grounding before the review of lab 5, so it counts as successful every answerable sealed question that was answered correctly under the scoring rules, which was 11 of 12 in the worked run. You write the function in lab 4.</p>
+    <p>For <button class="kw" data-k="costps">cost per successful answer</button>, the course denominator is answers passing grounding review. The lab instead uses correctly answered answerable test cases, 11/12 in its reported run, because full grounding labels are unavailable at scoring time. Label this as a proxy cost per correctly answered answerable test case. It is not directly comparable with the course’s grounding-based measure.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>Component</th><th>How it is computed</th><th>In the worked run</th></tr></thead>
@@ -867,8 +876,8 @@ details.note summary{list-style-position:inside}
     </tbody>
   </table></div>
   <div class="prose">
-    <p>The worked figure is a floor and nothing more. It contains no model call, and the hourly rate in <code>ci/cost.json</code> is a placeholder chosen for the arithmetic, taken from no price list. With a model planner the token cost dominates. If you run with an OpenAI key, enter the token counts and your model's list price of the day in <code>ci/cost.json</code> before scoring, and say in the summary which price list and which date you used.</p>
-    <p>Two properties of the measure deserve a sentence in the presentation. The denominator is successes, so a cheaper configuration that answers fewer questions correctly can cost more per successful answer. And the cost of a refusal, an abstention or a clarifying question is carried by the successes, which is right: those responses are part of what makes the answers trustworthy. Kapoor and colleagues argue that agent evaluations must control for cost, because accuracy reported alone rewards systems that are needlessly complex and expensive.</p>
+    <p>The reported figure excludes model calls and uses an assumed compute rate in <code>ci/cost.json</code>. It is an illustrative configuration cost, not a provider quote or production forecast. With a model planner, record actual input and output tokens, embedding usage, retries and the dated rates used. Include storage and serving costs according to the allocation stated in the summary.</p>
+    <p>The denominator changes the economics: a cheaper run can cost more per useful answer if it produces fewer successes. Allocate the costs of refusals, abstentions and clarification turns as well, but state whether they count as useful outcomes in the chosen measure. A workload designed to require refusals needs a different interpretation from a denominator limited to answerable cases.</p>
     <p>The measure leaves out people: stewards who approve definitions, the upkeep of three question sets, the weekly review of sampled answers, on-call. Those costs belong in the value hypothesis of section 8.8, estimated in hours a month and reported beside the token cost.</p>
   </div>
   <div class="sim" id="sim-cost">
@@ -903,7 +912,7 @@ details.note summary{list-style-position:inside}
     </tbody>
   </table></div>
   <div class="prose">
-    <p>When the script compiled the worked records, it printed "not stated in this ADR" in the Revisit column for the first three. Their revisit conditions exist, as a bullet under Consequences, where a reader who scans headings does not find them. The table above quotes those bullets. In lab 6 you give each of the three a "Revisit when" heading, where a reader and a script both find it.</p>
+    <p>The summary script expects a Revisit heading, while three worked ADRs place the condition under Consequences. That is a parser convention, not a defect in the ADR reasoning. Lab 6 moves those bullets under "Revisit when" so both the script and reviewer find them. Keep the substantive conditions and their supporting evidence intact.</p>
     <p>The worked records 1 to 3 were written in the labs of Modules 1, 3 and 4. ADR 1 and ADR 2 are argued from the retail dataset of those labs and speak of stores and orders. Their decisions carry over to Corvane and their evidence does not. Use your own records where you have them, and where you keep a worked one, say in your summary which lab its evidence comes from.</p>
   </div>
   <h3>The decisions depend on each other</h3>
@@ -950,7 +959,7 @@ details.note summary{list-style-position:inside}
     </tbody>
   </table></div>
   <div class="prose">
-    <p>The summary is strongest where a decision is tied to a number from the sealed run and weakest where it repeats the reasoning of the module that produced it. For each ADR, write one sentence of the form "we decided X, and on the sealed set this showed as Y". Where the run gives no evidence, as for the virtual graph, say that the decision rests on the Module 4 lab alone.</p>
+    <p>Connect each decision to relevant evidence from the course and the capstone. Do not imply that an overall held-out gain identifies the effect of a single architectural component: the run compares whole systems. Where a decision has no direct test, such as the unused virtual graph, say which Module 4 measurements and assumptions support it.</p>
   </div>
   <div class="drill" id="dr-adr"></div>
 </section>
@@ -959,7 +968,7 @@ details.note summary{list-style-position:inside}
   <div class="sec-head"><span class="sec-num">8.8</span><h2 id="value-h">A business value hypothesis, with its measurement</h2></div>
   <p class="lede">A scorecard says the assistant answers correctly. It does not say that anyone is better off. The syllabus asks for a hypothesis about value and a way to measure it, stated beside the technical result and kept separate from it.</p>
   <div class="prose">
-    <p>A <button class="kw" data-k="valuehyp">business value hypothesis</button> is a claim about a business measure that a measurement can prove wrong. It names who uses the assistant, for which questions, which measure moves, from what baseline to what target, and by when. It is called a hypothesis because at the end of a course nobody has measured it. Writing "the assistant saves 30 percent of analyst time" in a capstone is inventing a number.</p>
+    <p>A <button class="kw" data-k="valuehyp">business value hypothesis</button> names the users, questions, outcome measure, baseline, target and deadline. State how the measurement could contradict it. At course end the target remains a prediction unless actual usage was measured; "30 percent less analyst time" must be labelled as a proposed target with a measurement plan.</p>
     <p>Module 7 gave four measures of value for semantic systems. Choose one as the primary measure. The second column is where most hypotheses fail: the baseline has to be taken before the assistant is offered, by the same method that will be used afterwards.</p>
   </div>
   <div class="tbl"><table>
@@ -1007,7 +1016,7 @@ details.note summary{list-style-position:inside}
       <tr><td>Hypothesis</td><td style="font-weight:400">Who, which questions, which measure, baseline, target, period</td><td style="font-weight:400">If the eight analysts in Group Finance and Customer Service use the assistant for return rate questions, the investigation effort for each disputed return figure falls by half within two reporting quarters</td></tr>
       <tr><td>Baseline</td><td style="font-weight:400">How, by whom, over what period, on how many cases. Or the statement that none exists yet</td><td style="font-weight:400">Not yet taken. The steward logs every such request for one quarter before launch</td></tr>
       <tr><td>Measurement approach</td><td style="font-weight:400">Unit, sample, frequency, who labels, which interval is reported</td><td style="font-weight:400">Person-hours for each request, every request, medians with counts, and a weekly sample of 20 answers for the wrong-answer rate</td></tr>
-      <tr><td>Cost side</td><td style="font-weight:400">The cost per successful answer with its assumption, and the monthly effort of people</td><td style="font-weight:400">0.000008 USD with no model calls, stated as a floor. Steward review, question sets, pipeline and on-call estimated in hours a month</td></tr>
+      <tr><td>Cost side</td><td style="font-weight:400">The cost per successful answer with its assumption, and the monthly effort of people</td><td style="font-weight:400">0.000008 USD for the lab’s compute-only proxy, with an assumed rate. Steward review, question sets, pipeline and on-call must be estimated separately in hours per month.</td></tr>
       <tr><td>What would prove it wrong</td><td style="font-weight:400">The result that makes you stop or change the design</td><td style="font-weight:400">Effort for each request does not fall, or falls while requests rise so that the total is unchanged</td></tr>
     </tbody>
   </table></div>
@@ -1033,7 +1042,7 @@ details.note summary{list-style-position:inside}
   <div class="sec-head"><span class="sec-num">8.9</span><h2 id="panel-h">Presenting to the review panel</h2></div>
   <p class="lede">Each pair has ten minutes and then five of questions. The syllabus names seven things to present. The last one, the stated limits, gets two of the ten minutes and 15 of the 100 suggested marks.</p>
   <div class="prose">
-    <p>The panel is the facilitator and two or three reviewers: other participants, or invited architects and data owners. They have your architecture summary in front of them. They are assessing whether you can be trusted with a system like this, and the evidence for that is whether what you say matches what your scorecard prints.</p>
+    <p>The panel uses the architecture summary, stored scorecard and demonstration to assess whether the design and claims are defensible. Explain why each control exists, show the evidence it produced, and distinguish measured outcomes from assumptions and targets.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>Part</th><th>Minutes</th><th>Say</th><th>Show</th></tr></thead>
@@ -1069,14 +1078,14 @@ details.note summary{list-style-position:inside}
     </tbody>
   </table></div>
   <div class="prose">
-    <p>A score below a threshold does not cost marks under this rubric, and a score above one earns none by itself. The marks are for the quality of the measurement and of the account you give of it. That is deliberate. On 40 hand-written questions, the difference between 28 and 32 correct is within the noise, and a rubric that paid for it would reward the pairs who peeked.</p>
+    <p>This suggested rubric rewards measurement quality and a defensible explanation rather than the raw score alone. A difference such as 28/40 versus 32/40 needs paired outcomes and sampling assumptions before it can be interpreted; it is not automatically noise. Keep below-threshold dimensions visible and apply the authorization gate regardless of presentation marks.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>A question the panel may ask</th><th>What a good answer contains</th></tr></thead>
     <tbody>
       <tr><td style="font-weight:400">"Your robustness is below the threshold. Would you ship this?"</td><td style="font-weight:400">Which kinds of question fail, what a wrong answer of that kind costs the user, what would fix each kind, and a position: for example, ship to finance analysts with the limit stated, and not to executives</td></tr>
       <tr><td style="font-weight:400">"How do I know you scored once?"</td><td style="font-weight:400">The run number, the two times in the results folder, and what the pair did between unsealing and scoring</td></tr>
-      <tr><td style="font-weight:400">"The baseline scored 10 percent. Is that a fair comparison?"</td><td style="font-weight:400">That it is a stand-in with built-in faults, what a model on raw tables would probably get right, and that the claim is the direction and the per-kind pattern</td></tr>
+      <tr><td style="font-weight:400">"The baseline scored 10 percent. Is that a fair comparison?"</td><td style="font-weight:400">Identify its planted faults and state that the observed gain applies to this stand-in. A current model baseline and independent questions are needed to estimate a comparable production gain.</td></tr>
       <tr><td style="font-weight:400">"Which decision would you reverse first?"</td><td style="font-weight:400">One ADR, its stated revisit condition, and which other decisions that would reopen</td></tr>
       <tr><td style="font-weight:400">"What happens to your value hypothesis if adoption is 20 percent?"</td><td style="font-weight:400">The break-even arithmetic, and that adoption is itself measured</td></tr>
       <tr><td style="font-weight:400">"Who do I call when the return rate is wrong?"</td><td style="font-weight:400">The owner of the metric, the steward, and the Module 7 runbook for a wrong metric</td></tr>
@@ -1094,10 +1103,10 @@ details.note summary{list-style-position:inside}
   </div>
   <div class="note warn">
     <h5><span class="ic">!</span>What was tested for this page</h5>
-    <p>Run, on Linux with the three containers in Docker, the rules planner and the local embedding model: setup; all six exercises in worked form with the returns pack; the install and verification of all three worked packs; the pipeline of Module 7 with a pack installed; every check; the starter form of the folder, to confirm that an unfinished pack is refused, that a wrong key is rejected and that lab 4 scores nothing until its two functions are written; and the reset, with and without a pack installed.</p>
+    <p>Original author’s reported validation: Linux, the three Docker containers, rules planning and local embeddings; setup, six worked exercises with returns, installation checks for all packs, the regression pipeline, starter checks and reset. These service and script runs were not reproduced during this revision because the separate lab folder was not supplied.</p>
     <p>Every block of terminal output on this page is copied from those runs. Times of day and timings will differ on your machine.</p>
-    <p>The sealed set was scored once, as run number 1, with the returns pack. The rebates and key accounts packs were installed and verified and were not scored on the sealed set, so this page has no sealed result for them. The 40 sealed questions do not ask about any pack's domain. A pack can still change a result through routing words or retrieval, which is why the scorecard names the pack that was installed.</p>
-    <p>One person wrote the sealed questions, the scoring rules, the baseline and the worked assistant. The questions were written before the robustness rules. The grounding review on this page was done by that same person and is labelled so. In your session it is done by another pair.</p>
+    <p>The reported sealed run used the returns pack. Rebates and key accounts were installed and verified but not scored on the sealed set. The sealed questions do not test any pack’s domain directly, so those five domain checks and two authorization tests remain essential evidence. Record the installed pack because it may still affect routing and retrieval for other questions.</p>
+    <p>The same author wrote the sealed questions, scoring rules, baseline and worked assistant, then reviewed grounding. That limits independence even though the questions preceded the robustness rules. In class, use another pair for grounding and record who controlled the held-out materials. An external set is needed to assess performance beyond this authored exercise.</p>
     <p>This page quotes no sealed question. The sealed set does share wording with the open sets in places: one sealed question has the text of a validation question and is asked by a different user. After the scoring, an independent review led to changes that do not alter how the assistant answers: a provided file was renamed, lab 5 was given other sample questions and no longer cuts an answer short, and the scorecard prints one more line. The set was not scored again, and the scorecard blocks on this page are reprints of the stored run.</p>
     <p>Not run against OpenAI's service: no API key was available where the page was built. With a model planner, routing and every result can differ from this page. Not run by the author: the lab on Windows or macOS. Windows needs the Microsoft Visual C++ runtime for the local embedding model, as in Modules 5 to 7.</p>
   </div>
@@ -1569,8 +1578,8 @@ Start again with:  docker compose up -d   and then   python setup_lab.py</pre></
       <tr><td>Robustness</td><td>An ambiguous question gets a clarifying question, and a false premise gets a correction, each drawn from a governed source. Rules scored 10 of 10 on development examples and 11 of 20 on sealed ones.</td></tr>
       <tr><td>The sealed test</td><td>Encrypted until the build is frozen, unsealed with a logged time, scored once with a run number. A second score, after reading the misses, is a development score.</td></tr>
       <tr><td>Scorecard with uncertainty</td><td>Every share is printed as a count with a Wilson interval. Metric correctness and <button class="kw" data-k="recall5">recall at 5</button> met their thresholds on five cases each, which shows that no failure was seen and little more.</td></tr>
-      <tr><td>Improvement over the baseline</td><td>A paired comparison on the same 40 questions: 27 gained, 1 lost, exact sign test p = 2.2e-07. The baseline is a rule-based stand-in, so the claim is the direction and the per-kind pattern.</td></tr>
-      <tr><td>Cost per successful answer</td><td>Tokens at list price plus a stated compute allocation, divided by successes. The worked figure has no model call and is a floor. The cost of people is left out and goes in the value hypothesis.</td></tr>
+      <tr><td>Improvement over the baseline</td><td>On the same 40 questions: 27 gained, 1 lost, exact paired test p = 2.2e-07. This compares the capstone with a rule-based stand-in, not with an actual current model baseline.</td></tr>
+      <tr><td>Cost per successful answer</td><td>State token prices, compute allocation and the success definition. The lab divides by correctly answered answerable cases, a proxy for the grounding-based course measure. Report excluded people and operating costs separately.</td></tr>
       <tr><td>Architecture summary</td><td>One page that ties each of the five ADRs to evidence, names how they depend on each other, and gives each a revisit condition.</td></tr>
       <tr><td>Business value hypothesis</td><td>Who, which questions, one measure, a baseline taken beforehand, a target, a period, and the result that would prove it wrong. It is a prediction and is kept apart from the measured score.</td></tr>
       <tr><td>Stated limits</td><td>The misses by identifier and kind, what 40 hand-written questions cannot show, what the baseline cannot show, and what was not run. Said before the panel asks.</td></tr>
@@ -1582,7 +1591,7 @@ Start again with:  docker compose up -d   and then   python setup_lab.py</pre></
   <p class="pill" id="quiz-score" style="margin-top:16px">Score: 0 of 0 answered</p>
   <div class="note lab" style="margin-top:2.2rem">
     <h5><span class="ic">i</span>After the course</h5>
-    <p>The course document positions these 26 hours as guided architectural learning and a working proof of concept. Three things from the capstone carry straight into a real project: a sealed question set written by people who do not build the system, a scorecard that prints counts with intervals, and a one-page summary with the limits on it. The lab's rules planner, single decision point, hand-written questions and local secrets are what a production design replaces first.</p>
+    <p>The course produces an architectural proof of concept and a disciplined evaluation record. Carry forward independently authored test cases, counts with justified uncertainty estimates, and an architecture summary that states its limits. Production work must separately address identity, secrets, availability, representative workloads, source quality and change control. Rules planning and central policy can remain appropriate when the evidence supports them.</p>
   </div>
 </section>
 
@@ -1663,7 +1672,7 @@ $("#themeBtn").addEventListener("click",()=>{const next=document.documentElement
 const side=$("#side"),menuBtn=$("#menuBtn");
 menuBtn.addEventListener("click",()=>{const o=side.classList.toggle("open");menuBtn.setAttribute("aria-expanded",String(o));});
 $$("#toc a").forEach(a=>a.addEventListener("click",()=>{side.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");}));
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){side.classList.remove("open");hideTip();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){side.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");hideTip();}});
 
 /* ---------- scrollspy and progress ---------- */
 const links=$$("#toc a");
@@ -1717,13 +1726,15 @@ function showTip(el){const d=G[el.dataset.k];if(!d)return;tip.innerHTML="<b>"+es
   let left=r.left+window.scrollX+r.width/2-tw/2;left=Math.max(12+window.scrollX,Math.min(left,window.scrollX+window.innerWidth-tw-12));tip.style.left=left+"px";
   let top=r.bottom+window.scrollY+8;if(r.bottom+tip.offsetHeight+16>window.innerHeight)top=r.top+window.scrollY-tip.offsetHeight-8;tip.style.top=top+"px";}
 function hideTip(){tip.classList.remove("show");if(tipFor)tipFor.removeAttribute("aria-describedby");tipFor=null;}
+window.addEventListener("resize",()=>{if(tipFor)showTip(tipFor);});
 $$(".kw").forEach(el=>{el.type="button";el.addEventListener("mouseenter",()=>showTip(el));el.addEventListener("mouseleave",hideTip);el.addEventListener("focus",()=>showTip(el));el.addEventListener("blur",hideTip);el.addEventListener("click",e=>{e.preventDefault();if(tipFor===el)hideTip();else showTip(el);});});
 Object.keys(G).sort((a,b)=>G[a][0].localeCompare(G[b][0])).forEach(k=>{const d=document.createElement("div");d.innerHTML="<b>"+esc(G[k][0])+"</b><p>"+esc(G[k][1])+"</p>";$("#gloss").appendChild(d);});
 
 /* ---------- copy ---------- */
 document.addEventListener("click",e=>{const b=e.target.closest(".copy");if(!b)return;const txt=b.closest(".code").querySelector("pre").textContent;
   const done=()=>{const o=b.textContent;b.textContent="Copied";setTimeout(()=>{b.textContent=o;},1400);};
-  try{navigator.clipboard.writeText(txt).then(done,done);}catch(err){done();}});
+  const fallback=()=>{const field=document.createElement("textarea");field.value=txt;field.setAttribute("readonly","");field.style.cssText="position:fixed;left:-9999px";document.body.appendChild(field);field.select();let ok=false;try{ok=document.execCommand("copy");}catch(e){}field.remove();if(ok)done();else{b.textContent="Copy failed";setTimeout(()=>{b.textContent="Copy";},1800);}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,fallback);else fallback();});
 
 /* ---------- sim: the path of one request ---------- */
 (function(){
@@ -1858,7 +1869,7 @@ drill("dr-robustness",["Answer","Ask back","Correct the premise","Abstain","Refu
     const meets=low?p<=t:p>=t,sure=low?w[1]<=t:w[0]>=t,surelyNot=low?w[0]>t:w[1]<t;
     let h="<p><b>Share:</b> "+f(p)+" percent. <b>95 percent interval:</b> "+f(w[0])+" to "+f(w[1])+". <b>Threshold:</b> "+d[5]+(low?" or lower":" or higher")+".</p>";
     h+="<p class='verdict "+(sure?"ok":"no")+"'>"+(sure?"The whole interval is on the right side of the threshold":(surelyNot?"The whole interval is on the wrong side of the threshold":(meets?"The share meets the threshold, and the interval crosses it":"The share misses the threshold, and the interval crosses it")))+"</p>";
-    h+="<p>"+(sure?"With this many cases the result supports the claim that the long-run rate meets the threshold, as far as the sample is representative.":(surelyNot?"The miss is not an accident of the sample. More questions at the same rate would not change the verdict.":"This many cases cannot settle the question either way. "+(d[3]===1.0?"A threshold of 100 percent can never be shown by a sample: the interval's lower end only approaches it.":"Move the slider to see how many cases would.")))+"</p>";
+    h+="<p>"+(sure?"With this many cases the result supports the claim that the long-run rate meets the threshold, as far as the sample is representative.":(surelyNot?"The interval is below the target under the sampling model. The gate fails on these cases; representativeness and independence still limit generalisation.":"This many cases cannot settle the question either way. "+(d[3]===1.0?"A threshold of 100 percent can never be shown by a sample: the interval's lower end only approaches it.":"Move the slider to see how many cases would.")))+"</p>";
     $("#dm-out").innerHTML=h;}
   n.addEventListener("input",draw);chips($("#dm-c"),D.map(x=>x[0]),i=>{di=i;n.value=1;draw();},3);draw();
 })();

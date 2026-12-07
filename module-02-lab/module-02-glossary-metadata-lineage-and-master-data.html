@@ -241,6 +241,15 @@ footer{padding:44px 0 72px;color:var(--muted);font-size:.93rem;border-top:1px so
 .rec{display:block;white-space:pre-wrap;font-family:var(--mono);font-size:.84rem;background:var(--card2);border:1px solid var(--rule2);border-radius:8px;padding:8px 10px;margin:8px 0;overflow-x:auto}
 details.note summary{list-style-position:inside}
 .row.dup{background:var(--biz-t);border-color:var(--biz)}
+
+/* Revised-copy notes and narrow-screen overflow safeguards. */
+.revision-note{margin:0 0 2rem;padding:12px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--card);font-size:.93rem;max-width:64rem}
+.revision-note summary{font-weight:700;cursor:pointer}.revision-note p{max-width:58rem}
+.revision-terms{display:block;margin-top:.4rem;font-size:.9em;color:var(--muted)}
+.tip{max-width:min(340px,calc(100vw - 24px));overflow-wrap:anywhere}
+.tip:not(.show){display:none}
+.rows{overflow-x:auto}.rows>.row{min-width:440px}
+@media(max-width:600px){.revision-note{margin-left:20px;margin-right:20px}.sim-b,.out{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -293,7 +302,7 @@ details.note summary{list-style-position:inside}
 <section class="hero" aria-labelledby="title">
   <div class="line">Enterprise Semantic Intelligence, Module 2 of 8, 2.5 hours</div>
   <h1 id="title">Glossary, metadata, lineage and master data</h1>
-  <p class="sub">Module 1 classified the ways business meaning goes wrong. This module builds the first three assets that correct it: a governed glossary held in a catalog, mappings from glossary terms to the data model and to physical columns, and master data that gives each customer one identity across CRM, ERP and the master data hub.</p>
+  <p class="sub">This module builds three assets used throughout the course: a governed glossary in a catalog, mappings from glossary terms to logical attributes and physical columns, and master data that links customer records across CRM, ERP and the master data hub. Each asset addresses a different part of the disagreement diagnosed in Module 1.</p>
   <div class="pills">
     <span class="pill">Case study: telecom customer 360 with three identifiers</span>
     <span class="pill">Lab tools: Python 3.13 and VS Code</span>
@@ -324,7 +333,7 @@ details.note summary{list-style-position:inside}
     </div>
     <figcaption><b>Figure 2.1.</b> The three components of the reference architecture that this module builds, and the kind of inconsistency from Module 1 that each one resolves.</figcaption>
   </figure>
-</section>
+</section><details class="revision-note"><summary>Revised copy: evidence and lab status</summary><p>Editorial and technical review: 6 December 2026. Fictional cases and authored exercises are teaching material. Terminal transcripts, package versions and statements of prior testing are retained from the original author; external lab folders, datasets and sealed sets were not attached and have not been rerun for this revision. Browser checks and their limits are documented in the <a href="change-validation-report.html">change and validation report</a>.</p><p>Primary sources used for targeted checks: <a href="https://www.w3.org/TR/skos-reference/#mapping">W3C SKOS mapping semantics</a>; <a href="https://docs.open-metadata.org/v1.12.x/how-to-guides/data-governance/glossary/create-terms">OpenMetadata glossary-term documentation</a>.</p></details>
 
 <section class="sec" id="intro" aria-labelledby="intro-h">
   <div class="sec-head"><span class="sec-num">2.0</span><h2 id="intro-h">From diagnosis to governed assets</h2></div>
@@ -332,7 +341,7 @@ details.note summary{list-style-position:inside}
   <div class="prose">
     <p>The terminological problem needs a place where the agreed meaning of each term is recorded, together with the person accountable for it. That place is the <button class="kw" data-k="glossary">business glossary</button>, and in the programme's reference stack the glossary lives in the OpenMetadata catalog. The identity problem needs a way to tell that a CRM profile, an ERP billing account and a master data record describe the same person. That is the job of <button class="kw" data-k="mdm">master data management</button>. The temporal problem is left for the metrics layer in Module 3.</p>
     <p>Module 1 also assigned the contextual kind, where a term means different things in different domains, to SKOS mappings. Those are covered in section 2.6.</p>
-    <p>A glossary and a set of golden records are useful only if other assets refer to them. Most of this module is therefore about connections: how a term is linked to a model attribute and a column, how <button class="kw" data-k="lineage">lineage</button> shows where a column's values came from, and how one domain's term is related to another's.</p>
+    <p>These assets become useful when other systems reference them. A term must link to the model attributes and columns that implement it. <button class="kw" data-k="lineage">lineage</button> must show where those values came from. A crosswalk must identify the source records for each mastered entity. Domain mappings must state how related terms differ.</p>
   </div>
   <h3>Learning outcomes</h3>
   <div class="prose">
@@ -371,7 +380,7 @@ details.note summary{list-style-position:inside}
   <div class="sec-head"><span class="sec-num">2.1</span><h2 id="metadata-h">Six kinds of metadata</h2></div>
   <p class="lede">Metadata is information about data. The programme groups it into six kinds according to the question each kind answers, because different people produce each kind and different tools hold it.</p>
   <div class="prose">
-    <p>The grouping below is this programme's working classification. Other classifications exist. A common one has three kinds, business, technical and operational, and places the remaining three inside them. The six kinds here are chosen so that each one has a clear producer.</p>
+    <p>This programme separates metadata into six categories to make responsibilities visible. They are a working classification, not a standard partition: business, technical and operational metadata are often used as broader categories, with governance, security and quality metadata grouped within them.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>Kind</th><th>Question it answers</th><th>Examples</th><th>Usually produced by</th></tr></thead>
@@ -466,12 +475,12 @@ details.note summary{list-style-position:inside}
     </tbody>
   </table></div>
   <div class="prose">
-    <p>The third row matters for the Module 1 case. The finance team's net revenue figure was finished in a month-end workbook, and no connector reads that workbook. The catalog's lineage for net revenue would therefore end at the dashboard and show nothing of the tax deduction or the month-end currency conversion.</p>
+    <p>In the Module 1 scenario, finance completes net revenue in a month-end workbook. Unless that workbook’s transformations are ingested or documented separately, automated lineage stops before its tax and currency adjustments. A complete-looking graph should therefore state the sources and transformations it does not cover.</p>
   </div>
   <h3>AI response provenance as a lineage type</h3>
   <div class="prose">
-    <p>Conventional lineage ends at a dashboard. When an assistant produces an answer, the path continues: the answer contains claims, each claim rests on evidence such as a metric result or a document passage, and each piece of evidence has its own lineage. The programme treats this last step as a lineage type and records it in the same spirit. For every claim the assistant stores the identifiers of the evidence it used, the version of any definition applied and the time of the query. Module 6 builds the labels and Module 7 writes them to an audit table.</p>
-    <p>The W3C <button class="kw" data-k="prov">PROV</button> model is a useful reference for this. It describes provenance with three things, entities, activities and agents, and with relations such as "was derived from" and "was generated by". An AI answer is an entity derived from evidence entities, generated by an activity (the assistant's run) that was associated with an agent (the user and the model).</p>
+    <p>An assistant extends lineage to individual answer claims. For each claim, record the supporting metric result, graph fact or passage; the versions of any definitions applied; and the query or run identifier and time. Module 6 constructs these records and Module 7 persists them for audit. A document-level citation alone cannot explain which evidence supports each claim.</p>
+    <p>W3C <button class="kw" data-k="prov">PROV</button> describes provenance through entities, activities and agents. An answer is an entity generated by an assistant-run activity using evidence entities. The user may be an agent associated with that activity; the software or model can be represented as a software agent or a versioned input, according to the provenance design.</p>
   </div>
   <div class="sim" id="sim-impact">
     <div class="sim-h"><span class="try">Try it</span><h4>Impact analysis at dataset level and at column level</h4></div>
@@ -492,7 +501,7 @@ details.note summary{list-style-position:inside}
   <p class="lede">The facilitator demonstrates OpenMetadata as the catalog. The hands-on in 2.9 works on a JSON export in its place, so you do not need to run it. This section describes how it is put together, what it does in this programme, and how five widely used alternatives differ.</p>
   <h3>OpenMetadata</h3>
   <div class="prose">
-    <p>OpenMetadata is an open-source catalog released under the Apache 2.0 licence. Its 2.0 series was released in the second half of 2026, and the facilitator states the exact version used in the demonstration. The project defines every kind of asset and every relationship between assets as a published schema, which is why other tools can read and write its metadata through the API.</p>
+    <p>OpenMetadata is an open-source catalog under the Apache 2.0 licence. Its published entity schemas and API support integrations that read and update metadata. Use the facilitator’s pinned release for the demonstration; this module does not require a claim about the newest release to explain the architecture.</p>
     <p>Four parts are relevant to the demonstration. Connectors in the ingestion framework read metadata from PostgreSQL, dbt and Metabase on a schedule. The server stores entities and their relationships in a relational database and exposes them through a REST API. A search index supports discovery. The web interface is where stewards work. The facilitator's demonstration follows one glossary term through five of its features: the glossary with its approval workflow, classification tags, column-level lineage from dbt, ownership and certification, and the version history that every entity keeps.</p>
   </div>
   <figure class="fig">
@@ -528,7 +537,7 @@ details.note summary{list-style-position:inside}
   </ol>
   <div class="note">
     <h5><span class="ic">i</span>Which identifier to reference</h5>
-    <p>OpenMetadata gives every term an internal identifier that survives a rename, and a fully qualified name built from the glossary name and the term name, which changes when the term is renamed. References from other tools should therefore avoid the fully qualified name. This page writes term codes in the form GT-0107. How the lab stores that code, for example as the term's name with the readable label as its display name, is a convention of each installation, so confirm it against the installation you use.</p>
+    <p>Use a stable identifier for external references. OpenMetadata provides an entity UUID and a fully qualified name; a name-based reference can change when an asset is renamed or moved. Codes such as GT-0107 are course identifiers. If an installation stores them in a name or custom property, document the mapping to the catalog UUID and test that references survive renames.</p>
   </div>
   <div class="note warn">
     <h5><span class="ic">!</span>A catalog records policies and does not enforce them elsewhere</h5>
@@ -536,7 +545,7 @@ details.note summary{list-style-position:inside}
   </div>
   <h3>How five other catalogs differ</h3>
   <div class="prose">
-    <p>The facilitator demonstrates these tools for comparison, and they are not assessed. The table gives a general characterisation of each product. It has not been checked feature by feature against current vendor documentation, and all of these products change quickly, so consult the vendor's documentation before making a selection.</p>
+    <p>The table compares the products’ broad roles, not a verified feature inventory. Before selecting a catalog, check the required connectors, lineage depth, approval workflow, API, deployment model and licensing against the intended release. The facilitator’s comparison is not assessed.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>Tool</th><th>Licence and origin</th><th>Where it differs from OpenMetadata</th><th>Typical fit</th></tr></thead>
@@ -549,7 +558,7 @@ details.note summary{list-style-position:inside}
     </tbody>
   </table></div>
   <div class="prose">
-    <p>Two questions separate these products more than their feature lists do. The first is who the primary user is: an engineer integrating systems, a steward running a workflow or an analyst searching for data. The second is how much operating effort the organisation is willing to take on in exchange for control. An open-source catalog has no licence fee and needs engineers to run and upgrade it. A commercial product moves that effort to the vendor and adds a subscription and a dependency.</p>
+    <p>Compare the work each catalog must support: engineering integration, stewardship approval and analyst discovery. Then account for hosting, upgrades, connector maintenance and support. An open-source licence does not remove operating costs, and a subscription does not necessarily transfer every operational responsibility to the vendor.</p>
   </div>
 </section>
 
@@ -622,10 +631,10 @@ details.note summary{list-style-position:inside}
   <h3>Matching rules</h3>
   <div class="prose">
     <p>Deterministic matching links two records when chosen fields are equal, for example the same verified tax number. It is easy to explain and it fails whenever the field is missing or mistyped. Probabilistic matching compares several fields and weighs the evidence. The standard model was published by Fellegi and Sunter in 1969. For each field it asks how much more likely the observed result is when two records are a true match than when they are not. That ratio, taken as a base-2 logarithm, is the field's match weight.</p>
-    <p>A field that agrees contributes a positive weight, a field that disagrees contributes a negative one, and a field that is missing on either record contributes nothing. The weights are added to a starting value that reflects how rare matches are. A total weight w converts to a probability of 2<sup>w</sup> / (1 + 2<sup>w</sup>).</p>
-    <p><button class="kw" data-k="splink">Splink</button>, an open-source library developed at the UK Ministry of Justice, implements this model. Exercise 2 in section 2.9 implements the same scoring in about ten lines of Python so that you can see each weight being added. Splink estimates the weights from the data, so no hand-labelled training set is needed, and it uses <button class="kw" data-k="blocking">blocking</button> rules to limit which pairs of records are compared at all, since comparing every pair is not feasible for large tables.</p>
+    <p>For a field comparison, the Fellegi–Sunter weight is the base-2 logarithm of the likelihood ratio for the observed agreement level. In this lab, agreement adds a positive weight, disagreement adds a negative weight and missing values add zero. Add these to the prior log-odds. A total w converts to posterior odds 2^w and, under the model assumptions, to probability 2^w / (1 + 2^w).</p>
+    <p><button class="kw" data-k="splink">Splink</button> implements probabilistic linkage and can estimate comparison weights from unlabelled data. The Python exercise exposes the scoring arithmetic using illustrative weights. <button class="kw" data-k="blocking">blocking</button> rules restrict which pairs are scored; training labels are not always required for estimation, but a reviewed sample is needed to assess whether the model is useful for this population.</p>
     <p>A true match that no blocking rule covers is never scored and never reaches a steward, so blocking rules are a source of missed matches and should be tested for recall. The model also treats fields as independent, and weights estimated without labelled data can be poor when the data is skewed, so the estimates should be checked against a small sample that people have labelled.</p>
-    <p>A worked example with illustrative weights shows the arithmetic. Suppose one pair of records in ten thousand is a true match, which gives a starting value of about -13.3. An exact match on email adds 9.8, on surname 6.6 and on city 3.2. A pair that agrees on all three scores 6.3, which corresponds to a match probability of about 0.99. A pair that agrees on surname and city, where one record has no email, scores -3.5, a probability of about 0.08. Had the two emails been present and different, a negative weight for the disagreement would have lowered the score further.</p>
+    <p>Use the illustrative prior probability 1/10,000: its log-odds are log2(1/9,999), approximately −13.3. Agreement on email (+9.8), surname (+6.6) and city (+3.2) gives w = 6.3, or probability about 0.987. With email missing, surname and city alone give w = −3.5, or about 0.081. These are model-based estimates, not measured error rates; correlated fields and poorly estimated weights can make them overconfident.</p>
     <p>Two thresholds then divide the pairs into three groups. Pairs above the upper threshold are linked automatically. Pairs below the lower threshold are treated as different entities. Pairs in between go to a steward for review. Moving the thresholds trades one kind of error against the other. A false merge joins two different customers, which can expose one person's data to another and is hard to undo once downstream systems have used the merged record. A missed match leaves one customer split in two, which inflates counts and fragments their history. Stewards decide which error the organisation can better tolerate for each entity type.</p>
   </div>
   <figure class="fig">
@@ -697,7 +706,7 @@ details.note summary{list-style-position:inside}
   </div>
   <h3>Lifecycle governance</h3>
   <div class="prose">
-    <p>Golden records change over time, and each kind of change needs an owner and an audit entry. A merge joins two golden records after a steward confirms they are one entity. An unmerge reverses a merge that proved to be wrong, which is possible only if the crosswalk kept the source rows intact. A split separates one record into two when it is found to cover two entities. </p>
+    <p>A merge joins two golden records judged to represent one entity. An unmerge reverses a false merge; a split separates records found to cover different entities. Preserve source membership, attribute provenance, validity periods and change history so that these operations can be reconstructed. Keeping source rows alone does not reverse downstream decisions already made using a false merge.</p>
     <p>A golden key that has been retired is not issued again, for the same reason that glossary identifiers are not reused. Master data is authoritative for identity only within the scope its stewards cover and under the matching rules they have approved, so a match outside that scope should be reported as unconfirmed.</p>
   </div>
 </section>
@@ -712,15 +721,15 @@ details.note summary{list-style-position:inside}
     <thead><tr><th>Property</th><th>Meaning of "A property B"</th><th>Formal behaviour</th><th>Use it when</th></tr></thead>
     <tbody>
       <tr><td>skos:exactMatch</td><td>A and B can be used interchangeably across a wide range of applications</td><td>Symmetric and transitive</td><td>The definitions and the populations are the same</td></tr>
-      <tr><td>skos:closeMatch</td><td>A and B are similar enough to be interchanged in some applications</td><td>Symmetric, deliberately not transitive</td><td>They can stand in for each other in search but not in a calculation</td></tr>
-      <tr><td>skos:broadMatch</td><td>B is a broader concept than A</td><td>Inverse of narrowMatch</td><td>Everything that is an A is also a B</td></tr>
-      <tr><td>skos:narrowMatch</td><td>B is a narrower concept than A</td><td>Inverse of broadMatch</td><td>Everything that is a B is also an A</td></tr>
-      <tr><td>skos:relatedMatch</td><td>A and B are associated without either containing the other</td><td>Symmetric</td><td>The populations overlap in part</td></tr>
+      <tr><td>skos:closeMatch</td><td>A and B are similar enough to be interchanged in some applications</td><td>Symmetric; transitivity is not declared</td><td>They can stand in for each other in search but not in a calculation</td></tr>
+      <tr><td>skos:broadMatch</td><td>B is a broader concept than A</td><td>Inverse of narrowMatch</td><td>B is the broader concept under the approved scheme; this is not an OWL subclass axiom.</td></tr>
+      <tr><td>skos:narrowMatch</td><td>B is a narrower concept than A</td><td>Inverse of broadMatch</td><td>B is the narrower concept under the approved scheme; this is not an OWL subclass axiom.</td></tr>
+      <tr><td>skos:relatedMatch</td><td>A and B are associated without either containing the other</td><td>Symmetric</td><td>The concepts have an associative relationship; population overlap is one possible reason.</td></tr>
     </tbody>
   </table></div>
   <div class="prose">
-    <p>The difference between exactMatch and closeMatch has a practical consequence. Because exactMatch is transitive, a chain of exact matches across three glossaries implies an exact match between the first and the third, whether or not anyone checked it. The SKOS specification made closeMatch non-transitive to stop errors compounding in this way. Use exactMatch only when you would be content for a tool to substitute one term for the other in a count.</p>
-    <p>Consider the retailer's marketing and finance teams. Marketing's "customer" is anyone with a profile who has engaged with a channel. Finance's "customer" is a party with a billing account that has paid. Many people fall under both definitions, some under one only, so neither is broader than the other. A workable mapping relates the two terms with relatedMatch and maps each one upward to a shared enterprise concept, here called Party, with broadMatch. A cross-domain question can then be asked at the level of Party, and each domain's own figures remain valid for its own purposes.</p>
+    <p>SKOS exactMatch is transitive: matching A to B and B to C entails a match from A to C. closeMatch has no such transitivity rule. These properties relate concepts; they do not assert equality of business populations or identity of records. Before substituting a term in a count, also verify its definition, scope, period and entity key.</p>
+    <p>Marketing and finance use "customer" for overlapping populations. The course maps the concepts with relatedMatch and relates each to the broader concept Party with broadMatch. This documents conceptual relationships. Cross-domain counts still need explicit inclusion rules and the entity crosswalk; SKOS mappings alone neither combine nor deduplicate the records.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
@@ -785,7 +794,7 @@ fin:Customer  a skos:Concept ;
       <li>A steward shown two hundred drafts in one sitting is likely to approve some without reading them. Small batches, and a periodic audit of a sample of approved items by a second person, reduce that risk.</li>
       <li>If an assistant later reads AI-drafted descriptions as though they were governed definitions, an early guess becomes a source for later answers. Marking every such description with its origin and its approver lets downstream tools tell the two apart.</li>
     </ul>
-    <p>The steward has three possible decisions. Approve the draft when the evidence supports it as written. Edit it when the evidence on the screen is enough to correct it. Reject it when the evidence is not enough to correct it, or when it asserts a business meaning that only the owner can decide. If a draft asserts a business meaning, reject it even when you could rewrite it yourself.</p>
+    <p>Approve a draft when the evidence supports its technical description. Edit it when the evidence is sufficient to correct the wording. Reject or escalate it when evidence is missing, or when it introduces a business definition that the reviewer is not authorized to approve. An accountable term owner may approve business meaning through the glossary workflow; a column-description review must not bypass that workflow.</p>
     <p>Glossary terms can be drafted in the same way, and the bar is higher because a term definition is used by every asset that references the term. A model might propose the following for a term nobody has defined.</p>
   </div>
   <div class="code"><div class="hd"><span>A drafted glossary term awaiting review (illustrative)</span></div><pre>term:            Reachable customer
@@ -817,7 +826,7 @@ status:          Draft (AI-drafted, not yet reviewed)</pre></div>
   </table></div>
   <h3>What went wrong</h3>
   <div class="prose">
-    <p>The first version of the table used the mobile number as the customer key, because every system stored it. Three problems followed. On family plans, the usage of four people was attributed to the one person who paid. Where a number had been reassigned, the new subscriber inherited the previous holder's complaint history, and a care agent read out details of a dispute that belonged to someone else. People with two connections were counted as two customers, which made the churn rate look higher than it was when one of the two was closed.</p>
+    <p>Using a mobile number as a person key caused three distinct errors in this fictional case. Family-plan usage was assigned to the payer; a reassigned number attached the former subscriber’s complaints to a new subscriber; and a person with two connections appeared twice. These errors distort churn measures and can expose another person’s history. Model party, billing account, subscription and connection separately, with dated relationships.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
@@ -928,7 +937,7 @@ Wrote review_queue.csv.</pre></div>
 Wrote golden_records.csv and crosswalk.csv.</pre></div>
   <details class="note">
     <summary style="font-weight:700;cursor:pointer">Key for the review queue</summary>
-    <p>Accept the three pairs where the ERP record has no date of birth or email and the phone numbers are equal: C-1007, C-1015 and C-1023. Reject C-1041, where the same sparse evidence comes with different phone numbers and a common name. Reject C-1043, where the first names differ and the date of birth and home phone are shared, which points to twins. Reject C-1040, where the dates of birth are 29 years apart and the email is a family address, which points to a parent and child.</p>
+    <p>For the lab’s supplied answer key, accept C-1007, C-1015 and C-1023, where matching phone numbers supplement missing email or birth-date evidence. Reject C-1041, C-1043 and C-1040 for the contradictory evidence described in the records. A shared phone, date of birth or email is evidence rather than proof of identity; production review needs an approved evidence policy and an audit trail.</p>
     <p>C-1008 was scored and fell below 0.05 because the day and month of the date of birth are swapped in the ERP and the email is missing. A comparison that recognises swapped day and month would recover it. C-1016 was never scored, because the surname is mistyped in its first letter and the email is missing, so neither blocking rule covers it. A further blocking rule on date of birth and city would recover it.</p>
   </details>
   <div class="prose">
@@ -957,7 +966,7 @@ Wrote golden_records.csv and crosswalk.csv.</pre></div>
   </div>
   <details class="note">
     <summary style="font-weight:700;cursor:pointer">Sample answer</summary>
-    <p>Every payer is a party and every contact is a party, so <code>fin:Payer skos:broadMatch ent:Party</code> and <code>crm:Contact skos:broadMatch ent:Party</code>. The two populations overlap and neither contains the other, so <code>fin:Payer skos:relatedMatch crm:Contact</code>. Rationale: a count of payers and a count of contacts answer different questions and both remain valid, and questions that span the two are asked at the level of Party through the crosswalk.</p>
+    <p>The sample mapping is <code>fin:Payer skos:broadMatch ent:Party</code>, <code>crm:Contact skos:broadMatch ent:Party</code>, and <code>fin:Payer skos:relatedMatch crm:Contact</code>. It records the intended conceptual relationship without asserting that Payer and Contact are equivalent. Counts at Party level still require the crosswalk and explicit rules about which payers and contacts to include.</p>
     <p>Subscription is left out because it is a service and not a kind of party. Its connection to the party who pays for it or uses it is a relationship between two entities, which belongs in the data model and, from Module 4, in the ontology.</p>
   </details>
   <h3>Exercise 5: review drafted column descriptions</h3>
@@ -1029,7 +1038,7 @@ d10 glossary term: Order line: none</pre></div>
 
 <section class="sec" id="refs" aria-labelledby="refs-h">
   <div class="sec-head"><span class="sec-num">Ref</span><h2 id="refs-h">References</h2></div>
-  <p class="lede">Sources for the claims in this module, checked in November 2026.</p>
+  <p class="lede">Original source list (author’s November 2026 checks); targeted revision checks are linked above.</p>
   <ol class="refs">
     <li>W3C. "SKOS Simple Knowledge Organization System Reference", Recommendation, 18 August 2009. <a href="https://www.w3.org/TR/skos-reference/">w3.org/TR/skos-reference</a>. Section 10 defines the mapping properties and their formal behaviour.</li>
     <li>Fellegi, I. P. and Sunter, A. B. "A Theory for Record Linkage". Journal of the American Statistical Association 64(328), 1969, pages 1183 to 1210. The model behind probabilistic matching.</li>
@@ -1097,7 +1106,7 @@ $("#themeBtn").addEventListener("click",()=>{const next=document.documentElement
 const side=$("#side"),menuBtn=$("#menuBtn");
 menuBtn.addEventListener("click",()=>{const o=side.classList.toggle("open");menuBtn.setAttribute("aria-expanded",String(o));});
 $$("#toc a").forEach(a=>a.addEventListener("click",()=>{side.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");}));
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){side.classList.remove("open");hideTip();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){side.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");hideTip();}});
 
 /* ---------- scrollspy and progress ---------- */
 const links=$$("#toc a");
@@ -1133,13 +1142,15 @@ function showTip(el){const d=G[el.dataset.k];if(!d)return;tip.innerHTML="<b>"+es
   let left=r.left+window.scrollX+r.width/2-tw/2;left=Math.max(12+window.scrollX,Math.min(left,window.scrollX+window.innerWidth-tw-12));tip.style.left=left+"px";
   let top=r.bottom+window.scrollY+8;if(r.bottom+tip.offsetHeight+16>window.innerHeight)top=r.top+window.scrollY-tip.offsetHeight-8;tip.style.top=top+"px";}
 function hideTip(){tip.classList.remove("show");if(tipFor)tipFor.removeAttribute("aria-describedby");tipFor=null;}
+window.addEventListener("resize",()=>{if(tipFor)showTip(tipFor);});
 $$(".kw").forEach(el=>{el.type="button";el.addEventListener("mouseenter",()=>showTip(el));el.addEventListener("mouseleave",hideTip);el.addEventListener("focus",()=>showTip(el));el.addEventListener("blur",hideTip);el.addEventListener("click",e=>{e.preventDefault();if(tipFor===el)hideTip();else showTip(el);});});
 Object.keys(G).sort((a,b)=>G[a][0].localeCompare(G[b][0])).forEach(k=>{const d=document.createElement("div");d.innerHTML="<b>"+esc(G[k][0])+"</b><p>"+esc(G[k][1])+"</p>";$("#gloss").appendChild(d);});
 
 /* ---------- copy ---------- */
 document.addEventListener("click",e=>{const b=e.target.closest(".copy");if(!b)return;const txt=b.closest(".code").querySelector("pre").textContent;
   const done=()=>{const o=b.textContent;b.textContent="Copied";setTimeout(()=>{b.textContent=o;},1400);};
-  try{navigator.clipboard.writeText(txt).then(done,done);}catch(err){done();}});
+  const fallback=()=>{const field=document.createElement("textarea");field.value=txt;field.setAttribute("readonly","");field.style.cssText="position:fixed;left:-9999px";document.body.appendChild(field);field.select();let ok=false;try{ok=document.execCommand("copy");}catch(e){}field.remove();if(ok)done();else{b.textContent="Copy failed";setTimeout(()=>{b.textContent="Copy";},1800);}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,fallback);else fallback();});
 
 /* ---------- drills in content sections ---------- */
 drill("dr-meta",["Business","Technical","Operational","Governance","Quality","Security"],[
@@ -1155,7 +1166,7 @@ drill("dr-skos",["exactMatch","closeMatch","broadMatch","narrowMatch","relatedMa
  ["<b>A</b> is finance's \"Paying customer\". <b>B</b> is the enterprise concept \"Party\". A ___ B",2,"Every paying customer is a party, and many parties are not paying customers. B is broader than A, which is written A broadMatch B."],
  ["<b>A</b> is the enterprise concept \"Product\". <b>B</b> is supply chain's \"Finished good\", which excludes bought-in items. A ___ B",3,"Every finished good is a product. B is narrower than A, which is written A narrowMatch B."],
  ["<b>A</b> is marketing's \"Engaged customer\". <b>B</b> is finance's \"Paying customer\". Some people are both, some are one only. A ___ B",4,"The populations overlap and neither contains the other. relatedMatch records the association without implying that either can replace the other."],
- ["<b>A</b> is sales' \"Net revenue (booked)\". <b>B</b> is finance's \"Net revenue (recognised)\". A search for one should also find the other, but the figures differ. A ___ B",1,"The terms are similar enough to stand in for each other in search and not in a calculation. closeMatch says that, and because it is not transitive it will not spread to other terms."]
+ ["<b>A</b> is sales' \"Net revenue (booked)\". <b>B</b> is finance's \"Net revenue (recognised)\". A search for one should also find the other, but the figures differ. A ___ B",1,"closeMatch records a close conceptual mapping for the intended retrieval use. It has no transitivity rule and does not authorize substitution in a calculation."]
 ]);
 
 /* ---------- sim: impact analysis ---------- */
@@ -1298,7 +1309,7 @@ drill("dr-desc",["Approve","Edit","Reject"],[
    ["A glossary term is renamed and three metrics lose their link to it. What was the underlying mistake?",["The term should never have been renamed","The metrics referred to the term by name instead of by its identifier","The catalog was not re-indexed","The metrics were not certified"],1,"An opaque identifier does not change when the label does. References by name break on every rename."],
    ["To cut the stewards' workload, a team lowers the automatic-link threshold from 0.95 to 0.70. What is the main risk?",["More missed matches","More false merges, which join different people's records and are hard to reverse","Slower blocking","Loss of the crosswalk"],1,"Pairs scoring between 0.70 and 0.95 include relatives and shared mailboxes. Linking them without review merges different people."],
    ["A merge of two customers is found to be wrong six months later. What makes it possible to undo?",["The golden record's update date","A crosswalk that still holds each source record's own identifier and link history","The search index","The survivorship rule"],1,"If the source rows and their links were kept, the two records can be separated again. If source identifiers were overwritten by the golden key, the original records cannot be told apart."],
-   ["mkt:Client is declared an exactMatch of crm:Contact, and crm:Contact an exactMatch of fin:Customer. What follows, and why does it matter?",["Nothing follows; mappings are independent","mkt:Client is inferred to be an exactMatch of fin:Customer, so a tool may substitute one for the other in a count","The three terms are merged into one identifier","crm:Contact becomes a broader term"],1,"exactMatch is transitive. If either link was looser than exact, the inferred link is wrong, which is the reason SKOS made closeMatch non-transitive."],
+   ["mkt:Client is declared an exactMatch of crm:Contact, and crm:Contact an exactMatch of fin:Customer. What follows, and why does it matter?",["Nothing follows; mappings are independent","mkt:Client is inferred to be an exactMatch of fin:Customer; counting still requires compatible scope and keys","The three terms are merged into one identifier","crm:Contact becomes a broader term"],1,"exactMatch is transitive. If either link was looser than exact, the inferred link is wrong, which is the reason SKOS made closeMatch non-transitive."],
    ["An LLM drafts this description for customers.status: \"True when the customer has purchased in the last 12 months.\" Lineage shows the column is a CRM account flag. What should the steward do?",["Approve it, since it reads well","Edit the wording to be shorter","Reject it; it contradicts the lineage and asserts a business meaning no owner has approved","Publish it with a warning"],2,"The draft attaches a different term's definition to this column. A description of meaning needs an owner's authority, and the evidence here contradicts the draft."]
   ];
   const root=$("#quiz");let answered=0,right=0;

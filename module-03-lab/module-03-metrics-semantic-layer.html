@@ -242,6 +242,15 @@ footer{padding:44px 0 72px;color:var(--muted);font-size:.93rem;border-top:1px so
 .rec{display:block;white-space:pre-wrap;font-family:var(--mono);font-size:.84rem;background:var(--card2);border:1px solid var(--rule2);border-radius:8px;padding:8px 10px;margin:8px 0;overflow-x:auto}
 details.note summary{list-style-position:inside}
 .row.dup{background:var(--biz-t);border-color:var(--biz)}
+
+/* Revised-copy notes and narrow-screen overflow safeguards. */
+.revision-note{margin:0 0 2rem;padding:12px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--card);font-size:.93rem;max-width:64rem}
+.revision-note summary{font-weight:700;cursor:pointer}.revision-note p{max-width:58rem}
+.revision-terms{display:block;margin-top:.4rem;font-size:.9em;color:var(--muted)}
+.tip{max-width:min(340px,calc(100vw - 24px));overflow-wrap:anywhere}
+.tip:not(.show){display:none}
+.rows{overflow-x:auto}.rows>.row{min-width:440px}
+@media(max-width:600px){.revision-note{margin-left:20px;margin-right:20px}.sim-b,.out{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -294,7 +303,7 @@ details.note summary{list-style-position:inside}
 <section class="hero" aria-labelledby="title">
   <div class="line">Enterprise Semantic Intelligence, Module 3 of 8, 3.5 hours</div>
   <h1 id="title">The metrics semantic layer</h1>
-  <p class="sub">Modules 1 and 2 gave each business term an owner and each customer one identity. This module defines the numbers. A metrics semantic layer holds one definition of each metric, with its grain, its time logic and its join paths, and computes it the same way for a dashboard, a notebook, an API and the assistant.</p>
+  <p class="sub">A metrics semantic layer defines how approved business terms become numbers. It records grain, measures, dimensions, join paths and time logic, then compiles requests from dashboards, notebooks, APIs and the assistant into queries. Consistent results also require the same data snapshot, filters and access context.</p>
   <div class="pills">
     <span class="pill">Case study: finance revenue reconciliation across three reports</span>
     <span class="pill">Lab tools: Python 3.13 and VS Code</span>
@@ -337,13 +346,13 @@ details.note summary{list-style-position:inside}
     </div>
     <figcaption><b>Figure 3.1.</b> The metrics semantic layer sits between the warehouse and every consumer of a number. Table names are those of the lab warehouse in section 3.9.</figcaption>
   </figure>
-</section>
+</section><details class="revision-note"><summary>Revised copy: evidence and lab status</summary><p>Editorial and technical review: 6 December 2026. Fictional cases and authored exercises are teaching material. Terminal transcripts, package versions and statements of prior testing are retained from the original author; external lab folders, datasets and sealed sets were not attached and have not been rerun for this revision. Browser checks and their limits are documented in the <a href="change-validation-report.html">change and validation report</a>.</p><p>Primary sources used for targeted checks: <a href="https://docs.getdbt.com/docs/build/latest-metrics-spec">dbt semantic YAML migration specification</a>; <a href="https://docs.getdbt.com/docs/build/join-logic">dbt join logic</a>.</p></details>
 
 <section class="sec" id="intro" aria-labelledby="intro-h">
   <div class="sec-head"><span class="sec-num">3.0</span><h2 id="intro-h">From glossary terms to metric definitions</h2></div>
   <p class="lede">Module 2 ended with a glossary term for net revenue, GT-0120, and a rule that a column linked to it must come from finance's month-end table. A term with an owner still leaves the calculation to whoever writes the query.</p>
   <div class="prose">
-    <p>In Module 1 a model-written query joined orders to returns and reported a net revenue that was too high. The query ran without an error and used the agreed definition of net revenue. Its result was wrong because the join repeated order rows. Module 1 classed that as a granularity problem and assigned it to the <button class="kw" data-k="semlayer">metrics semantic layer</button>.</p>
+    <p>The illustrative query in Module 1 joined orders to returns at different grains and overstated net revenue. Valid SQL did not protect against counting an order more than once. The <button class="kw" data-k="semlayer">metrics semantic layer</button> uses modelled entity roles and aggregation before joining to prevent that failure.</p>
     <p>A semantic layer stores the calculation as data. A metric is declared once, with the table it comes from, the level of detail of that table, the columns it can be grouped by and the way it behaves over time. A request names a metric, some dimensions, a filter and a period, and the layer writes the SQL. The person or program asking does not write a join.</p>
     <p>The reference architecture gives this component technical authority for interpretation and computation. It has no authority over whether the source data is right, which is the job of data quality assurance, and no authority over what the business means by a term, which belongs to the term's owner. Section 3.5 returns to that boundary, because the lab warehouse contains a source fault that the layer computes faithfully.</p>
   </div>
@@ -439,7 +448,7 @@ details.note summary{list-style-position:inside}
   </figure>
   <h3>Why grain matters for joins</h3>
   <div class="prose">
-    <p>State the <button class="kw" data-k="grain">grain</button> of a table before anything else about it. A measure is correct only at the grain of the table that holds it. Gross amount is a fact about an order, so summing it is correct while each order appears once. As soon as a query joins orders to a table with a finer grain, such as returns, an order with three returns appears three times and its gross amount is added three times.</p>
+    <p>State the <button class="kw" data-k="grain">grain</button> before defining a measure: one row per order, return line, or inventory item and snapshot date. Summing an order amount is valid while each order occurs once in the selected set. Joining it to three matching return rows repeats that amount three times unless the query preserves its original grain.</p>
     <p>A semantic layer uses the entity roles to prevent this. A join from a foreign entity to a primary entity can match at most one row, so it is safe, and the engine uses it to fetch dimensions. A join in the other direction can match many rows. MetricFlow refuses to make it, and its documentation lists the combinations of entity types it allows. When a request needs measures from two models, the engine aggregates each model to the requested dimensions in its own subquery and joins the results. Section 3.4 shows the SQL that MetricFlow wrote for exactly this case.</p>
   </div>
   <h3>Four kinds of metric</h3>
@@ -465,7 +474,7 @@ details.note summary{list-style-position:inside}
 
 <section class="sec" id="additivity" aria-labelledby="additivity-h">
   <div class="sec-head"><span class="sec-num">3.2</span><h2 id="additivity-h">Additive, semi-additive and non-additive measures</h2></div>
-  <p class="lede">Whether a number can be added up depends on the measure and on the dimension it is being added across. A BI tool that sums every column by default gets two of the three kinds wrong.</p>
+  <p class="lede">Additivity is a property of a measure across a particular dimension. Order value can be summed across stores and dates. Inventory balances can be summed across stores at one snapshot time, but not across successive days. Ratios and distinct counts require separate roll-up rules.</p>
   <div class="prose">
     <p>The classification comes from dimensional modelling and is set out in Kimball and Ross's The Data Warehouse Toolkit. It matters more in a semantic layer than in a single report, because the layer has to answer requests at grains its author did not anticipate.</p>
   </div>
@@ -504,8 +513,8 @@ details.note summary{list-style-position:inside}
   <h3>How a layer handles each kind</h3>
   <div class="prose">
     <p>An additive measure needs no special treatment. A <button class="kw" data-k="semi">semi-additive measure</button> needs the layer to be told which dimension it must not be summed over and which row to take in its place. In MetricFlow this is the <code>non_additive_dimension</code> setting: it names the time dimension and says whether to take the first or the last value in each period. The layer then filters each period to that one day before it sums across the other dimensions.</p>
-    <p>A <button class="kw" data-k="nonadd">non-additive measure</button> has to be recomputed from the detail rows at every grain that is requested. A distinct count for a quarter is a fresh count over the quarter's rows. A ratio for a quarter is the quarter's numerator divided by the quarter's denominator. This is why a ratio is declared as two metrics and a division, and never stored as a precomputed column: a stored ratio can only be averaged, and an average of ratios weights a month with 87 orders the same as a month with 114.</p>
-    <p>The same property limits caching. A table of results aggregated by month can serve a request for quarterly gross sales by adding three rows. It cannot serve quarterly distinct customers. Tools that keep pre-aggregated tables, which Cube calls pre-aggregations, have to know which measures are additive before they can decide whether a stored aggregate answers a request.</p>
+    <p>A <button class="kw" data-k="nonadd">non-additive measure</button> must be recomputed from sufficient underlying information. A quarterly distinct count cannot generally be obtained by adding monthly distinct counts because customers may appear in several months. A quarterly ratio uses the summed numerator divided by the summed denominator. Averaging stored ratios works only with appropriate weights and compatible denominators.</p>
+    <p>A monthly aggregate can serve quarterly gross sales by summing three months. Monthly distinct-customer counts cannot generally serve a quarterly distinct count without mergeable state or access to identifiers. Pre-aggregation systems must therefore match the metric’s roll-up semantics, not just its grouping columns.</p>
   </div>
   <div class="sim" id="sim-add">
     <div class="sim-h"><span class="try">Try it</span><h4>Roll three months up to a quarter</h4></div>
@@ -572,7 +581,7 @@ FROM fct_orders o
 LEFT JOIN (SELECT order_id, SUM(refund_amount) AS refund_amount
            FROM fct_returns GROUP BY order_id) r ON r.order_id = o.order_id;</pre></div>
   <div class="prose">
-    <p>Tools take two approaches to this. MetricFlow, and the layer in the lab, never join two fact tables row to row: each is aggregated to the requested dimensions and the aggregates are joined. LookML and Cube allow the row-level join. Each uses the primary key of a table to count that table's values once, and Looker calls its method symmetric aggregates. Both approaches depend on the modeller having declared the keys and the relationships correctly. A primary key that is not unique breaks either one.</p>
+    <p>MetricFlow avoids the illustrated fact-to-fact fan-out by aggregating the measures independently before combining results at a common grain. Looker symmetric aggregates and Cube’s fan-trap handling provide other approaches for supported models. All depend on correct keys and relationships; test uniqueness and inspect the compiled query rather than assuming any join is protected.</p>
   </div>
   <div class="sim" id="sim-fan">
     <div class="sim-h"><span class="try">Try it</span><h4>How many returns does it take to inflate an order?</h4></div>
@@ -617,7 +626,7 @@ LEFT JOIN (SELECT order_id, SUM(refund_amount) AS refund_amount
     <p>Every measure has one time dimension that decides which period a row belongs to. For orders it is the order date and for returns it is the return date. MetricFlow maps each measure's own time dimension to a common one called <code>metric_time</code>, so that a request for net revenue by month puts each order in the month it was placed and each refund in the month it was made. </p>
     <p>Whether a refund should count against the month of the return or the month of the original order is a definition, and the lab's finance controller has chosen the return date. The sales dashboard in the case study uses the order date, which moves 23,061.25 between quarters.</p>
     <p>A layer also needs a calendar. The lab's <code>dim_date</code> table has one row per day with its month, fiscal quarter and fiscal year, and the fiscal year starts on 1 April. MetricFlow calls this table the time spine and lets it carry custom granularities such as a fiscal quarter. Cumulative metrics, period-over-period comparisons and the filling of days with no activity all depend on it.</p>
-    <p>The last matter is where a period ends. "Up to 30 September" can include or exclude that day, and a filter on a timestamp column behaves differently from the same filter on a date column. The lab's layer takes an exclusive end date throughout. MetricFlow's <code>--end-time</code> option is inclusive. Either convention works. A consumer that assumes the wrong one drops or adds a day.</p>
+    <p>Use an explicit interval convention. For timestamps, a quarter ending on 30 September is naturally expressed as start &lt;= timestamp &lt; 1 October, with a stated timezone. The Python lab uses exclusive end boundaries. The source module reports inclusive <code>--end-time</code> behaviour for its MetricFlow version; verify that contract before translating a request between the two.</p>
   </div>
   <div class="sim" id="sim-bound">
     <div class="sim-h"><span class="try">Try it</span><h4>Four ways to write "the quarter that ends on 30 September"</h4></div>
@@ -637,7 +646,7 @@ LEFT JOIN (SELECT order_id, SUM(refund_amount) AS refund_amount
   </div>
   <h3>dbt semantic models and MetricFlow</h3>
   <div class="prose">
-    <p><button class="kw" data-k="metricflow">MetricFlow</button> is the engine that turns a metric request into SQL. The definitions it reads are YAML in a dbt project. dbt changed the layout of that YAML in 2026. In the earlier layout, semantic models were a separate top-level list and metrics referred to named measures. </p>
+    <p><button class="kw" data-k="metricflow">MetricFlow</button> compiles metric requests from semantic definitions in a dbt project. The latest YAML specification embeds semantic annotations alongside models and columns; the earlier layout uses top-level semantic_models and named measures. Keep each project on one compatible specification and pin the tool versions.</p>
     <p>In the layout its documentation calls the latest specification, a semantic model is declared on the dbt model it describes, entities and dimensions are declared on columns, and a measure is written as a metric of type simple. The documentation lists the latest specification as supported from dbt Core 1.12, and gives a command, <code>dbt-autofix deprecations --semantic-layer</code>, for converting older files. The demonstration project uses the latest specification with dbt Core 1.12.7.</p>
   </div>
   <div class="code"><div class="hd"><span>models/semantic.yml in the demonstration project (abridged)</span><button class="copy">Copy</button></div><pre>models:
@@ -817,12 +826,12 @@ metric_time__month | gross_sales | business_gross_sales | change_on_prior_month
   </div>
   <div class="note">
     <h5><span class="ic">i</span>Four things met while building the demonstration</h5>
-    <p>With dbt Core 1.12.7 and MetricFlow 0.213.0, <code>grain_to_date</code> on a cumulative metric accepted <code>year</code> and rejected the custom granularity <code>fiscal_year</code>, with the message that custom granularities are not supported for that field yet. A cumulative metric defined over the derived metric <code>net_revenue</code> failed at query time, so the demonstration accumulates gross sales. Without <code>period_agg: last</code>, a cumulative metric grouped by month showed the running total as of the first day of each month. And <code>--end-time</code> is inclusive. Each of these is a property of specific versions, so check them against the versions you run.</p>
+    <p>The source module reports four observations with dbt Core 1.12.7 and MetricFlow 0.213.0: custom <code>fiscal_year</code> was rejected for <code>grain_to_date</code>; a cumulative metric over derived <code>net_revenue</code> failed at query time; <code>period_agg: last</code> was needed for month-end running totals; and <code>--end-time</code> was inclusive. These are reported observations, not rerun results from this revision. Confirm them with the supplied demonstration project before teaching the commands.</p>
   </div>
   <div class="note">
     <h5><span class="ic">i</span>An interchange format for semantic models</h5>
     <p>After a build, dbt Core 1.12.7 wrote a file named <code>osi_document.json</code> beside its semantic manifest. Open Semantic Interchange is a vendor-neutral format for exchanging metric and dimension definitions between tools. It was announced in September 2025 by a group that included Snowflake, Salesforce and dbt Labs, and in mid-2026 it entered the Apache Incubator under the name Apache Ossie. </p>
-    <p>The specification is at an early version. The Apache proposal records a version 0.1 released in January 2026, and a review published by Atlan in November 2026 lists 0.1.1 as the latest. The build also warned that the cumulative metric's window could not be represented in the document. Treat the format as young, and test a round trip between two tools before depending on it.</p>
+    <p>Treat interchange as an interface to test. The source module reports that the cumulative window was omitted from its exported document. Compare identifiers, formulas, filters, joins, time logic and access rules after an export and import; a successful parse does not establish equivalent results. Check the specification’s release status directly before relying on a particular version.</p>
   </div>
   <h3>Cube</h3>
   <div class="prose">
@@ -873,14 +882,14 @@ metric_time__month | gross_sales | business_gross_sales | change_on_prior_month
     </tbody>
   </table></div>
   <div class="prose">
-    <p>Two questions separate these tools more than their syntax does. The first is whether the layer is independent of the warehouse and the BI tool. MetricFlow, Cube and AtScale sit outside both and can serve several BI tools from one definition. LookML and Power BI semantic models live inside a BI product, so a second BI tool needs a second definition or a connection through the first. Snowflake semantic views and Databricks metric views live inside a data platform, inherit its access controls and work only for data in that platform.</p>
+    <p>Check how each intended consumer reaches a shared definition. Independent services, BI semantic models and platform-native views expose different interfaces and access controls. A second BI tool may be able to connect to an existing semantic model; it does not necessarily require duplicate definitions. Test the actual connection path, supported calculations and identity propagation.</p>
     <p>The second question is who enforces access. A layer that is part of the data platform uses the platform's grants and row policies. A layer that runs as a separate service either passes the user's identity through to the warehouse or enforces its own rules, and in the second case anyone who can reach the warehouse directly bypasses them. The programme's authorization matrix requires the metric query service to run under the user's own database role for this reason. Module 7 returns to it.</p>
   </div>
 </section>
 
 <section class="sec" id="governs" aria-labelledby="governs-h">
   <div class="sec-head"><span class="sec-num">3.5</span><h2 id="governs-h">What a semantic layer governs and what it cannot guarantee</h2></div>
-  <p class="lede">A semantic layer guarantees that a metric is interpreted and computed one way. It says nothing about whether the rows it computes from are right.</p>
+  <p class="lede">A correctly configured semantic layer applies declared metric logic consistently. It does not establish that the source rows are complete, unique, current or accurate.</p>
   <div class="prose">
     <p>The lab warehouse has a planted fault. The return file for 17 to 21 August 2026 was loaded twice, so five returns exist as two identical rows each. The semantic layer reports refunds of 98,809.38 for fiscal Q2. With each return counted once the figure is 86,701.88. The layer did what its definition says: it summed the refund amounts dated in the quarter. Every consumer gets the same wrong number, and it carries a certified label.</p>
     <p>This is the boundary the reference architecture draws between technical authority and data quality assurance. The layer governs interpretation, meaning which rows and columns a metric refers to, and computation, meaning how they are aggregated, joined and placed in time. Source-data correctness needs a separate control that runs before the layer is queried.</p>
@@ -932,7 +941,7 @@ metric_time__month | gross_sales | business_gross_sales | change_on_prior_month
   </div>
   <div class="note warn">
     <h5><span class="ic">!</span>A consistent wrong number is harder to notice</h5>
-    <p>Before a semantic layer, the three reports in the case study disagreed, and the disagreement prompted someone to look. After every consumer is moved to the layer, they agree, including on the 12,107.50 of refunds that were counted twice. Agreement between consumers shows that the definition is shared. It is no evidence about the data, so source tests become more important once a layer is in place.</p>
+    <p>Agreement between consumers confirms that they are using compatible requests and definitions. It does not validate their shared inputs. In this case every consumer repeats 12,107.50 of duplicate refunds, so the source uniqueness test must run independently and affect the metric’s certification status.</p>
   </div>
   <div class="sim" id="sim-catch">
     <div class="sim-h"><span class="try">Try it</span><h4>Which control deals with it?</h4></div>
@@ -978,7 +987,7 @@ metric_time__month | gross_sales | business_gross_sales | change_on_prior_month
   <h3>Effective-dated definitions and restatement</h3>
   <div class="prose">
     <p>Module 1 showed finance's month-end workbook deducting returns, discounts and tax, and Module 2 recorded that definition as GT-0120. The metric that was first built in the layer implemented only part of it: gross sales less refunds, with the discount adjustment still made in the workbook. Dashboards, the board pack and bonus reports took the layer's figure, and only the statutory accounts took the workbook's.</p>
-    <p>In the lab, finance decides that from 1 July 2026 the layer's metric will deduct discounts as well, so that it matches the workbook and the statutory accounts. Version 1 was gross sales less refunds. Version 2 is gross sales less discounts less refunds. The change is recorded as a second version with an <button class="kw" data-k="effdate">effective date</button>, and version 1 is left in place. That leaves three series a consumer could be shown.</p>
+    <p>From 1 July 2026, the lab’s controller requires discounts to be deducted in the layer. Version 1 is gross sales less refunds; version 2 is gross sales less discounts less refunds. Keep version 1 available and record version 2 with an <button class="kw" data-k="effdate">effective date</button>. The lab assumes these gross amounts exclude tax; the broader month-end workbook also handles tax and currency conversion. Version 2 therefore demonstrates the discount change, not the whole statutory-accounting process.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>Fiscal quarter</th><th>Version 1 throughout</th><th>Effective-dated</th><th>Version 2 restated</th></tr></thead>
@@ -991,9 +1000,9 @@ metric_time__month | gross_sales | business_gross_sales | change_on_prior_month
     </tbody>
   </table></div>
   <div class="prose">
-    <p>The effective-dated series reproduces what was published at the time: version 1 up to June and version 2 from July. It is the right series for explaining a past report. It is the wrong series for a trend, because the fall of 34.1 percent between Q1 and Q2 includes the change of definition. The restated series applies version 2 to the whole history and shows a fall of 29.6 percent on a like-for-like basis.</p>
+    <p>The effective-dated series uses version 1 through June and version 2 from July. It represents the lab’s definition policy over time, but reproduces a published report only if its data snapshot and other settings are also retained. Its Q1-to-Q2 fall of 34.1 percent includes the definition change. Restating both quarters under version 2 gives a comparable fall of 29.6 percent.</p>
     <p><button class="kw" data-k="restate">Restatement</button> has a cost. Every figure for an earlier quarter now exists in two versions, and someone who compares a new chart with an old slide will see a difference of about 48,000 for Q4 and ask which is right. A restatement note answers that in advance. It states what changed, from when, why, how far back history was restated, how large the effect is and how long the old version remains available. Exercise 5 produces one.</p>
-    <p>MetricFlow holds one definition per metric name, and its history is the Git history of the YAML. A team using it handles a change in one of two ways. One publishes the new definition under a new name, such as <code>net_revenue_v2</code>, and deprecates the old one. The other keeps one name and uses the version control history together with a change log. The lab's layer stores versions inside the metric so that all three series can be requested, which makes the trade-off visible. It is a teaching device and is not how MetricFlow or Cube work.</p>
+    <p>MetricFlow defines a metric by name in the project configuration. A safe breaking change publishes a new name, such as <code>net_revenue_v2</code>, and deprecates the old one. Replacing the definition under one name requires a change log and a way to deploy historical code and data for replay. The Python lab’s in-metric version list is a teaching implementation; it is not a native MetricFlow or Cube version-selection interface.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
@@ -1066,7 +1075,7 @@ metric_time__month | gross_sales | business_gross_sales | change_on_prior_month
   <h3>Designing the test</h3>
   <div class="prose">
     <p>Each case should isolate one of the four things, so that a failure points at its cause: one case at a quarter boundary, one for a user with restricted access, one that filters on a dimension with history, one for a ratio and one for a distinct count. A control case that every consumer should pass shows that the harness itself works.</p>
-    <p>For metrics computed by deterministic arithmetic the tolerance is zero at the precision the metric is reported in. The lab compares to two decimal places. The programme's evaluation scorecard requires metric correctness of 100 percent, measured as an exact match against the approved semantic-layer calculation. A tolerance is appropriate only where consumers legitimately round differently, and then it should be stated per metric.</p>
+    <p>Compare deterministic results at a declared precision. The lab compares currency to two decimal places; counts should match exactly. Where floating-point arithmetic or approximate algorithms are used, specify a justified tolerance or error bound per metric. The course target of 100 percent correctness is an acceptance criterion for its evaluation cases, not a guarantee for every future request.</p>
     <p>The suite should run whenever a definition changes, whenever a consumer changes how it connects, and on a schedule, because a consumer can drift without any change to the layer. In the programme's design the three consumers are a BI tool, a notebook and the API that the assistant calls. The assistant is one of those consumers. Under the programme's contract it computes metrics only through the layer, and the interoperability test is the check that it does.</p>
     <p>The durable fix for a failed case is usually to remove the consumer's own computation. In exercise 4 each of the four faults can be repaired in place, and each repair copies a piece of the layer's logic into another file where it can drift again. Replacing the consumer's code with a call to the API removes all four at once.</p>
   </div>
@@ -1135,7 +1144,7 @@ metric_time__month | gross_sales | business_gross_sales | change_on_prior_month
     <summary style="font-weight:700;cursor:pointer">Points to draw out</summary>
     <p>The controller needs the corrected load and a rerun of the source tests first, then the governed figure, then a short statement of why the other two reports differ, since the dashboard figure is already in circulation. The sales figure combines one error, the fan-out, with two choices that differ from finance's definition. </p>
     <p>After the fan-out is fixed it could survive as a separately named metric, such as gross sales less refunds by order date, if sales operations has a use for it and will own it. It cannot keep the name net revenue. </p>
-    <p>A semantic layer would have prevented the fan-out, the date filter that dropped a day, and the three differences of definition. It would not have prevented the duplicate load. That needed a uniqueness test after each load, wired so that a failure flags every metric that reads the returns table. After the reports agree, disagreement is no longer a warning, so scheduled source tests and reconciliation to the ERP have to take its place.</p>
+    <p>Using the configured layer would prevent the case’s modelled join, date-boundary and definition differences, provided every consumer submits the same request and access context. It would still sum the duplicate return rows. Run uniqueness checks after each load and flag or withhold dependent metrics when a check fails; reconcile with source totals on a separate schedule.</p>
   </details>
 </section>
 
@@ -1462,7 +1471,7 @@ month | gross_sales | business_gross_sales | change_on_prior_month
 
 <section class="sec" id="refs" aria-labelledby="refs-h">
   <div class="sec-head"><span class="sec-num">Ref</span><h2 id="refs-h">References</h2></div>
-  <p class="lede">Sources for the claims in this module, checked in November 2026.</p>
+  <p class="lede">Original source list (author’s November 2026 checks); targeted revision checks are linked above.</p>
   <ol class="refs">
     <li>dbt Labs. "Semantic models" and "Migrate to the latest YAML spec". dbt documentation, accessed November 2026. <a href="https://docs.getdbt.com/docs/build/semantic-models">docs.getdbt.com/docs/build/semantic-models</a> and <a href="https://docs.getdbt.com/docs/build/latest-metrics-spec">docs.getdbt.com/docs/build/latest-metrics-spec</a>. The source for the latest specification, the versions that support it and the migration command.</li>
     <li>dbt Labs. "Creating metrics". dbt documentation, accessed November 2026. <a href="https://docs.getdbt.com/docs/build/metrics-overview">docs.getdbt.com/docs/build/metrics-overview</a>. Metric types and their parameters, including <code>non_additive_dimension</code>, <code>grain_to_date</code> and <code>period_agg</code>.</li>
@@ -1532,7 +1541,7 @@ $("#themeBtn").addEventListener("click",()=>{const next=document.documentElement
 const side=$("#side"),menuBtn=$("#menuBtn");
 menuBtn.addEventListener("click",()=>{const o=side.classList.toggle("open");menuBtn.setAttribute("aria-expanded",String(o));});
 $$("#toc a").forEach(a=>a.addEventListener("click",()=>{side.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");}));
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){side.classList.remove("open");hideTip();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){side.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");hideTip();}});
 
 /* ---------- scrollspy and progress ---------- */
 const links=$$("#toc a");
@@ -1571,13 +1580,15 @@ function showTip(el){const d=G[el.dataset.k];if(!d)return;tip.innerHTML="<b>"+es
   let left=r.left+window.scrollX+r.width/2-tw/2;left=Math.max(12+window.scrollX,Math.min(left,window.scrollX+window.innerWidth-tw-12));tip.style.left=left+"px";
   let top=r.bottom+window.scrollY+8;if(r.bottom+tip.offsetHeight+16>window.innerHeight)top=r.top+window.scrollY-tip.offsetHeight-8;tip.style.top=top+"px";}
 function hideTip(){tip.classList.remove("show");if(tipFor)tipFor.removeAttribute("aria-describedby");tipFor=null;}
+window.addEventListener("resize",()=>{if(tipFor)showTip(tipFor);});
 $$(".kw").forEach(el=>{el.type="button";el.addEventListener("mouseenter",()=>showTip(el));el.addEventListener("mouseleave",hideTip);el.addEventListener("focus",()=>showTip(el));el.addEventListener("blur",hideTip);el.addEventListener("click",e=>{e.preventDefault();if(tipFor===el)hideTip();else showTip(el);});});
 Object.keys(G).sort((a,b)=>G[a][0].localeCompare(G[b][0])).forEach(k=>{const d=document.createElement("div");d.innerHTML="<b>"+esc(G[k][0])+"</b><p>"+esc(G[k][1])+"</p>";$("#gloss").appendChild(d);});
 
 /* ---------- copy ---------- */
 document.addEventListener("click",e=>{const b=e.target.closest(".copy");if(!b)return;const txt=b.closest(".code").querySelector("pre").textContent;
   const done=()=>{const o=b.textContent;b.textContent="Copied";setTimeout(()=>{b.textContent=o;},1400);};
-  try{navigator.clipboard.writeText(txt).then(done,done);}catch(err){done();}});
+  const fallback=()=>{const field=document.createElement("textarea");field.value=txt;field.setAttribute("readonly","");field.style.cssText="position:fixed;left:-9999px";document.body.appendChild(field);field.select();let ok=false;try{ok=document.execCommand("copy");}catch(e){}field.remove();if(ok)done();else{b.textContent="Copy failed";setTimeout(()=>{b.textContent="Copy";},1800);}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,fallback);else fallback();});
 
 
 /* ---------- drill: parts of a semantic model ---------- */
