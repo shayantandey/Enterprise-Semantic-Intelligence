@@ -241,6 +241,15 @@ footer{padding:44px 0 72px;color:var(--muted);font-size:.93rem;border-top:1px so
 .rec{display:block;white-space:pre-wrap;font-family:var(--mono);font-size:.84rem;background:var(--card2);border:1px solid var(--rule2);border-radius:8px;padding:8px 10px;margin:8px 0;overflow-x:auto}
 details.note summary{list-style-position:inside}
 .row.dup{background:var(--biz-t);border-color:var(--biz)}
+
+/* Revised-copy notes and narrow-screen overflow safeguards. */
+.revision-note{margin:0 0 2rem;padding:12px 16px;border:1px solid var(--rule);border-radius:12px;background:var(--card);font-size:.93rem;max-width:64rem}
+.revision-note summary{font-weight:700;cursor:pointer}.revision-note p{max-width:58rem}
+.revision-terms{display:block;margin-top:.4rem;font-size:.9em;color:var(--muted)}
+.tip{max-width:min(340px,calc(100vw - 24px));overflow-wrap:anywhere}
+.tip:not(.show){display:none}
+.rows{overflow-x:auto}.rows>.row{min-width:440px}
+@media(max-width:600px){.revision-note{margin-left:20px;margin-right:20px}.sim-b,.out{overflow-wrap:anywhere}}
 </style>
 </head>
 <body>
@@ -296,7 +305,7 @@ details.note summary{list-style-position:inside}
 <section class="hero" aria-labelledby="title">
   <div class="line">Enterprise Semantic Intelligence, Module 1 of 8, 1.5 hours</div>
   <h1 id="title">The enterprise meaning problem</h1>
-  <p class="sub">This module starts from a dispute between departments of one retailer: three of them report different counts of active customers from the same warehouse, and every query is valid. It names the ways business meaning goes wrong, introduces the architecture that the remaining seven modules build, and explains how the programme measures whether that architecture helps.</p>
+  <p class="sub">Three teams query the same warehouse and report different counts of active customers. Their SQL is valid, but their definitions differ. This module diagnoses the disagreement, assigns responsibility for each failure, and introduces the architecture and evaluation method used in the remaining seven modules.</p>
   <div class="pills">
     <span class="pill">Case study: the retail "active customer" dispute</span>
     <span class="pill">Outputs: failure classification, component ownership, ADR 1</span>
@@ -315,14 +324,14 @@ details.note summary{list-style-position:inside}
     </div>
     <figcaption><b>Figure 1.1.</b> The five parts of this module, in the order they are covered.</figcaption>
   </figure>
-</section>
+</section><details class="revision-note"><summary>Revised copy: evidence and lab status</summary><p>Editorial and technical review: 6 December 2026. Fictional cases and authored exercises are teaching material. Terminal transcripts, package versions and statements of prior testing are retained from the original author; external lab folders, datasets and sealed sets were not attached and have not been rerun for this revision. Browser checks and their limits are documented in the <a href="change-validation-report.html">change and validation report</a>.</p><p>Primary sources used for targeted checks: <a href="https://spider2-sql.github.io/">Spider 2.0 project and versioned results</a>; <a href="https://arxiv.org/abs/2311.07509">Insurance-schema benchmark</a>; <a href="https://arxiv.org/abs/2405.11706">Ontology-based query checks</a>; <a href="https://arxiv.org/abs/2411.00640">Evaluation uncertainty and paired analysis</a>.</p></details>
 
 <section class="sec" id="drift" aria-labelledby="drift-h">
   <div class="sec-head"><span class="sec-num">1.0</span><h2 id="drift-h">Same term, different numbers</h2></div>
   <p class="lede">The lab enterprise is a retailer. Its marketing, finance and customer-service teams each report a different number of active customers, although all three read from the same warehouse.</p>
   <div class="prose">
     <p>In the scenario used through this programme, the second-quarter business review opens with marketing reporting 1.42 million active customers, finance reporting 1.18 million and the customer-service dashboard showing 1.61 million. These figures are written for teaching, and the lab dataset is built to contain the same disagreement at a smaller scale. When the teams compare their SQL, each query turns out to be valid, so the argument cannot be settled by finding a bug.</p>
-    <p>The teams disagree because they have never agreed on what "active" means, which period it covers or what counts as one customer. A warehouse stores the values and has no place to record that agreement, so each dashboard and spreadsheet carries its author's own reading. An AI assistant pointed at the same tables has to pick a reading as well, and it will do so without telling anyone.</p>
+    <p>The disagreement concerns three decisions: what behaviour counts as active, which period applies, and what constitutes one customer. Those decisions must be recorded and made available to consumers. A warehouse can store definitions and metadata, but tables alone do not establish an approved interpretation. An assistant given only the raw schema may choose an interpretation without exposing the ambiguity.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
@@ -420,7 +429,7 @@ details.note summary{list-style-position:inside}
 
 <section class="sec" id="six" aria-labelledby="six-h">
   <div class="sec-head"><span class="sec-num">1.1</span><h2 id="six-h">Six kinds of semantic inconsistency</h2></div>
-  <p class="lede">The programme sorts semantic failures into six kinds. The classification is useful because each kind is resolved by a different mechanism, and each mechanism belongs to a particular component of the architecture.</p>
+  <p class="lede">This programme uses six categories of semantic inconsistency to connect a diagnosis to a responsible owner and a corrective mechanism. Categories can overlap; use them to investigate a failure rather than force every incident into a single category.</p>
   <div class="prose">
     <p>Database researchers have studied this problem under the name semantic heterogeneity at least since the federated-database work that Sheth and Larson surveyed in 1990. The six kinds below are this programme's own working taxonomy, chosen so that every kind points to a component that can own the fix. Other authors divide the problem differently, and a single failure in practice often involves two or three kinds together.</p>
   </div>
@@ -438,7 +447,7 @@ details.note summary{list-style-position:inside}
     <figcaption><b>Figure 1.3.</b> The six kinds of semantic inconsistency, each with a retail example. Violet boxes are resolved by a business decision recorded in the glossary. Blue boxes are resolved by a model or matching rule that a component enforces.</figcaption>
   </figure>
   <div class="prose">
-    <p>The table gives, for each kind, a question that helps you recognise it, the mechanism that resolves it, and the component that owns that mechanism. Most kinds have one owner. Contextual and temporal problems have two, because part of the fix sits in a definition and part in a calculation or a relationship.</p>
+    <p>For each category, the table gives a diagnostic question, a corrective mechanism and its primary owner. Context and time often require joint work: a business owner approves the rule, and a metric definition or relationship model implements it.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>Kind</th><th>Diagnostic question</th><th>Mechanism that resolves it</th><th>Owning component</th><th>Built in</th></tr></thead>
@@ -488,7 +497,7 @@ details.note summary{list-style-position:inside}
   <section id="three-authorities" aria-labelledby="ta-h">
     <h3 id="ta-h" style="margin-top:1.6rem">Three kinds of authority</h3>
     <div class="prose">
-      <p>Business authority belongs to the owner who approves a definition through the governance process. A catalog is where that approval is recorded. Technical authority is what a component can enforce or compute in one fixed way, such as a semantic layer that always calculates net revenue with the same formula. Data quality assurance is the separate work of checking the source data itself. When these are confused, an organisation can install every tool on its plan and still find that people do not trust the numbers.</p>
+      <p>Business authority belongs to the accountable owner who approves a definition; the catalog records that approval. Technical authority concerns implementation: a semantic layer applies a specified formula, grain and time rule. Data quality assurance checks the inputs. Certification of a definition does not establish that the source rows are accurate.</p>
     </div>
     <figure class="fig">
       <div class="scroll">
@@ -535,9 +544,9 @@ details.note summary{list-style-position:inside}
   <section id="prob" aria-labelledby="prob-h">
     <h3 id="prob-h">Authoritative knowledge and probabilistic retrieval</h3>
     <div class="prose">
-      <p>The programme also separates components by how they produce an answer. The glossary, data model, master data, <button class="kw" data-k="ontology">ontology</button>, <button class="kw" data-k="kg">knowledge graph</button> and <button class="kw" data-k="semlayer">metrics semantic layer</button> return the same answer each time for the same question, and the answer can be traced to a governed asset with an owner. The programme calls these authoritative. Search based on <button class="kw" data-k="embedding">embeddings</button> works differently. It returns the passages closest in meaning to the question, ranked by a similarity score, and it can miss the right passage or rank an outdated one first. That makes it suitable for finding a policy paragraph and unsuitable as a source of definitions.</p>
-      <p>For example, the metrics layer can state that net revenue for Europe last quarter was 48.2 million (an illustrative figure) under version 2 of the definition, and that statement will be the same for every user who asks. A search for "supplier termination policy" returns the five most similar passages, of which perhaps three are relevant.</p>
-      <p>The assistant built in Module 6 uses both kinds of source. It labels each claim in an answer as a retrieved fact, a calculated metric, an inferred relationship or a model interpretation. This label is the claim's <button class="kw" data-k="provenance">provenance</button>.</p>
+      <p>The programme distinguishes governed assets from similarity-based retrieval. The glossary, data model, master data, <button class="kw" data-k="ontology">ontology</button>, <button class="kw" data-k="kg">knowledge graph</button> and <button class="kw" data-k="semlayer">metrics semantic layer</button> can provide traceable definitions or results within a stated scope. Their authority comes from approved ownership and controls, not from determinism alone. An <button class="kw" data-k="embedding">embeddings</button> search ranks candidate passages by similarity. It may retrieve an approved definition, but the passage derives its authority from its source, version and approval status; the ranking score establishes none of these.</p>
+      <p>For example, the metrics layer might report net revenue for Europe last quarter as 48.2 million under definition version 2. This illustrative result is repeatable only with the same data snapshot, period, filters, access rights and implementation version. A search for "supplier termination policy" may return five similar passages, only three of which address the question. Each still needs a source and validity check.</p>
+      <p>The assistant in Module 6 labels a claim as a retrieved fact, a calculated metric, an inferred relationship or a model interpretation. The label identifies the kind of claim. Its <button class="kw" data-k="provenance">provenance</button> also includes the evidence identifiers, versions and processing steps needed to trace how it was produced.</p>
     </div>
     <div class="sim" id="sim-auth">
       <div class="sim-h"><span class="try">Try it</span><h4>May the assistant make this claim, and on whose authority? (illustrative claims)</h4></div>
@@ -592,7 +601,7 @@ details.note summary{list-style-position:inside}
       <tr><td>Centralised semantics</td><td>One team owns the glossary and one enterprise model. Every consumer reads from it.</td><td>Few domains, one regulator-facing reporting line, and a central team with capacity to keep up</td><td>Every change waits for the central team. Definitions drift from how domains really work, and domains build shadow definitions.</td></tr>
       <tr><td>Federated semantics</td><td>Each domain owns its terms and models. A central group owns only shared identifiers, shared terms and the rules for mapping between domains.</td><td>Many domains with real differences in meaning, and domain teams with their own data skills</td><td>Every cross-domain question depends on a mapping somebody has to maintain. Without enforced standards it decays into silos.</td></tr>
       <tr><td>Semantic layers in a data mesh</td><td>Each <button class="kw" data-k="dataproduct">data product</button> ships with its own semantic model and metrics. Global rules are automated in the platform.</td><td>You already run domain-owned data products and a self-serve platform</td><td>A metric that spans two products needs conformed keys and an owner. Mesh principles do not say who owns it.</td></tr>
-      <tr><td>Ontology-driven integration</td><td>A shared ontology is the contract. Sources are mapped to it and loaded into a graph that enforces it.</td><td>Relationship-heavy questions across many systems, and rules worth stating formally</td><td>Needs ontology engineering skill and modelling time before the first answer. The load pipeline is one more thing to keep fresh.</td></tr>
+      <tr><td>Ontology-driven integration</td><td>A shared ontology defines the semantic contract. Source mappings, inference and explicitly configured validation implement the relevant parts.</td><td>Relationship-heavy questions across many systems, and rules worth stating formally</td><td>Needs ontology engineering skill and modelling time before the first answer. The load pipeline is one more thing to keep fresh.</td></tr>
       <tr><td>Virtual knowledge graphs</td><td>Mappings expose warehouse tables as a graph. Each graph query is rewritten to SQL, and the data stays where it is.</td><td>Freshness matters, copying is restricted, and the warehouse can carry the query load</td><td>It does not fix data quality, inconsistent identifiers or incompatible source semantics. Latency follows the source.</td></tr>
     </tbody>
   </table></div>
@@ -613,7 +622,7 @@ details.note summary{list-style-position:inside}
   </div>
   <div class="note warn">
     <h5><span class="ic">!</span>Practitioners disagree about ownership</h5>
-    <p>People who favour central models usually have regulated reporting in mind, where two definitions of a capital figure would be a compliance failure. People who favour federation usually have in mind an enterprise model that took so long to finish that the business had changed by the time it was delivered. Each group is describing a real risk. When you write ADR 1, consider which of the two risks is greater for the organisation in front of you.</p>
+    <p>Central ownership can simplify approval of figures published outside the company, but it can also create a change queue. Federation gives domains more control and requires maintained cross-domain mappings. For ADR 1, use the case facts to compare these risks, including the domains’ staffing and the central team’s capacity.</p>
   </div>
 </section>
 
@@ -676,14 +685,14 @@ details.note summary{list-style-position:inside}
       <tr><td>Ontology</td><td>Classes, hierarchies, property domains and ranges, OWL axioms for inference, SHACL shapes for validation</td><td><span class="tag tech">Technical</span> for formal semantics. Business authority still comes from the glossary's governance.</td></tr>
       <tr><td>Knowledge graph</td><td>Connected entities, facts and relationships with validity periods, built from source systems under the ontology</td><td><span class="tag drv">Derived</span>. Only as reliable as its sources, entity identities and data quality checks.</td></tr>
       <tr><td>Metrics semantic layer</td><td>Governed measures, calculations, grain, join paths and time logic</td><td><span class="tag tech">Technical</span> for interpretation and computation. It has none for source-data correctness.</td></tr>
-      <tr><td>Semantic retrieval index</td><td>Similarity search over documents and metadata, with entitlement and glossary tags on every chunk</td><td><span class="tag prob">Probabilistic</span>. Never a source of definitions.</td></tr>
+      <tr><td>Semantic retrieval index</td><td>Similarity search over documents and metadata, with entitlement and glossary tags on every chunk</td><td>Similarity ranking. A definition’s authority comes from its governed source, not its rank.</td></tr>
       <tr><td>Policy and authorization layer</td><td>Row, column, graph and document entitlements, each enforced at a named point; audit logging</td><td><span class="tag pol">Access</span></td></tr>
       <tr><td>Semantic assistant</td><td>Language understanding, routing, evidence composition and answer generation with a provenance label on every claim</td><td><span class="tag usr">Interpretation only</span>. Every claim traces to a component above.</td></tr>
     </tbody>
   </table></div>
   <div class="note word">
     <h5><span class="ic">Aa</span>OWL and SHACL</h5>
-    <p><button class="kw" data-k="owl">OWL</button> describes what follows logically from the facts you hold, which lets a reasoner infer facts that were never entered. <button class="kw" data-k="shacl">SHACL</button> describes the shape that valid data must have, which lets a store reject a bad load. Module 4 uses both. Both operate on data expressed in <button class="kw" data-k="rdf">RDF</button>, the graph data format introduced in that module.</p>
+    <p><button class="kw" data-k="owl">OWL</button> states axioms from which a reasoner can infer additional facts. <button class="kw" data-k="shacl">SHACL</button> expresses constraints against which a validator checks a data graph. A failed SHACL check blocks a write only when the repository or ingestion process is configured to reject it. Module 4 uses both with <button class="kw" data-k="rdf">RDF</button> data and examines how the order of inference and validation affects the result.</p>
   </div>
   <h3>Six integration contracts</h3>
   <div class="prose"><p>The components are connected by six contracts, and each one is implemented in a lab.</p></div>
@@ -691,9 +700,9 @@ details.note summary{list-style-position:inside}
     <li><span class="k">1</span><div><h4>One identifier per glossary term</h4><p>The data model, the ontology, the metrics and the document chunks all reference it, so a change to a term can be traced to every dependent asset. Modules 2 and 7.</p></div></li>
     <li><span class="k">2</span><div><h4>One golden key per entity</h4><p>Crosswalks map CRM, ERP and master data identifiers to it. The graph and the metrics layer join on that key for cross-system questions and keep source identifiers for <button class="kw" data-k="lineage">lineage</button>, reconciliation and local joins within one system. Modules 2, 3 and 4.</p></div></li>
     <li><span class="k">3</span><div><h4>Metrics only through the semantic layer</h4><p>The assistant never generates raw SQL against fact tables. The price is that it cannot answer a question no modelled metric covers. You weigh that trade in ADR 2. Modules 3 and 6.</p></div></li>
-    <li><span class="k">4</span><div><h4>The ontology is the graph's schema contract</h4><p>SHACL shapes are enforced on every write to the physical graph, and R2RML mappings expose warehouse tables as a virtual graph without copying them. Module 4.</p></div></li>
+    <li><span class="k">4</span><div><h4>The ontology is the graph's schema contract</h4><p>SHACL validation is configured to reject non-conforming writes to the physical graph. R2RML mappings expose warehouse tables as a virtual graph without materialising the mapped facts. Virtual mappings require their own source and mapping tests; they do not inherit the physical graph’s write-validation gate. Module 4.</p></div></li>
     <li><span class="k">5</span><div><h4>Evidence carries its metadata</h4><p>Every chunk, graph fact and metric result carries source, timestamp, validity period and <button class="kw" data-k="entitlement">entitlement</button>. The assistant labels each claim as a retrieved fact, a calculated metric, an inferred relationship or a model interpretation. Modules 5 and 6.</p></div></li>
-    <li><span class="k">6</span><div><h4>One policy source, enforced at each store</h4><p>Authorization is decided once and enforced at a named point for each resource before any retrieval or query runs. The catalog records policies and does not enforce them elsewhere. The prompt is never the security boundary. Module 7.</p></div></li>
+    <li><span class="k">6</span><div><h4>One policy source, enforced at each store</h4><p>A shared policy source supplies authorization rules; each store enforces the applicable decision before returning data. Decisions depend on the current user, resource and context and may need to be repeated during a request. A catalog records policies but does not enforce them in other stores. Module 7.</p></div></li>
   </ol>
   <div class="note warn">
     <h5><span class="ic">!</span>Cost of the full architecture</h5>
@@ -703,10 +712,10 @@ details.note summary{list-style-position:inside}
 
 <section class="sec" id="llm" aria-labelledby="llm-h">
   <div class="sec-head"><span class="sec-num">1.5</span><h2 id="llm-h">Why LLMs raise the stakes</h2></div>
-  <p class="lede">An analyst who is unsure what a column means can ask a colleague. A language model given the same column chooses the most likely interpretation and returns a confident answer. The ambiguity in the schema existed before LLMs, but there was usually a person in the loop who noticed it.</p>
+  <p class="lede">A language model can produce executable SQL while leaving a business ambiguity unresolved. For example, a column named status may look like the intended basis for "active customer" even when finance requires a paid order in the last year. The assistant should request clarification or select an approved, explicitly named metric.</p>
   <div class="prose">
     <p><button class="kw" data-k="t2s">Text-to-SQL</button> asks a model to turn a question into a query, using the table and column names supplied in the prompt. On a raw schema those names carry little meaning. A column called <code>status</code> does not indicate which of the three "active" definitions it implements, and the schema contains nothing to warn that joining orders to returns multiplies rows.</p>
-    <p><button class="kw" data-k="rag">Retrieval-augmented generation</button> has a different weakness. When asked for a definition it returns the passages most similar to the question. If the most similar passage comes from a superseded policy or an old presentation, the model will repeat it as though it were current, because similarity scores carry no information about which document is authoritative.</p>
+    <p><button class="kw" data-k="rag">Retrieval-augmented generation</button> can also use the wrong interpretation. A superseded policy may rank above its replacement because their wording is similar. Version and authority filters must establish which documents are eligible before their passages are used as evidence; a similarity score cannot make that decision.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
@@ -748,7 +757,7 @@ details.note summary{list-style-position:inside}
     <p>Two public results are relevant here. Spider 2.0 is a benchmark of 632 text-to-SQL workflow problems taken from enterprise database use cases. It was published by the XLANG Lab and collaborators and presented at ICLR 2025. When it was released in November 2024, the project page reported that GPT-4o solved 10.1 percent of the tasks, compared with 86.6 percent on the earlier Spider 1.0 benchmark. The best agent tested, which was built on o1-preview, reached about 17 percent in the November 2024 preprint and 21.3 percent in the ICLR 2025 version.</p>
     <p>Several things make Spider 2.0 harder than its predecessor, including schemas that often exceed 1,000 columns, more than one SQL dialect, multi-step workflows and long queries. The leaderboard has changed since release, so check it before quoting a current figure.</p>
     <p>The second result comes from Sequeda, Allemang and Jacob at the data.world AI Lab. In 2023 they tested GPT-4 with zero-shot prompts (the question and the schema, with no worked examples) on 43 business questions over an insurance schema. Accuracy was 16 percent when the model queried the SQL database directly and 54 percent when the same questions were asked over a knowledge graph representation with an ontology. In a 2024 follow-up, Allemang and Sequeda added an ontology-based query check and a repair step and reported 72 percent, with a further 8 percent of questions answered "I don't know".</p>
-    <p>Both results have limits. The second study used one schema, one generation of model and 43 questions, and its authors work for a vendor of knowledge graph software. Models have improved since 2023, and a well-documented schema reduces the gap. The studies give reasonable grounds to expect that supplying governed business context improves accuracy, and that a system able to decline a question makes fewer errors than one that always answers. They do not tell you what accuracy to expect in your own enterprise, which is the reason the programme measures a baseline on its own warehouse.</p>
+    <p>These studies support testing whether structured business context improves question answering. They do not establish an expected gain for this course’s warehouse. The insurance study used 43 questions, one schema and an older model, and its authors were affiliated with a knowledge-graph vendor. Spider 2.0 tests broader workflow demands. Record the model, benchmark variant, date and evaluation procedure whenever quoting either result.</p>
   </div>
   <section id="evalsets" aria-labelledby="evalsets-h">
     <h3 id="evalsets-h">Three evaluation sets</h3>
@@ -774,7 +783,7 @@ details.note summary{list-style-position:inside}
     <div class="prose">
       <p>The test set is sealed because a score obtained on questions you have tuned against mostly shows how well the system fits those questions. Keeping one set unseen means the capstone score reflects questions that had no influence on the design.</p>
       <p>The course design has the development and validation sets run against the raw warehouse in this module. The Python lab in 1.8 uses a scripted baseline of ten questions in their place, because it needs no model and no database server.</p>
-      <p>Whether the 40-question run is shown as a facilitator demonstration is a delivery decision. The course design does not specify when the raw-warehouse baseline is scored on the test set, given that the set is sealed during Module 1. This page assumes the facilitator runs the unchanged baseline harness on the test set once it is unsealed in Module 8, which would let the before and after figures come from the same 40 questions. Your facilitator will confirm the arrangement for your cohort.</p>
+      <p>Keep the raw-warehouse baseline harness unchanged after Module 1. When the test set is unsealed in Module 8, run both that baseline and the completed assistant on the same questions and snapshots. This is the evaluation arrangement assumed by this page; the facilitator must provide the sealed set and confirm it before the cohort begins.</p>
     </div>
     <div class="note like">
       <h5><span class="ic">~</span>An analogy</h5>
@@ -784,8 +793,8 @@ details.note summary{list-style-position:inside}
   <section id="wilson" aria-labelledby="wilson-h">
     <h3 id="wilson-h">Reporting uncertainty on 40 questions</h3>
     <div class="prose">
-      <p>A set of 40 questions is large enough to show that a system has improved and too small to establish how it will perform in production. For this reason the programme reports every score with a <button class="kw" data-k="wilson">Wilson 95 percent confidence interval</button>. The interval is a range that would contain the true success rate in about 95 of 100 repetitions of the test with fresh questions of the same kind.</p>
-      <p>The programme uses the Wilson form because, unlike the simpler plus-or-minus formula, it never extends below 0 or above 100 percent and it remains reliable for small samples and for scores near either end. Brown, Cai and DasGupta compared the alternatives in 2001 and recommended it for small samples.</p>
+      <p>A 40-question set can reveal substantial changes, but it does not establish production performance. Report each score with a <button class="kw" data-k="wilson">Wilson 95 percent confidence interval</button>. Under repeated sampling from the same question population, the interval procedure is intended to cover the population success rate about 95 percent of the time. Hand-selected questions and correlated question variants limit that interpretation.</p>
+      <p>The Wilson interval remains within the probability bounds and generally has better small-sample coverage than the simple Wald interval. Brown, Cai and DasGupta recommended it among the alternatives they studied. It quantifies sampling uncertainty; it does not account for a biased question set, a faulty answer key or repeated tuning on the same questions.</p>
     </div>
     <div class="code"><div class="hd"><span>Wilson score interval for k correct out of n, z = 1.96</span><button class="copy">Copy</button></div><pre>p      = k / n
 centre = (p + z*z/(2*n)) / (1 + z*z/n)
@@ -806,7 +815,7 @@ range  = centre - half  to  centre + half</pre></div>
     </div>
     <div class="note">
       <h5><span class="ic">i</span>Comparing the baseline with the capstone</h5>
-      <p>Under the arrangement assumed above, the baseline and the capstone are scored on the same 40 questions, so the two results are paired. Checking whether the two intervals overlap is a conservative comparison for paired data. If a reviewer asks for a formal test, McNemar's test on the questions whose outcome changed is the usual choice.</p>
+      <p>The baseline and capstone outcomes are paired because they concern the same questions. Separate confidence intervals describe each score; their overlap is not a test of the change. Record which questions changed from wrong to right and from right to wrong. Use a paired analysis, such as an exact McNemar test for binary outcomes, when a formal comparison is needed.</p>
     </div>
   </section>
 </section>
@@ -1030,7 +1039,7 @@ Pair B on the validation set 13 of 40: 32.5% interval 20.1% to 48.0%
 Pair A and pair B intervals overlap.</pre></div>
   <details class="note">
     <summary style="font-weight:700;cursor:pointer">Sample answer</summary>
-    <p>9 of 40 is 22.5 percent, with an interval of 12.3 to 37.5 percent. 13 of 40 is 32.5 percent, with an interval of 20.1 to 48.0 percent. The intervals overlap from 20.1 to 37.5 percent, so 40 questions do not show that the second model is better. The two runs used the same questions, so a paired test such as McNemar's would be the next step if the difference mattered. The baseline of 4 of 10 has an interval of 16.8 to 68.7 percent, which is too wide to support any comparison.</p>
+    <p>Pair A scored 9/40 (22.5 percent; Wilson interval 12.3 to 37.5 percent), and pair B scored 13/40 (32.5 percent; 20.1 to 48.0 percent). The point estimate is ten percentage points higher for B. Aggregate counts and interval overlap do not determine the evidence for a paired improvement: retain the per-question outcomes and compare the two discordant counts. The scripted baseline, 4/10, has a wide interval of 16.8 to 68.7 percent and serves as a classification exercise.</p>
   </details>
   <h3>Exercise 4: write ADR 1</h3>
   <div class="prose">
@@ -1091,7 +1100,7 @@ Pair A and pair B intervals overlap.</pre></div>
       <tr><td>The meaning problem</td><td>Valid queries return different answers when the business meaning of a term has not been recorded where tools can read it.</td></tr>
       <tr><td>Six kinds of inconsistency</td><td>Terminological, structural, contextual, temporal, granularity and identity. Each has a primary mechanism and an owning component.</td></tr>
       <tr><td>Three kinds of authority</td><td>Business authority approves a definition, technical authority applies it consistently, and data quality assurance checks the source data.</td></tr>
-      <tr><td>Authoritative and probabilistic sources</td><td>Governed assets give repeatable, traceable answers. Similarity search returns ranked candidates and is not used as a source of definitions.</td></tr>
+      <tr><td>Authoritative and probabilistic sources</td><td>Governed assets support traceable answers within a defined scope and snapshot. Similarity search finds candidates; source approval and validity establish authority.</td></tr>
       <tr><td>Architecture patterns</td><td>Centralised or federated ownership, combined with semantic layers, ontology-driven integration or virtual knowledge graphs.</td></tr>
       <tr><td>Reference architecture</td><td>Nine components joined by six integration contracts. The assistant may state only what traces to a component with authority for it.</td></tr>
       <tr><td>Evaluation</td><td>Three sets of 40 questions. The development set is for building, the validation set for tuning, and the sealed test set for the capstone. Scores are reported with a Wilson interval.</td></tr>
@@ -1110,7 +1119,7 @@ Pair A and pair B intervals overlap.</pre></div>
 
 <section class="sec" id="refs" aria-labelledby="refs-h">
   <div class="sec-head"><span class="sec-num">Ref</span><h2 id="refs-h">References</h2></div>
-  <p class="lede">Sources for the claims in this module, checked in November 2026.</p>
+  <p class="lede">Original source list (author’s November 2026 checks); targeted revision checks are linked above.</p>
   <ol class="refs">
     <li>Nygard, M. "Documenting Architecture Decisions". Cognitect blog, 15 November 2011. <a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions">cognitect.com/blog/2011/11/15/documenting-architecture-decisions</a>. Source of the five-field ADR template.</li>
     <li>Lei, F. et al. "Spider 2.0: Evaluating Language Models on Real-World Enterprise Text-to-SQL Workflows". ICLR 2025. <a href="https://arxiv.org/abs/2411.07763">arxiv.org/abs/2411.07763</a>; project page <a href="https://spider2-sql.github.io/">spider2-sql.github.io</a>. Source of the 632-task count and the 10.1 and 86.6 percent figures.</li>
@@ -1183,7 +1192,7 @@ $("#themeBtn").addEventListener("click",()=>{const next=document.documentElement
 const side=$("#side"),menuBtn=$("#menuBtn");
 menuBtn.addEventListener("click",()=>{const o=side.classList.toggle("open");menuBtn.setAttribute("aria-expanded",String(o));});
 $$("#toc a").forEach(a=>a.addEventListener("click",()=>{side.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");}));
-document.addEventListener("keydown",e=>{if(e.key==="Escape"){side.classList.remove("open");hideTip();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"){side.classList.remove("open");menuBtn.setAttribute("aria-expanded","false");hideTip();}});
 
 /* ---------- scrollspy and progress ---------- */
 const links=$$("#toc a");
@@ -1213,7 +1222,7 @@ const G={
  "dataproduct":["Data product","A dataset that a domain team owns, documents and serves to others with stated quality and service levels."],
  "datamesh":["Data mesh","An approach to analytical data defined by Zhamak Dehghani through four principles: domain ownership, data as a product, a self-serve platform and federated computational governance."],
  "r2rml":["R2RML","A W3C standard language for mapping relational tables to RDF. Virtual knowledge graph systems such as Ontop use these mappings to rewrite graph queries into SQL."],
- "owl":["OWL","The W3C Web Ontology Language. Its axioms let a reasoner infer facts that were not stated, for example that every plant supplied by a disrupted supplier is at risk."],
+ "owl":["OWL","The W3C Web Ontology Language. Its axioms let a reasoner infer facts that were not stated, for example that an instance of Hospital is a Customer when Hospital is declared a subclass of Customer."],
  "shacl":["SHACL","The W3C Shapes Constraint Language. A shape states what valid data looks like, and a store can reject a write that breaks it."],
  "lineage":["Lineage","The recorded path of data from source to consumer: which dataset, column and transformation produced a value."],
  "entitlement":["Entitlement","What a given user or role is allowed to see: rows, columns, graph regions or documents."],
@@ -1234,13 +1243,15 @@ function showTip(el){const d=G[el.dataset.k];if(!d)return;tip.innerHTML="<b>"+es
   let left=r.left+window.scrollX+r.width/2-tw/2;left=Math.max(12+window.scrollX,Math.min(left,window.scrollX+window.innerWidth-tw-12));tip.style.left=left+"px";
   let top=r.bottom+window.scrollY+8;if(r.bottom+tip.offsetHeight+16>window.innerHeight)top=r.top+window.scrollY-tip.offsetHeight-8;tip.style.top=top+"px";}
 function hideTip(){tip.classList.remove("show");if(tipFor)tipFor.removeAttribute("aria-describedby");tipFor=null;}
+window.addEventListener("resize",()=>{if(tipFor)showTip(tipFor);});
 $$(".kw").forEach(el=>{el.type="button";el.addEventListener("mouseenter",()=>showTip(el));el.addEventListener("mouseleave",hideTip);el.addEventListener("focus",()=>showTip(el));el.addEventListener("blur",hideTip);el.addEventListener("click",e=>{e.preventDefault();if(tipFor===el)hideTip();else showTip(el);});});
 Object.keys(G).sort((a,b)=>G[a][0].localeCompare(G[b][0])).forEach(k=>{const d=document.createElement("div");d.innerHTML="<b>"+esc(G[k][0])+"</b><p>"+esc(G[k][1])+"</p>";$("#gloss").appendChild(d);});
 
 /* ---------- copy ---------- */
 document.addEventListener("click",e=>{const b=e.target.closest(".copy");if(!b)return;const txt=b.closest(".code").querySelector("pre").textContent;
   const done=()=>{const o=b.textContent;b.textContent="Copied";setTimeout(()=>{b.textContent=o;},1400);};
-  try{navigator.clipboard.writeText(txt).then(done,done);}catch(err){done();}});
+  const fallback=()=>{const field=document.createElement("textarea");field.value=txt;field.setAttribute("readonly","");field.style.cssText="position:fixed;left:-9999px";document.body.appendChild(field);field.select();let ok=false;try{ok=document.execCommand("copy");}catch(e){}field.remove();if(ok)done();else{b.textContent="Copy failed";setTimeout(()=>{b.textContent="Copy";},1800);}};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(done,fallback);else fallback();});
 
 /* ---------- sim: three definitions ---------- */
 (function(){
@@ -1365,9 +1376,9 @@ document.addEventListener("click",e=>{const b=e.target.closest(".copy");if(!b)re
       const bar=$("#w-"+id+"-i");bar.style.left=(W[0]*100)+"%";bar.style.width=((W[1]-W[0])*100)+"%";$("#w-"+id+"-p").style.left="calc("+(W[2]*100)+"% - 1px)";});
     const lo=a<=b?A:B,hi=a<=b?B:A,overlap=lo[1]>=hi[0];
     let msg;
-    if(a===b)msg="The two scores are identical, so there is nothing to claim.";
-    else if(overlap)msg="The intervals overlap between "+pc(hi[0])+" and "+pc(lo[1])+". On 40 questions this difference could plausibly be chance, so this check does not show an improvement. Because the same questions are scored twice, run McNemar's test on the questions that changed outcome before you conclude either way.";
-    else msg="The intervals do not overlap: the gap between them runs from "+pc(lo[1])+" to "+pc(hi[0])+". That supports a claim of improvement on this kind of question.";
+    if(a===b)msg="The aggregate scores are identical. Per-question outcomes may still differ; retain them for paired analysis.";
+    else if(overlap)msg="The intervals overlap. The point estimate changed by "+((b-a)/n*100).toFixed(1)+" percentage points. Overlap alone does not test the paired change; record gains and losses and use an appropriate paired analysis.";
+    else msg="The intervals do not overlap. The point estimate changed by "+((b-a)/n*100).toFixed(1)+" percentage points. Use the per-question gains and losses for the formal paired comparison, and assess whether the sample represents the intended workload.";
     $("#w-out").innerHTML="<p>"+msg+"</p><p>Each interval is roughly "+Math.round((A[1]-A[0]+B[1]-B[0])*50)+" percentage points wide. That width is the reason 40 questions cannot establish production performance, and the capstone presentation has to say so.</p>";
   }
   $("#w-a").addEventListener("input",draw);$("#w-b").addEventListener("input",draw);draw();
@@ -1430,7 +1441,7 @@ drill("dr-auth",["Business authority","Technical authority","Data quality assura
    ["The assistant retrieves a paragraph defining \"churn\" from a 2021 slide deck and presents it as the company definition. What is the architectural error?",["The embedding model is too small","The retrieval index was treated as a source of definitions","The paragraph should have been summarised","The assistant should have used a larger context window"],1,"Retrieval is probabilistic and ranks by similarity. Definitions come from the governed glossary, whatever the similarity score."],
    ["A group has 14 business units with their own data engineers and real differences in what \"order\" means. The central data team has four people. Which way does ownership of semantics lean, and at what cost?",["Centralised, with the team of four approving every definition; the cost is a longer queue","Federated with shared standards; the cost is maintaining cross-domain mappings","A virtual knowledge graph over all 14 units; the cost is query latency","Leave each unit alone with no shared standards; the cost is nothing until a group report is needed"],1,"A central team of four would hold up 14 units that already have their own engineers. Federated ownership suits this group, and it brings the cost of maintaining mappings for cross-domain questions."],
    ["Why does the held-out test set stay encrypted until the capstone?",["To save API cost","Because it contains confidential data","So the final score reflects questions nobody tuned the system for","Because it is larger than the other sets"],2,"A score on questions the system was tuned against mostly shows how well it fits those questions. Keeping the test set sealed makes the before and after comparison credible."],
-   ["Baseline: 8 of 40. Capstone: 12 of 40. A slide says \"accuracy improved by 50 percent; the system is production ready\". What is wrong?",["Nothing; 12 is 50 percent more than 8","The Wilson intervals (about 10 to 35 percent and 18 to 45 percent) overlap heavily, and 40 questions cannot establish production performance","The baseline should have been run twice","Accuracy should be reported as a fraction"],1,"The intervals overlap, so this comparison does not show a clear improvement. Separately, a 40-question set is too small to support a claim about production performance."],
+   ["Baseline: 8 of 40. Capstone: 12 of 40. A slide says \"accuracy improved by 50 percent; the system is production ready\". What is wrong?",["Nothing; 12 is 50 percent more than 8","The gain is 4 of 40, or 10 percentage points; report paired outcomes, uncertainty and the limits of this sample","The baseline should have been run twice","Accuracy should be reported as a fraction"],1,"A 50-percent relative gain is a ten-percentage-point absolute gain here. Report the counts and paired outcomes; neither that percentage nor this small authored set establishes production readiness."],
    ["An ADR's consequences field reads: \"This gives us consistency, speed and trust.\" What will a reviewer ask for?",["A longer title","The author's job title","At least one cost, and a condition under which the decision should be revisited","A diagram"],2,"Each pattern in 1.3 has a cost. A consequences field that lists only benefits leaves out what the decision gives up."],
    ["A team proposes a virtual knowledge graph to solve the problem that CRM and ERP use different customer identifiers. What is the flaw?",["Virtual graphs cannot query PostgreSQL","Virtualisation exposes the tables as they are; it does not reconcile identifiers, which is master data's job","Virtual graphs are always slower","SPARQL cannot express joins"],1,"A virtual graph exposes the tables as they are, so data quality problems, inconsistent identifiers and incompatible source semantics remain. Identity is resolved by the crosswalk and golden key."]
   ];
