@@ -1,0 +1,1 @@
+https://docs.open-metadata.org/v2.1.x/quick-start/local-docker-deployment
