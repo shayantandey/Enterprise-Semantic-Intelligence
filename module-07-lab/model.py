@@ -9,11 +9,11 @@ LABELS = ("calculated metric", "retrieved fact", "inferred relationship", "model
 
 class GraphRequest(BaseModel):
     template: str = Field(description="Name of a query in graph/queries, for example suppliers_of_plant")
-    params: dict[str, str] = Field(default_factory=dict, description="Identifiers to put into the query, for example {'plant': 'PL-AHM'}")
+    params: dict[str, str] = Field(default_factory=dict, description="Identifiers to put into the query, for example {'plant': 'PL-NSK'}")
 
 class DocRequest(BaseModel):
     query: str = Field(description="What to look for in the policy documents, in plain words")
-    audience: str = Field(default="all_staff", description="The document collection the step needs: all_staff, or procurement_legal for contract summaries")
+    audience: str = Field(default="all_staff", description="all_staff for every collection the asker may read, or procurement_legal for contract summaries")
 
 class Step(BaseModel):
     id: str
@@ -31,7 +31,7 @@ class Plan(BaseModel):
     question: str
     sources: list[str] = Field(default_factory=list, description="The sources the question needs, from metrics, graph, documents")
     steps: list[Step] = Field(default_factory=list)
-    composition: Optional[str] = Field(default=None, description="'breach_and_spend' for the composed supplier question, else null")
+    composition: Optional[str] = Field(default=None, description="'review_and_spend' for the composed supplier question, else null")
     spend_threshold: Optional[float] = None
     interpretations: list[Reading] = Field(default_factory=list, description="Readings the planner chose, such as which quarter 'last quarter' is")
     cannot_plan: Optional[str] = Field(default=None, description="Why no step could be planned, when that is the case")

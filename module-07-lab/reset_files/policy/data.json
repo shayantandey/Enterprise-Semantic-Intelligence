@@ -1,19 +1,19 @@
 {
   "version": "2026-11-01.1",
-  "owner": "Information Security, with the data owner of each domain",
+  "owner": "Information security, with the data owner of each domain",
   "users": {
     "asha":  {"name": "Asha Rao",   "role": "executive"},
     "farid": {"name": "Farid Khan", "role": "finance_analyst"},
     "priya": {"name": "Priya Nair", "role": "procurement_manager"},
     "meera": {"name": "Meera Iyer", "role": "procurement_counsel"},
-    "kiran": {"name": "Kiran Shah", "role": "commercial_analyst", "regions": ["Europe", "India"]}
+    "kiran": {"name": "Kiran Shah", "role": "customer_analyst", "regions": ["North", "East"]}
   },
   "roles": {
-    "executive":           {"metrics": ["finance", "procurement", "customer"], "graph": ["network", "quality", "customers"], "documents": ["all_staff"]},
-    "finance_analyst":     {"metrics": ["finance"],                            "graph": ["network"],                         "documents": ["all_staff"]},
-    "procurement_manager": {"metrics": ["procurement"],                        "graph": ["network", "quality"],              "documents": ["all_staff"]},
-    "procurement_counsel": {"metrics": ["procurement"],                        "graph": ["network", "quality", "contracts"], "documents": ["all_staff", "procurement_legal"]},
-    "commercial_analyst":  {"metrics": ["customer"],                           "graph": ["network", "customers"],            "documents": ["all_staff"]}
+    "executive":           {"metrics": ["finance", "procurement", "customer"], "graph": ["network", "quality", "customers"],              "documents": ["all_staff", "quality"]},
+    "finance_analyst":     {"metrics": ["finance"],                            "graph": ["network"],                                      "documents": ["all_staff"]},
+    "procurement_manager": {"metrics": ["procurement"],                        "graph": ["network", "quality"],                           "documents": ["all_staff", "quality"]},
+    "procurement_counsel": {"metrics": ["procurement"],                        "graph": ["network", "quality", "contracts"],              "documents": ["all_staff", "quality", "legal", "procurement_legal"]},
+    "customer_analyst":    {"metrics": ["customer"],                           "graph": ["network", "customers"],                         "documents": ["all_staff"]}
   },
   "withdrawn_metrics": {}
 }

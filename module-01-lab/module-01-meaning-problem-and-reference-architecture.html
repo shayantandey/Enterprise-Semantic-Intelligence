@@ -324,7 +324,7 @@ details.note summary{list-style-position:inside}
     </div>
     <figcaption><b>Figure 1.1.</b> The five parts of this module, in the order they are covered.</figcaption>
   </figure>
-</section><details class="revision-note"><summary>Revised copy: evidence and lab status</summary><p>Editorial and technical review: 6 December 2026. Fictional cases and authored exercises are teaching material. Terminal transcripts, package versions and statements of prior testing are retained from the original author; external lab folders, datasets and sealed sets were not attached and have not been rerun for this revision. Browser checks and their limits are documented in the <a href="change-validation-report.html">change and validation report</a>.</p><p>Primary sources used for targeted checks: <a href="https://spider2-sql.github.io/">Spider 2.0 project and versioned results</a>; <a href="https://arxiv.org/abs/2311.07509">Insurance-schema benchmark</a>; <a href="https://arxiv.org/abs/2405.11706">Ontology-based query checks</a>; <a href="https://arxiv.org/abs/2411.00640">Evaluation uncertainty and paired analysis</a>.</p></details>
+</section><details class="revision-note"><summary>Revised copy: evidence and lab status</summary><p>Editorial and technical review: 6 December 2026. Fictional cases and authored exercises are teaching material. Section 1.8 was rerun on 8 December 2026 against the shared course warehouse (data version 1.0.1), and its terminal output comes from that run. Figures 1.2 and 1.10 and the table in section 1.1 were changed on the same date so that the three definitions match the lab: marketing counts a login, app open or email click, and customer service counts CRM profiles. Terminal transcripts, package versions and statements of prior testing are otherwise retained from the original author; external lab folders, datasets and sealed sets were not attached and have not been rerun for this revision. Browser checks and their limits are documented in the <a href="change-validation-report.html">change and validation report</a>.</p><p>Primary sources used for targeted checks: <a href="https://spider2-sql.github.io/">Spider 2.0 project and versioned results</a>; <a href="https://arxiv.org/abs/2311.07509">Insurance-schema benchmark</a>; <a href="https://arxiv.org/abs/2405.11706">Ontology-based query checks</a>; <a href="https://arxiv.org/abs/2411.00640">Evaluation uncertainty and paired analysis</a>.</p></details>
 
 <section class="sec" id="drift" aria-labelledby="drift-h">
   <div class="sec-head"><span class="sec-num">1.0</span><h2 id="drift-h">Same term, different numbers</h2></div>
@@ -335,15 +335,15 @@ details.note summary{list-style-position:inside}
   </div>
   <figure class="fig">
     <div class="scroll">
-    <svg viewBox="0 0 1100 430" role="img" aria-label="One customers table feeds three teams. Marketing counts logins in the last 90 days and reports 1.42 million. Finance counts customers with a paid order in the last 12 months and reports 1.18 million. Customer service counts accounts with status ACTIVE and reports 1.61 million.">
+    <svg viewBox="0 0 1100 430" role="img" aria-label="One customers table feeds three teams. Marketing counts CRM profiles with a login, app open or email click in the last 90 days and reports 1.42 million. Finance counts customers with a paid order in the last 12 months and reports 1.18 million. Customer service counts CRM profiles with status ACTIVE and reports 1.61 million.">
       <rect x="400" y="20" width="300" height="92" rx="16" class="bx" style="stroke:var(--ink2);stroke-width:2.5"/>
       <text x="550" y="58" text-anchor="middle" class="tl">Warehouse</text>
       <text x="550" y="86" text-anchor="middle" class="ts">customers, orders, sessions</text>
       <path d="M470 112 L210 196" class="ln" marker-end="url(#ah)"/><path d="M550 112 V196" class="ln" marker-end="url(#ah)"/><path d="M630 112 L890 196" class="ln" marker-end="url(#ah)"/>
       <rect x="40" y="200" width="320" height="200" rx="16" class="bx2"/>
       <text x="62" y="234" class="t">Marketing</text>
-      <text x="62" y="262" class="tm">"Active" = logged in or opened</text>
-      <text x="62" y="284" class="tm">the app in the last 90 days</text>
+      <text x="62" y="262" class="tm">"Active" = login, app open or</text>
+      <text x="62" y="284" class="tm">email click in the last 90 days</text>
       <text x="62" y="312" class="ts">counted per CRM profile</text>
       <text x="62" y="372" class="tl ink-pol">1.42 million</text>
       <rect x="390" y="200" width="320" height="200" rx="16" class="bx2"/>
@@ -354,9 +354,9 @@ details.note summary{list-style-position:inside}
       <text x="412" y="372" class="tl ink-pol">1.18 million</text>
       <rect x="740" y="200" width="320" height="200" rx="16" class="bx2"/>
       <text x="762" y="234" class="t">Customer service</text>
-      <text x="762" y="262" class="tm">"Active" = account status</text>
+      <text x="762" y="262" class="tm">"Active" = profile status</text>
       <text x="762" y="284" class="tm">flag is ACTIVE, any age</text>
-      <text x="762" y="312" class="ts">counted per account row</text>
+      <text x="762" y="312" class="ts">counted per CRM profile</text>
       <text x="762" y="372" class="tl ink-pol">1.61 million</text>
     </svg>
     </div>
@@ -472,7 +472,7 @@ details.note summary{list-style-position:inside}
     <tbody>
       <tr><td>Login, paid order or status flag</td><td>Terminological: one word carries three meanings</td><td>The glossary, through its governance process. It may end with three named terms, for example "engaged customer", "paying customer" and "open account".</td></tr>
       <tr><td>90 days, 12 months or no window</td><td>Temporal</td><td>The metrics layer, which writes the window into each metric definition</td></tr>
-      <tr><td>CRM profile, ERP billing account or account row</td><td>Identity, with a granularity side effect when accounts are joined to orders</td><td>Master data, through the crosswalk and golden key</td></tr>
+      <tr><td>CRM profile or ERP billing account</td><td>Identity, with a granularity side effect when accounts are joined to orders</td><td>Master data, through the crosswalk and golden key</td></tr>
     </tbody>
   </table></div>
   <div class="sim" id="sim-classify">
@@ -622,7 +622,7 @@ details.note summary{list-style-position:inside}
   </div>
   <div class="note warn">
     <h5><span class="ic">!</span>Practitioners disagree about ownership</h5>
-    <p>Central ownership can simplify approval of figures published outside the company, but it can also create a change queue. Federation gives domains more control and requires maintained cross-domain mappings. For ADR 1, use the case facts to compare these risks, including the domains’ staffing and the central team’s capacity.</p>
+    <p>Central ownership can simplify approval of figures published outside the company, but it can also create a change queue. Federation gives domains more control and requires maintained cross-domain mappings. For ADR 1, use the case facts to compare these risks, including the domains' staffing and the central team's capacity.</p>
   </div>
 </section>
 
@@ -685,7 +685,7 @@ details.note summary{list-style-position:inside}
       <tr><td>Ontology</td><td>Classes, hierarchies, property domains and ranges, OWL axioms for inference, SHACL shapes for validation</td><td><span class="tag tech">Technical</span> for formal semantics. Business authority still comes from the glossary's governance.</td></tr>
       <tr><td>Knowledge graph</td><td>Connected entities, facts and relationships with validity periods, built from source systems under the ontology</td><td><span class="tag drv">Derived</span>. Only as reliable as its sources, entity identities and data quality checks.</td></tr>
       <tr><td>Metrics semantic layer</td><td>Governed measures, calculations, grain, join paths and time logic</td><td><span class="tag tech">Technical</span> for interpretation and computation. It has none for source-data correctness.</td></tr>
-      <tr><td>Semantic retrieval index</td><td>Similarity search over documents and metadata, with entitlement and glossary tags on every chunk</td><td>Similarity ranking. A definition’s authority comes from its governed source, not its rank.</td></tr>
+      <tr><td>Semantic retrieval index</td><td>Similarity search over documents and metadata, with entitlement and glossary tags on every chunk</td><td>Similarity ranking. A definition's authority comes from its governed source, not its rank.</td></tr>
       <tr><td>Policy and authorization layer</td><td>Row, column, graph and document entitlements, each enforced at a named point; audit logging</td><td><span class="tag pol">Access</span></td></tr>
       <tr><td>Semantic assistant</td><td>Language understanding, routing, evidence composition and answer generation with a provenance label on every claim</td><td><span class="tag usr">Interpretation only</span>. Every claim traces to a component above.</td></tr>
     </tbody>
@@ -700,9 +700,9 @@ details.note summary{list-style-position:inside}
     <li><span class="k">1</span><div><h4>One identifier per glossary term</h4><p>The data model, the ontology, the metrics and the document chunks all reference it, so a change to a term can be traced to every dependent asset. Modules 2 and 7.</p></div></li>
     <li><span class="k">2</span><div><h4>One golden key per entity</h4><p>Crosswalks map CRM, ERP and master data identifiers to it. The graph and the metrics layer join on that key for cross-system questions and keep source identifiers for <button class="kw" data-k="lineage">lineage</button>, reconciliation and local joins within one system. Modules 2, 3 and 4.</p></div></li>
     <li><span class="k">3</span><div><h4>Metrics only through the semantic layer</h4><p>The assistant never generates raw SQL against fact tables. The price is that it cannot answer a question no modelled metric covers. You weigh that trade in ADR 2. Modules 3 and 6.</p></div></li>
-    <li><span class="k">4</span><div><h4>The ontology is the graph's schema contract</h4><p>SHACL validation is configured to reject non-conforming writes to the physical graph. R2RML mappings expose warehouse tables as a virtual graph without materialising the mapped facts. Virtual mappings require their own source and mapping tests; they do not inherit the physical graph’s write-validation gate. Module 4.</p></div></li>
+    <li><span class="k">4</span><div><h4>The ontology is the graph's schema contract</h4><p>SHACL validation is configured to reject non-conforming writes to the physical graph. R2RML mappings expose warehouse tables as a virtual graph without materialising the mapped facts. Virtual mappings require their own source and mapping tests; they do not inherit the physical graph's write-validation gate. Module 4.</p></div></li>
     <li><span class="k">5</span><div><h4>Evidence carries its metadata</h4><p>Every chunk, graph fact and metric result carries source, timestamp, validity period and <button class="kw" data-k="entitlement">entitlement</button>. The assistant labels each claim as a retrieved fact, a calculated metric, an inferred relationship or a model interpretation. Modules 5 and 6.</p></div></li>
-    <li><span class="k">6</span><div><h4>One policy source, enforced at each store</h4><p>A shared policy source supplies authorization rules; each store enforces the applicable decision before returning data. Decisions depend on the current user, resource and context and may need to be repeated during a request. A catalog records policies but does not enforce them in other stores. Module 7.</p></div></li>
+    <li><span class="k">6</span><div><h4>One policy source, enforced at each store</h4><p>A shared policy source supplies authorization rules; each store enforces the applicable decision before returning data. Decisions depend on the current user, resource and context and may need to be repeated during a request. A catalog records policies but does not enforce them in other stores. The prompt is never the security boundary: an instruction to the model cannot withhold data that a store has already returned. Module 7.</p></div></li>
   </ol>
   <div class="note warn">
     <h5><span class="ic">!</span>Cost of the full architecture</h5>
@@ -757,7 +757,7 @@ details.note summary{list-style-position:inside}
     <p>Two public results are relevant here. Spider 2.0 is a benchmark of 632 text-to-SQL workflow problems taken from enterprise database use cases. It was published by the XLANG Lab and collaborators and presented at ICLR 2025. When it was released in November 2024, the project page reported that GPT-4o solved 10.1 percent of the tasks, compared with 86.6 percent on the earlier Spider 1.0 benchmark. The best agent tested, which was built on o1-preview, reached about 17 percent in the November 2024 preprint and 21.3 percent in the ICLR 2025 version.</p>
     <p>Several things make Spider 2.0 harder than its predecessor, including schemas that often exceed 1,000 columns, more than one SQL dialect, multi-step workflows and long queries. The leaderboard has changed since release, so check it before quoting a current figure.</p>
     <p>The second result comes from Sequeda, Allemang and Jacob at the data.world AI Lab. In 2023 they tested GPT-4 with zero-shot prompts (the question and the schema, with no worked examples) on 43 business questions over an insurance schema. Accuracy was 16 percent when the model queried the SQL database directly and 54 percent when the same questions were asked over a knowledge graph representation with an ontology. In a 2024 follow-up, Allemang and Sequeda added an ontology-based query check and a repair step and reported 72 percent, with a further 8 percent of questions answered "I don't know".</p>
-    <p>These studies support testing whether structured business context improves question answering. They do not establish an expected gain for this course’s warehouse. The insurance study used 43 questions, one schema and an older model, and its authors were affiliated with a knowledge-graph vendor. Spider 2.0 tests broader workflow demands. Record the model, benchmark variant, date and evaluation procedure whenever quoting either result.</p>
+    <p>These studies support testing whether structured business context improves question answering. They do not establish an expected gain for this course's warehouse. The insurance study used 43 questions, one schema and an older model, and its authors were affiliated with a knowledge-graph vendor. Spider 2.0 tests broader workflow demands. Record the model, benchmark variant, date and evaluation procedure whenever quoting either result.</p>
   </div>
   <section id="evalsets" aria-labelledby="evalsets-h">
     <h3 id="evalsets-h">Three evaluation sets</h3>
@@ -888,7 +888,7 @@ the latency objective set in Module 7.</pre></div>
 
 <section class="sec" id="case" aria-labelledby="case-h">
   <div class="sec-head"><span class="sec-num">1.7</span><h2 id="case-h">Case study: the retail "active customer" dispute</h2></div>
-  <p class="lede">This case returns to the retailer from section 1.0 and follows the dispute through to a decision. The company and its figures are fictional and were written for this course. The facts given here are also the facts you need for ADR 1 in the hands-on section.</p>
+  <p class="lede">This case returns to the retailer from section 1.0, called Veltra Retail in the labs, and follows the dispute through to a decision. The company and its figures are fictional and were written for this course. The facts given here are also the facts you need for ADR 1 in the hands-on section.</p>
   <h3>The company</h3>
   <div class="prose">
     <p>The retailer operates 310 stores and an e-commerce site with a mobile app. It is a listed company and publishes its number of active customers in each quarterly investor presentation. Four business domains use customer data: marketing, finance, supply chain and customer service.</p>
@@ -918,14 +918,14 @@ the latency objective set in Module 7.</pre></div>
       <rect x="30" y="46" width="300" height="250" rx="16" class="pol"/>
       <text x="52" y="84" class="t">"Active customer"</text>
       <text x="52" y="112" class="tm">one word, no owner</text>
-      <text x="52" y="152" class="ts">login in 90 days, or</text>
+      <text x="52" y="152" class="ts">engaged in 90 days, or</text>
       <text x="52" y="174" class="ts">paid order in 12 months, or</text>
       <text x="52" y="196" class="ts">status flag is ACTIVE</text>
-      <text x="52" y="236" class="ts">counted per profile, per billing</text>
-      <text x="52" y="258" class="ts">account or per account row</text>
+      <text x="52" y="236" class="ts">counted per CRM profile or</text>
+      <text x="52" y="258" class="ts">per ERP billing account</text>
       <path d="M330 170 H376" class="ln" marker-end="url(#ah)"/>
       <text x="380" y="34" class="lab">After</text>
-      <rect x="380" y="46" width="226" height="190" rx="16" class="biz"/><text x="398" y="82" class="t">Engaged customer</text><text x="398" y="110" class="tm">logged in or opened the</text><text x="398" y="132" class="tm">app in the last 90 days</text><text x="398" y="170" class="ts">owner: head of</text><text x="398" y="190" class="ts">marketing analytics</text>
+      <rect x="380" y="46" width="226" height="190" rx="16" class="biz"/><text x="398" y="82" class="t">Engaged customer</text><text x="398" y="110" class="tm">login, app open or email</text><text x="398" y="132" class="tm">click in the last 90 days</text><text x="398" y="170" class="ts">owner: head of</text><text x="398" y="190" class="ts">marketing analytics</text>
       <rect x="617" y="46" width="226" height="190" rx="16" class="biz"/><text x="635" y="82" class="t">Paying customer</text><text x="635" y="110" class="tm">paid, non-refunded order</text><text x="635" y="132" class="tm">in the last 12 months</text><text x="635" y="170" class="ts">owner: finance controller</text><text x="635" y="190" class="ts">used in investor reporting</text>
       <rect x="854" y="46" width="226" height="190" rx="16" class="biz"/><text x="872" y="82" class="t">Open account</text><text x="872" y="110" class="tm">status flag is ACTIVE,</text><text x="872" y="132" class="tm">no time window</text><text x="872" y="170" class="ts">owner: head of</text><text x="872" y="190" class="ts">customer service</text>
       <rect x="380" y="250" width="700" height="46" rx="12" class="tech"/><text x="730" y="279" text-anchor="middle" class="tm">all three are counted per golden key, where master data covers the customer</text>
@@ -956,11 +956,11 @@ the latency objective set in Module 7.</pre></div>
 
 <section class="sec" id="handson" aria-labelledby="handson-h">
   <div class="sec-head"><span class="sec-num">1.8</span><h2 id="handson-h">Hands-on</h2></div>
-  <p class="lede">Four exercises in Python, done in pairs. You need Python 3.13 and VS Code and nothing else. The lab uses only the Python standard library, and its warehouse is a SQLite file that Python creates on your machine. There is no database server, no package to install and no API key.</p>
+  <p class="lede">Four exercises in Python, done in pairs. You need Python 3.11 or later, VS Code and Docker Desktop. The SQL runs in the course warehouse, the PostgreSQL container that every module of the course uses, and the scripts send it there through Docker with the Python standard library alone. There is no package to install and no API key.</p>
   <div class="tbl"><table>
     <thead><tr><th>Exercise</th><th>File</th><th>What you produce</th><th>Time</th></tr></thead>
     <tbody>
-      <tr><td>Setup</td><td style="font-weight:400"><code>setup_warehouse.py</code></td><td style="font-weight:400">The lab warehouse <code>retail.db</code></td><td>3 min</td></tr>
+      <tr><td>Setup</td><td style="font-weight:400"><code>setup_warehouse.py</code></td><td style="font-weight:400">A check that the course warehouse is running</td><td>3 min</td></tr>
       <tr><td>1. Count active customers three ways</td><td style="font-weight:400"><code>lab1_three_definitions.py</code></td><td style="font-weight:400">Two SQL queries and four counts</td><td>5 min</td></tr>
       <tr><td>2. Run a baseline and classify its failures</td><td style="font-weight:400"><code>lab2_baseline.py</code></td><td style="font-weight:400">A kind of inconsistency for each of six failed questions, and the owning component if time allows</td><td>7 min</td></tr>
       <tr><td>3. Report a score with its uncertainty</td><td style="font-weight:400"><code>lab3_wilson.py</code></td><td style="font-weight:400">A working <code>wilson()</code> function and a one-sentence conclusion</td><td>5 min, self-study</td></tr>
@@ -969,59 +969,65 @@ the latency objective set in Module 7.</pre></div>
   </table></div>
   <h3>Setup</h3>
   <div class="prose">
-    <p>The facilitator gives you the folder <code>module-01-lab</code>. Each script has the code you write marked with a <code>TODO</code> comment and prints what is still missing when you run it. Worked answers are in the <code>solutions</code> folder.</p>
+    <p>The lab is the folder <code>module-01-lab</code> in the course repository, and the warehouse is the folder <code>warehouse</code> next to it. If you started the warehouse before the course, step 4 takes a few seconds. Each script has the code you write marked with a <code>TODO</code> comment and prints what is still missing when you run it. Worked answers are in the <code>solutions</code> folder.</p>
   </div>
   <ol class="steps">
     <li><span class="k">1</span><div><h4>Open the folder</h4><p>In VS Code choose File, then Open Folder, and select <code>module-01-lab</code>.</p></div></li>
     <li><span class="k">2</span><div><h4>Open a terminal</h4><p>Choose Terminal, then New Terminal. It opens in the lab folder. The VS Code Python extension is optional, because every step runs from the terminal.</p></div></li>
-    <li><span class="k">3</span><div><h4>Check Python</h4><p>Run <code>python --version</code> and confirm that it prints 3.13. On macOS or Linux use <code>python3</code> if <code>python</code> is not found. On Windows <code>py</code> also works.</p></div></li>
-    <li><span class="k">4</span><div><h4>Build the warehouse</h4><p>Run <code>python setup_warehouse.py</code>. The data is generated from a fixed seed, so every pair gets the row counts below. The report date for every query in the lab is 31 October 2026.</p></div></li>
+    <li><span class="k">3</span><div><h4>Check Python</h4><p>Run <code>python --version</code> and confirm that it prints 3.11 or later. On macOS or Linux use <code>python3</code> if <code>python</code> is not found. On Windows <code>py</code> also works.</p></div></li>
+    <li><span class="k">4</span><div><h4>Start the warehouse</h4><p>Start Docker Desktop and wait until it reports that it is running. If the warehouse is not running yet, open a second terminal in the repository's <code>warehouse</code> folder and run <code>docker compose up -d --build</code>. The first start downloads the PostgreSQL image and loads the data, which takes a minute or two on a good connection; after that it starts in seconds. Then run <code>python check_warehouse.py</code> there, which should end with <code>70 of 70 checks pass.</code> (63 of 63 before version 1.1.0) If you started an earlier version of the warehouse before this module, run <code>python reset_warehouse.py</code> there once instead: <code>docker compose up -d --build</code> on its own keeps the old data.</p></div></li>
+    <li><span class="k">5</span><div><h4>Check the warehouse from the lab</h4><p>Back in the lab folder, run <code>python setup_warehouse.py</code>. It prints the row counts of the tables this module uses. The data is generated from a fixed seed, so every pair sees the counts below. Today in every lab is 1 November 2026, and the data runs to 31 October 2026.</p></div></li>
   </ol>
-  <div class="code"><div class="hd"><span>Terminal: expected output of setup_warehouse.py</span></div><pre>crm_customers 266 rows
-erp_accounts 192 rows
-crosswalk 303 rows
-products 40 rows
-orders 381 rows
-order_items 654 rows
-returns 111 rows
-Created retail.db. Report date for the lab is 2026-10-31.</pre></div>
+  <div class="code"><div class="hd"><span>Terminal: expected output of setup_warehouse.py</span></div><pre>crm.customer_profile          3,055 rows
+crm.engagement_event         72,642 rows
+erp.customer_account          3,064 rows
+mdm.customer_crosswalk        5,795 rows
+sales.order_header           42,555 rows
+sales.payment                42,555 rows
+sales.order_line            101,415 rows
+sales.return_line             3,817 rows
+erp.article                     440 rows
+ref.store                        24 rows
+Warehouse data version 1.0.1. Today in every lab is 2026-11-01; the data runs to 2026-10-31.</pre></div>
   <div class="prose">
-    <p>The warehouse has seven tables. <code>crm_customers</code> has one row per CRM profile, and some people have two profiles. <code>erp_accounts</code> has one row per billing account. <code>crosswalk</code> maps CRM and ERP identifiers to a golden key for about 60 percent of customers, as in the case. <code>orders</code>, <code>order_items</code> and <code>returns</code> hold sales, and <code>products</code> holds price and cost. To look at the data, run <code>python -m sqlite3 retail.db</code> and type SQL at the prompt.</p>
+    <p>The warehouse belongs to Veltra Retail, the course's fictional retailer. The setup check counts the rows in ten of its tables. <code>crm.customer_profile</code> has one row per CRM profile, and some people have two profiles; <code>crm.engagement_event</code> records their logins, app opens and email clicks. <code>erp.customer_account</code> has one row per billing account, and some people have two of those too. <code>mdm.customer_crosswalk</code> maps CRM, ERP and other identifiers to a golden key for about 60 percent of customers, as in the case.</p>
+    <p><code>sales.order_header</code>, <code>sales.order_line</code>, <code>sales.payment</code> and <code>sales.return_line</code> hold sales and refunds, <code>erp.article</code> holds price and cost, and <code>ref.store</code> holds the stores. To look at the data, run <code>docker exec -it esi-warehouse psql -U lab -d retail</code>, type SQL at the prompt, and type <code>\q</code> to leave.</p>
   </div>
   <h3>Exercise 1: count active customers three ways</h3>
   <div class="prose">
     <p>Open <code>lab1_three_definitions.py</code>. Marketing's and customer service's queries are written. Write finance's query and a fourth query that applies marketing's definition per person, using the golden key where the crosswalk has one and the CRM identifier where it does not. Then run the script.</p>
   </div>
   <div class="code"><div class="hd"><span>lab1_three_definitions.py: the query that is written for you</span><button class="copy">Copy</button></div><pre>def marketing_sql():
-    """Marketing: a CRM profile seen in the last 90 days."""
+    """Marketing: a CRM profile seen (a login, an app open or an email click) in the last 90 days."""
     return f"""
-        SELECT COUNT(*) FROM crm_customers
-        WHERE last_seen_date >= date('{REPORT_DATE}', '-90 day')
+        SELECT COUNT(DISTINCT profile_id) FROM crm.engagement_event
+        WHERE event_ts &gt;= DATE '{TODAY}' - 90 AND event_ts &lt; DATE '{TODAY}'
     """</pre></div>
-  <div class="code"><div class="hd"><span>Terminal: expected output when both queries are written</span></div><pre>Marketing: seen in 90 days, per CRM profile 164
-Finance: paid order in 12 months, per ERP account 115
-Service: status flag ACTIVE, per account row 232
-Marketing's definition, counted per person 161</pre></div>
+  <div class="code"><div class="hd"><span>Terminal: expected output when both queries are written</span></div><pre>Marketing: seen in 90 days, per CRM profile          2737
+Finance: paid order in 12 months, per ERP account    2478
+Service: status flag ACTIVE, per CRM profile         2842
+Marketing&#x27;s definition, counted per person           2655</pre></div>
   <div class="prose">
-    <p>All four queries are correct SQL over the same database. The first three numbers differ for more than one reason. The word means three things, which is the terminological problem from section 1.1. The definitions also use different periods, 90 days, 12 months and no period at all, which is the temporal problem. They count different units too, a profile, a billing account and an account row, which section 1.1 classes as an identity problem with a granularity side effect.</p>
-    <p>The fourth number differs from the first by three because people with two profiles are counted once where the crosswalk knows them, which is the identity problem. The crosswalk covers about 60 percent of customers, so 161 is still slightly too high: the generated data has 157 distinct people behind those profiles. Note in one line which component of the reference architecture should hold each definition, and which should hold the mapping from profile to person.</p>
+    <p>All four queries are correct SQL over the same database. The first three numbers differ for more than one reason. The word means three things, which is the terminological problem from section 1.1. The definitions also use different periods, 90 days, 12 months and no period at all, which is the temporal problem. They count different units too, a CRM profile and an ERP billing account, which section 1.1 classes as an identity problem with a granularity side effect.</p>
+    <p>The fourth number is 82 lower than the first because people with two profiles are counted once where the crosswalk knows them, which is the identity problem. The crosswalk covers about 60 percent of customers, so 2,655 is still too high: the generated data has 2,598 distinct people behind those profiles. Note in one line which component of the reference architecture should hold each definition, and which should hold the mapping from profile to person.</p>
   </div>
   <h3>Exercise 2: run a baseline and classify its failures</h3>
   <div class="prose">
-    <p>Run <code>python lab2_baseline.py</code>. The file <code>baseline_questions.json</code> holds ten questions. For each one it has SQL of the kind a language model writes when it is given table and column names and nothing else, and the SQL that gives the governed answer. The model SQL was written for this lab to reproduce common errors, so no model is called. The script runs both queries against <code>retail.db</code> and compares the results.</p>
+    <p>Run <code>python lab2_baseline.py</code>. The file <code>baseline_questions.json</code> holds ten questions. For each one it has SQL of the kind a language model writes when it is given table and column names and nothing else, and the SQL that gives the governed answer. The model SQL was written for this lab to reproduce common errors, so no model is called. The script runs both queries in the warehouse and compares the results.</p>
   </div>
-  <div class="code"><div class="hd"><span>Terminal: expected output of lab2_baseline.py (abridged: questions shortened, last line omitted)</span></div><pre>q01 PASS model: 19 expected: 19 How many orders were placed in October 2026?
-q02 FAIL model: 232 expected: 115 How many active customers do we have?
-q03 FAIL model: 38809.0 expected: 38411.0 What was net revenue for the EU region in the third quarter?
-q04 FAIL model: 160477.0 expected: 121873.0 What was paid order revenue in fiscal Q1 of this year?
-q05 FAIL model: 28 expected: 50 How many customer profiles are in Karnataka?
-q06 FAIL model: 116 expected: 112 How many different customers placed an order in 2026?
-q07 FAIL model: 40.0 expected: 32.0 What is the margin percentage on private-label products?
-q08 PASS model: 40 expected: 40 How many products do we sell?
-q09 PASS model: 25 expected: 25 How many orders were refunded in full?
-q10 PASS model: 15093.0 expected: 15093.0 What is the largest single order amount?
+  <div class="code"><div class="hd"><span>Terminal: expected output of lab2_baseline.py (each question is cut at 58 characters)</span></div><pre>q01  PASS  model:       2186  expected:       2186  How many orders were placed in October 2026?
+q02  FAIL  model:       2842  expected:       2478  How many active customers do we have? (The investor presen
+q03  FAIL  model: 6334812.35  expected: 6221814.35  What was net revenue (order amount less refunds) for the W
+q04  FAIL  model: 22143666.0  expected: 21695890.0  What was paid order revenue in fiscal Q1 of this year? (Th
+q05  FAIL  model:        147  expected:        254  How many orders were placed in our stores in Karnataka in 
+q06  FAIL  model:       2341  expected:       2391  How many different customers placed an order in 2026?
+q07  FAIL  model:       42.0  expected:       35.0  What is the margin percentage on private-label products, a
+q08  PASS  model:        440  expected:        440  How many products do we sell?
+q09  PASS  model:       2119  expected:       2119  How many orders were cancelled?
+q10  PASS  model:    77439.0  expected:    77439.0  What is the largest single order amount?
 
-passed 4 of 10</pre></div>
+passed 4 of 10
+Wrote failures.csv. Fill in kind (one of: terminological, structural, contextual, temporal, granularity, identity) for each row. The owner column is optional in class.</pre></div>
   <div class="prose">
     <p>The script writes <code>failures.csv</code> with one row per failed question. Open it in VS Code, read the model SQL for each row, and fill in the <code>kind</code> column with one of the six kinds from section 1.1. Keep the commas and save the file. The <code>owner</code> column, for the component that should own the fix, is optional in class. Then run <code>python check_classification.py</code>, which compares your kinds with the key and prints the reason for each. Every failed query ran without an error and returned a number, so none of these failures would be caught by checking that the SQL is valid.</p>
     <p>Ten questions are enough to practise the classification and too few to measure a system. The programme's evaluation sets have 40 questions each, and exercise 3 shows how wide the uncertainty is even then.</p>
@@ -1030,16 +1036,17 @@ passed 4 of 10</pre></div>
   <div class="prose">
     <p>Open <code>lab3_wilson.py</code> and write the body of <code>wilson(k, n)</code> from the formula in section 1.5. The script checks your function against known values and then prints three intervals: the scripted baseline from exercise 2, and two pairs who scored 9 of 40 and 13 of 40 on the validation set. Write one sentence saying whether the second pair's model can be called better on this evidence.</p>
   </div>
-  <div class="code"><div class="hd"><span>Terminal: expected output of lab3_wilson.py (abridged)</span></div><pre>wilson() passes its checks.
+  <div class="code"><div class="hd"><span>Terminal: expected output of lab3_wilson.py</span></div><pre>wilson() passes its checks.
 
-Scripted baseline in lab 2 4 of 10: 40.0% interval 16.8% to 68.7%
-Pair A on the validation set 9 of 40: 22.5% interval 12.3% to 37.5%
-Pair B on the validation set 13 of 40: 32.5% interval 20.1% to 48.0%
+Scripted baseline in lab 2    4 of 10:  40.0%  interval  16.8% to  68.7%
+Pair A on the validation set  9 of 40:  22.5%  interval  12.3% to  37.5%
+Pair B on the validation set 13 of 40:  32.5%  interval  20.1% to  48.0%
 
-Pair A and pair B intervals overlap.</pre></div>
+Pair A and pair B intervals overlap.
+Write one sentence: can pair B's model be called better on this evidence?</pre></div>
   <details class="note">
     <summary style="font-weight:700;cursor:pointer">Sample answer</summary>
-    <p>Pair A scored 9/40 (22.5 percent; Wilson interval 12.3 to 37.5 percent), and pair B scored 13/40 (32.5 percent; 20.1 to 48.0 percent). The point estimate is ten percentage points higher for B. Aggregate counts and interval overlap do not determine the evidence for a paired improvement: retain the per-question outcomes and compare the two discordant counts. The scripted baseline, 4/10, has a wide interval of 16.8 to 68.7 percent and serves as a classification exercise.</p>
+    <p>Pair A scored 9/40 (22.5 percent; Wilson interval 12.3 to 37.5 percent), and pair B scored 13/40 (32.5 percent; 20.1 to 48.0 percent). The point estimate is ten percentage points higher for B. Aggregate counts and interval overlap do not determine the evidence for a paired improvement: retain the per-question outcomes and compare the two discordant counts. The scripted baseline, 4/10, has a wide interval of 16.8 to 68.7 percent; it is a classification exercise, not a measurement.</p>
   </details>
   <h3>Exercise 4: write ADR 1</h3>
   <div class="prose">
@@ -1119,7 +1126,7 @@ Pair A and pair B intervals overlap.</pre></div>
 
 <section class="sec" id="refs" aria-labelledby="refs-h">
   <div class="sec-head"><span class="sec-num">Ref</span><h2 id="refs-h">References</h2></div>
-  <p class="lede">Original source list (author’s November 2026 checks); targeted revision checks are linked above.</p>
+  <p class="lede">Original source list (author's November 2026 checks); targeted revision checks are linked above.</p>
   <ol class="refs">
     <li>Nygard, M. "Documenting Architecture Decisions". Cognitect blog, 15 November 2011. <a href="https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions">cognitect.com/blog/2011/11/15/documenting-architecture-decisions</a>. Source of the five-field ADR template.</li>
     <li>Lei, F. et al. "Spider 2.0: Evaluating Language Models on Real-World Enterprise Text-to-SQL Workflows". ICLR 2025. <a href="https://arxiv.org/abs/2411.07763">arxiv.org/abs/2411.07763</a>; project page <a href="https://spider2-sql.github.io/">spider2-sql.github.io</a>. Source of the 632-task count and the 10.1 and 86.6 percent figures.</li>

@@ -22,12 +22,12 @@ def main():
     ms.sort()
     print(f"   Open Policy Agent over HTTP on this machine: median {statistics.median(ms):.1f} ms, 95th percentile {ms[189]:.1f} ms a decision (200 decisions)")
     print(f"   The same rule as a Python lookup in the application: {loc:.4f} ms")
-    n = con.execute("SELECT count(*)::float / nullif(count(DISTINCT request_id), 0) FROM ops.audit WHERE request_id IS NOT NULL").fetchone()[0] or 0
+    n = con.execute("SELECT count(*)::float / nullif(count(DISTINCT request_id), 0) FROM m07.audit WHERE request_id IS NOT NULL").fetchone()[0] or 0
     print(f"   The audit table shows {n:.1f} decisions a request on average, so the central point costs about {n * statistics.median(ms):.0f} ms a request here.")
 
     print("\n2. One change, how many places: give the finance analyst the quality area of the graph\n")
     changed = copy.deepcopy(data); changed["roles"]["finance_analyst"]["graph"].append("quality")
-    q = "Which suppliers have open audit findings?"
+    q = "Which suppliers have audit findings?"
     before = assistant.ask(q, "farid")["answer"].status
     pdp.load(changed); after = assistant.ask(q, "farid")["answer"].status; pdp.load()
     print(f"   Before: {before}. After one edit to the policy data and one load into OPA: {after}. No tool was changed or restarted.")
@@ -38,12 +38,12 @@ def main():
     pdp.load(changed)
     d = pdp.decide("priya", "metrics", "finance")
     try:
-        metrics.run_as("priya", "SELECT count(*) AS n FROM wh.invoices"); db = "PostgreSQL lets the query run"
+        metrics.run_as("priya", "SELECT count(*) AS n FROM m07.sales_lines"); db = "PostgreSQL lets the query run"
     except psycopg.errors.InsufficientPrivilege:
-        db = "PostgreSQL still refuses: permission denied for table invoices"
+        db = "PostgreSQL still refuses: permission denied for view sales_lines"
     print(f"   Policy changed to give the procurement manager finance metrics. Decision point: {'allow' if d['allow'] else 'deny'}. {db}.")
     warehouse.sync_grants(con, changed)
-    print(f"   After sync_grants: priya's role reads {metrics.run_as('priya', 'SELECT count(*) AS n FROM wh.invoices')[0]['n']} invoices.")
+    print(f"   After sync_grants: priya's role reads {metrics.run_as('priya', 'SELECT count(*) AS n FROM m07.sales_lines')[0]['n']:,} sales lines.")
     pdp.load(); warehouse.sync_grants(con)
     print("   Restored. Between the policy change and the sync, the decision point and the database disagreed. Test T22 exists to catch that.")
 
@@ -51,7 +51,7 @@ def main():
     d = pdp.decide("asha", "metrics", "finance", url="http://localhost:9")
     print(f"   Decision with no answer from the decision point: {'allow' if d['allow'] else 'deny'}. {d['reason']}")
     print("   Every enforcement point that asks it fails closed, so the assistant answers nothing while it is down.")
-    print(f"   PostgreSQL's grants do not depend on it: as role farid, the invoices are still readable ({metrics.run_as('farid', 'SELECT count(*) AS n FROM wh.invoices')[0]['n']} rows).")
+    print(f"   PostgreSQL's grants do not depend on it: as role m07_farid, the sales lines are still readable ({metrics.run_as('farid', 'SELECT count(*) AS n FROM m07.sales_lines')[0]['n']:,} rows).")
 
     print("\nSummary for the ADR\n")
     labkit.table([["Where the rules are written", "one policy file and one data file", "in every tool and every store, each in its own language"],

@@ -13,8 +13,9 @@ Write the other two yourself, with a label, an owner and a glossary_term as abov
   net_revenue_fytd   type "cumulative", with "input_metric": "net_revenue" and "grain_to_date": "fiscal_year"   (GT-0308, finance controller)
   inventory_units    type "simple", with "measure": "inventory.units_on_hand"                                  (GT-0309, head of supply chain)
 
-Then, in the "inventory" semantic model, tell the layer that units_on_hand must not be summed over time.
-Add this key to the units_on_hand measure:   "non_additive_dimension": {"name": "date_day", "window_agg": "max"}
+Then tell the layer that units_on_hand must not be summed over time. This change is NOT in "metrics".
+Near the top of the file, under "semantic_models" > "inventory" > "measures", the measure units_on_hand
+already exists. Add this key to that existing line:   "non_additive_dimension": {"name": "date_day", "window_agg": "max"}
 
 JSON needs a comma between entries and none after the last one. The script tells you the line if the file does not parse.
 """
@@ -22,7 +23,7 @@ from semantic_layer import connect, load_model, query, show
 
 Q1 = ("2026-04-01", "2026-07-01")          # fiscal Q1 of FY26-27. The end date is exclusive.
 H1 = ("2026-04-01", "2026-10-01")
-EXPECTED = {"average_order_value": 3538.9439, "net_revenue_fytd_sep": 1658336.25, "inventory_units_jun": 4826}
+EXPECTED = {"average_order_value": 3559.621, "net_revenue_fytd_sep": 42381446.25, "inventory_units_q1": 87198}
 
 
 def check(name, got, want):
@@ -56,18 +57,18 @@ def main():
         print("  The running total starts again in April, because the fiscal year does.")
 
     if "inventory_units" in model["metrics"]:
-        print("\n3. Semi-additive: units on hand")
-        rows = query(["inventory_units"], group_by=["month"], start=H1[0], end=H1[1])
-        show(rows[:3])
+        print("\n3. Semi-additive: units on hand (the warehouse keeps one stock snapshot per store and product at each month end)")
+        rows = query(["inventory_units"], group_by=["fiscal_quarter"], start=H1[0], end=H1[1])
+        show(rows)
         summed = con.execute("SELECT SUM(units_on_hand) FROM fct_inventory_snapshot WHERE snapshot_date >= ? AND snapshot_date < ?",
-                             ("2026-06-01", "2026-07-01")).fetchone()[0]
-        june = next(r["inventory_units"] for r in rows if r["month"] == "2026-06")
-        ok = check("units on hand at the end of June 2026", june, EXPECTED["inventory_units_jun"])
+                             Q1).fetchone()[0]
+        q1 = next(r["inventory_units"] for r in rows if r["fiscal_quarter"] == "FY26-27 Q1")
+        ok = check("units on hand at the end of FY26-27 Q1 (30 June 2026)", q1, EXPECTED["inventory_units_q1"])
         done += ok
-        if not ok and june == summed:
-            print("  That is every daily snapshot in June added together. Add non_additive_dimension to the units_on_hand measure.")
+        if not ok and q1 == summed:
+            print("  That is the April, May and June snapshots added together. Add non_additive_dimension to the units_on_hand measure.")
         else:
-            print(f"  Adding all 30 daily snapshots in June gives {summed:,}, which is not a quantity of stock.")
+            print(f"  Adding the three month-end snapshots in the quarter gives {summed:,}, which is not a quantity of stock.")
         by_region = query(["inventory_units"], group_by=["region"], start="2026-06-01", end="2026-07-01")
         print("  Across stores the measure does add up: " + ", ".join(f"{r['region']} {r['inventory_units']:,}" for r in by_region)
               + f" = {sum(r['inventory_units'] for r in by_region):,}")

@@ -1,17 +1,17 @@
 # Operational-readiness sheet: executive Q&A assistant
 
-Corvane Pharma is fictional. Targets are those of ops/slo.json. Measured values are from `python monitor.py` on the lab machine.
+Veltra Retail is fictional. Targets are those of ops/slo.json. Measured values are from `python monitor.py` on the lab machine.
 
 ## Service level objectives
 
 | Objective | Target | Measured today | How it is measured | Owner |
 |---|---|---|---|---|
-| Freshness of the warehouse and the customer status model | At most 24 hours old | Under 1 hour | ops.loads, rows "warehouse" and "dbt: customer_status", checked hourly by monitor.py | Data Engineering lead |
-| Freshness of each named graph | At most 24 hours old | Under 1 hour for network, quality, contracts and customers | ops.loads, one row for each named graph | Data Engineering lead |
-| Document index in step with the approved documents | 0 documents out of step | 0 | File hash of each document against doc_index, hourly | Knowledge Management lead |
-| Latency, single-source question, 95th percentile | Under 10 seconds | 0.25 seconds, rules planner, local tools | ops.spans, node "request", last 24 hours | Assistant product owner |
-| Latency, composed question, 95th percentile | Under 20 seconds | 0.79 seconds, rules planner, local tools | ops.spans, requests with a composition decision | Assistant product owner |
-| Availability of the assistant | 99.5 percent a month, which requires the decision point, PostgreSQL and GraphDB each to be higher | All three answer now. No history yet | Probe of the three services every minute | Platform operations lead |
+| Freshness of the warehouse and the customer status model | At most 24 hours old | Under 1 hour | m07.loads, rows "warehouse" and "dbt: customer_status", checked hourly by monitor.py | Data Engineering lead |
+| Freshness of each named graph | At most 24 hours old | Under 1 hour for network, quality, contracts and customers | m07.loads, one row for each named graph | Data Engineering lead |
+| Document index in step with the approved documents | 0 documents out of step | 0 | File hash of each document against m07.doc_index, hourly | Knowledge Management lead |
+| Latency, single-source question, 95th percentile | Under 10 seconds | 0.36 seconds, rules planner, local tools | m07.spans, node "request", last 24 hours | Assistant product owner |
+| Latency, composed question, 95th percentile | Under 20 seconds | 0.34 seconds, rules planner, local tools | m07.spans, requests with a composition decision | Assistant product owner |
+| Availability of the assistant | 99.5 percent a month, which requires the decision point, the warehouse's PostgreSQL and GraphDB each to be higher | All three answer now. No history yet | Probe of the three services every minute | Platform operations lead |
 
 The latency figures are without a model call. With a model planner they will be seconds, and must be measured again before go-live.
 
@@ -19,7 +19,7 @@ The latency figures are without a model call. With a model planner they will be 
 
 | Asset | Business owner | Steward | What they approve |
 |---|---|---|---|
-| Glossary term and metric definitions | Head of the owning function (Group Finance, Commercial Operations, Group Procurement) | Data steward of the domain | Any change of definition, with the restated figures |
+| Glossary term and metric definitions | Head of the owning function (finance controller, head of customer analytics, head of procurement) | Data steward of the domain | Any change of definition, with the restated figures |
 | Ontology and SHACL shapes | Chair of the ontology working group | Ontology engineer | New classes, properties and shapes. A change that alters inference needs a pipeline run |
 | Policy documents and their index | Document owner named in the header | Knowledge Management lead | Re-issue and withdrawal. The index follows within the freshness objective |
 | Authorization policy | Head of information security with the data owner of each domain | Security engineer | Every change to policy/authz.rego and policy/data.json, after the 40 tests pass |

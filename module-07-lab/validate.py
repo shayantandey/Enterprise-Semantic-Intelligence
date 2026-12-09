@@ -15,7 +15,6 @@ def judge(item):
     t0 = time.perf_counter(); state = assistant.ask(item["question"], item["user"]); seconds = time.perf_counter() - t0
     a, plan = state["answer"], state["plan"]
     text = " ".join(c.text for c in a.claims)
-    if item["qid"] == "C05": text += f" {sum(1 for c in a.claims if 'dormant customer' in c.text)} dormant customers"
     row = dict(qid=item["qid"], category=item["category"], seconds=seconds, status=a.status, sources=plan.sources,
                route_ok=set(plan.sources) == set(item["sources"]) if item["category"] != "insufficient" else None,
                status_ok=a.status == item["status"], facts_ok=all(f in text for f in item["must_contain"]), metric_ok=None, expected_ok=None,
@@ -33,7 +32,7 @@ def judge(item):
 
 def measures():
     """Run both sets. Returns (measures, rows): measures maps a name to {"k": successes or failures counted, "n": out of}."""
-    assistant.ask("What was net revenue in Europe last quarter?", "asha")            # load the models before timing anything
+    assistant.ask("What was net revenue in the South region last quarter?", "asha")            # load the models before timing anything
     rows = [judge(i)[0] for i in labkit.validation_set()]; change = [judge(i)[0] for i in labkit.jsonl("eval/change_set.jsonl")]
     kn = lambda xs: {"k": sum(1 for x in xs if x), "n": len(xs)}
     answerable = [r for r in rows if r["category"] not in ("insufficient", "authorization")]

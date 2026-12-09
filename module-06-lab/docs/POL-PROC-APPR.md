@@ -1,20 +1,20 @@
 ---
 doc_id: POL-PROC-APPR
-title: Procurement approval limits
+title: Purchase order approval limits
 version: 4
-effective_date: 2026-02-01
+effective_date: 2026-04-01
 audience: all_staff
 status: current
 ---
 
-# Procurement approval limits
+# Purchase order approval limits
 
-## Approval limits
+## Limits
 <!-- section: limits -->
 
-A purchase order of up to EUR 50 thousand is approved by the category buyer, up to EUR 500 thousand by the Head of Category, and above that by the Chief Procurement Officer. Orders above EUR 2,000 thousand also need the approval of the Chief Financial Officer.
+A purchase order up to INR 5 lakh is approved by a category buyer. A purchase order above INR 5 lakh and up to INR 50 lakh is approved by the Head of Category. A purchase order above INR 50 lakh is approved by the Chief Procurement Officer.
 
-## Supplier concentration
-<!-- section: concentration -->
+## Splitting
+<!-- section: splitting -->
 
-A supplier that accounts for more than 10 percent of procurement spend over the last four quarters is a strategic supplier. Any decision to end or materially change the relationship with a strategic supplier is reported to the executive committee.
+An order must not be split into smaller orders to stay under a limit. Orders to one supplier for one need within 30 days are added together when the limit is applied.

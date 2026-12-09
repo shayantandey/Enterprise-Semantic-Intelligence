@@ -1,13 +1,13 @@
-# CQ1. Which suppliers supply heparin sodium to which plants today?
-PREFIX ph: <https://example.org/pharma#>
+# CQ1. Which suppliers supply red chilli powder to which plants today?
+PREFIX vr: <https://example.org/veltra#>
 PREFIX id: <https://example.org/id/>
 PREFIX schema: <https://schema.org/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 
 SELECT ?supplierName ?plantName WHERE {
-  ?agr ph:supplier ?supplier ; ph:component id:C-HEPA ; ph:toPlant ?plant ;
-       ph:validFrom ?from ; ph:validTo ?to .
+  ?agr vr:supplier ?supplier ; vr:component id:I-CHIL ; vr:toPlant ?plant ;
+       vr:validFrom ?from ; vr:validTo ?to .
   FILTER(?from <= "2026-11-01"^^xsd:date && ?to > "2026-11-01"^^xsd:date)
   ?supplier schema:name ?supplierName .
   ?plant schema:name ?plantName .

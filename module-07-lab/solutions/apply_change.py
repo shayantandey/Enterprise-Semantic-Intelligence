@@ -9,18 +9,20 @@ LAB = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(LAB))
 
 def main():
-    g = json.loads((LAB / "glossary.json").read_text(encoding="utf-8")); t = g["terms"]["GT-ACTIVECUST"]
-    t.update(version=2, window_quarters=2, approved_on="2026-10-28", definition="A customer that has been invoiced at least once in the last two complete quarters.")
-    (LAB / "glossary.json").write_text(json.dumps(g, indent=2) + "\n", encoding="utf-8"); print("1. glossary.json: GT-ACTIVECUST is version 2, window 2 quarters")
+    g = json.loads((LAB / "glossary.json").read_text(encoding="utf-8")); t = g["terms"]["GT-0130"]
+    t.update(version=2, window_months=6, approved_on="2026-10-28", definition="An ERP billing account with at least one paid order in the last 6 months.")
+    (LAB / "glossary.json").write_text(json.dumps(g, indent=2) + "\n", encoding="utf-8"); print("1. glossary.json: GT-0130 is version 2, window 6 months")
     p = LAB / "dbt" / "dbt_project.yml"; s = p.read_text(encoding="utf-8")
-    s = re.sub(r"active_window_quarters: \d+", "active_window_quarters: 2", s); s = re.sub(r"active_definition_version: \d+", "active_definition_version: 2", s)
-    p.write_text(s, encoding="utf-8"); print("2. dbt/dbt_project.yml: both variables are 2")
-    p = LAB / "semantic_model.json"; s = p.read_text(encoding="utf-8")
-    s = s.replace('"glossary_term": "GT-ACTIVECUST", "version": 1', '"glossary_term": "GT-ACTIVECUST", "version": 2').replace("in the last four complete quarters.", "in the last two complete quarters.")
+    s = re.sub(r"active_window_months: \d+", "active_window_months: 6", s); s = re.sub(r"active_definition_version: \d+", "active_definition_version: 2", s)
+    p.write_text(s, encoding="utf-8"); print("2. dbt/dbt_project.yml: window 6 months, version 2")
+    p = LAB / "semantic_model.json"; m = json.loads(p.read_text(encoding="utf-8")); s = p.read_text(encoding="utf-8")
+    for name in ("active_customers", "active_customer_share"):          # the version line inside each of the two customer metrics
+        start = s.index(f'"{name}": {{'); end = s.index("}", start)
+        s = s[:start] + s[start:end].replace('"version": 1', '"version": 2').replace("in the last 12 months.", "in the last 6 months.") + s[end:]
     p.write_text(s, encoding="utf-8"); print("3. semantic_model.json: both customer metrics are version 2")
     shutil.copy2(LAB / "change" / "STD-CUST-STATUS.md", LAB / "docs" / "STD-CUST-STATUS.md"); print("4. docs/STD-CUST-STATUS.md: replaced by version 2")
     p = LAB / "eval" / "change_set.jsonl"; s = p.read_text(encoding="utf-8")
-    for old, new in (("55 customers", "45 customers"), ("28 customers", "23 customers"), ("91.7 percent", "75.0 percent"), ("four complete quarters", "two complete quarters"), ("5 dormant customers", "15 dormant customers")):
+    for old, new in (("2,478 customers", "2,413 customers"), ("639 customers", "623 customers"), ("80.9 percent", "78.8 percent"), ("paid order in the last 12 months", "paid order in the last 6 months"), ("153 customer accounts in the North region are dormant", "169 customer accounts in the North region are dormant")):
         s = s.replace(old, new)
     p.write_text(s, encoding="utf-8"); print("5. eval/change_set.jsonl: the five expected values are those of the change request")
     for cmd in (["run_dbt.py", "build"], ["export_customers.py"], ["refresh_index.py"]):

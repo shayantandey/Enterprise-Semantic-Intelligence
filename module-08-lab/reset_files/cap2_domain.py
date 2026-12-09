@@ -1,6 +1,6 @@
 """Capstone lab 2: add your domain. The installer and verifier of a domain pack, provided.
 
-    python cap2_domain.py returns          install and verify the pack in packs/returns  (also: rebates, accounts)
+    python cap2_domain.py returns          install and verify the pack in packs/returns  (also: rebates, loyalty)
     python cap2_domain.py returns --worked install the worked pack from solutions/packs/returns
     python cap2_domain.py --remove         take the installed pack out again
     python cap2_domain.py --status         which pack is installed
@@ -14,7 +14,7 @@ import importlib, json, shutil, sys
 from pathlib import Path
 LAB = Path(__file__).resolve().parent
 sys.path.insert(0, str(LAB))
-PACKS = ("returns", "rebates", "accounts")
+PACKS = ("returns", "rebates", "loyalty")
 STATE = LAB / "results" / "pack.json"
 CORE = ("glossary.json", "semantic_model.json", "policy/data.json")
 
@@ -47,8 +47,9 @@ def remove(quiet=False):
     (LAB / "graph" / "queries" / f"{st['query']}.rq").unlink(missing_ok=True)
     gdb.clear_graph(gdb.REPO, gdb.GRAPH + st["domain"])
     con = ops.con()
-    if con.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (f"dom_{st['domain']}",)).fetchone():       # the pack's group role goes too, or the grants would no longer agree with the policy
-        con.execute(f"DROP OWNED BY dom_{st['domain']}"); con.execute(f"DROP ROLE dom_{st['domain']}")
+    role = f"{warehouse.PREFIX}dom_{st['domain']}"
+    if con.execute("SELECT 1 FROM pg_roles WHERE rolname = %s", (role,)).fetchone():       # the pack's group role goes too, or the grants would no longer agree with the policy
+        con.execute(f"DROP OWNED BY {role}"); con.execute(f"DROP ROLE {role}")
     warehouse.sync_grants(con); pdp.load(); docstore.build_index(con); ops.loaded("document index", "pack removed")
     STATE.unlink()
     if not quiet: print(f"Pack '{st['pack']}' removed. The governed files are as they were before the install.")
@@ -74,11 +75,11 @@ def install(name, folder):
     shutil.copy2(folder / "query.rq", LAB / "graph" / "queries" / f"{pack['graph']['query']}.rq")
     _write(STATE, {"pack": name, "domain": dom, "metric": mname, "term": tid, "doc_id": pack["document"]["doc_id"], "query": pack["graph"]["query"], "worked": folder.parent.parent.name == "solutions"})
     con = ops.con(); held = warehouse.sync_grants(con); pdp.load()
-    gdb.clear_graph(gdb.REPO, gdb.GRAPH + dom); gdb.load_turtle(gdb.REPO, LAB / "packs" / name / pack["graph"]["file"], gdb.GRAPH + dom); ops.loaded(f"named graph {dom}", f"pack {name}")
+    gdb.clear_graph(gdb.REPO, gdb.GRAPH + dom); gdb.load_turtle(gdb.REPO, LAB / "packs" / name / pack["graph"]["file"], gdb.GRAPH + dom); ops.loaded(f"graph: {dom}", f"pack {name}")
     n = docstore.build_index(con); ops.loaded("document index", f"pack {name}")
     graph_tool.TEMPLATES.clear(); graph_tool.TEMPLATES.update(graph_tool._load())
     print(f"Installed: term {tid}, metric {mname}, domain '{dom}' on {', '.join(pack['tables'])}, document {pack['document']['doc_id']} ({n} chunks indexed in all), named graph g:{dom}, query {pack['graph']['query']}.")
-    print(f"Entitled: metrics {', '.join(pack['roles']['metrics'])}; graph {', '.join(pack['roles']['graph'])}. Database grants synchronised ({sum(1 for _, r in held if r == 'dom_' + dom)} users hold dom_{dom}).")
+    print(f"Entitled: metrics {', '.join(pack['roles']['metrics'])}; graph {', '.join(pack['roles']['graph'])}. Database grants synchronised ({sum(1 for _, r in held if r == 'dom_' + dom)} users hold {warehouse.PREFIX}dom_{dom}).")
     return pack, mname
 
 def verify(name, folder, pack, mname):

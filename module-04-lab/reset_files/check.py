@@ -3,7 +3,7 @@
 Run:  python check.py 2     the vocabulary        02_vocabulary/vocabulary.ttl
       python check.py 3     the ontology          03_ontology/ontology.ttl   (your download from WebProtege)
       python check.py 5     the shapes            05_shapes/shapes.ttl
-      python check.py 6     the repository 'pharma' and what was imported into it
+      python check.py 6     the repository 'veltra' and what was imported into it
       python check.py 7     the data in the repository
 Add --answers to check the worked file from the solutions folder.
 
@@ -55,7 +55,7 @@ def publish(path, name):
         target = HERE / "graphdb" / "import" / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(path, target)
-        print(f"\n{len(results)} of {len(results)} checks pass. Published to graphdb/import/{name}, where the Workbench finds it under Import, Server files.")
+        print(f"\n{len(results)} of {len(results)} checks pass. Published to graphdb/import/{name}. In the Workbench, import it with Import, Upload RDF files.")
     else:
         print(f"\n{sum(results)} of {len(results)} checks pass. The file is not published until all pass.")
 
@@ -68,15 +68,15 @@ def check_vocabulary():
         return check("the file is valid Turtle", False)
     check("the file is valid Turtle", True)
     n = gdb.count(r, "?c a skos:Concept", infer=False)
-    check("eight concepts", n == 8, f"{n} found")
+    check("seven concepts", n == 7, f"{n} found")
     bad = gdb.count(r, "?c a skos:Concept . FILTER NOT EXISTS { ?c skos:prefLabel ?l ; skos:definition ?d ; skos:exactMatch ?g ; skos:inScheme voc:supply-risk }", infer=False)
     check("every concept has a preferred label, a definition, a glossary match and a scheme", bad == 0, f"{bad} incomplete")
-    check("TODO 1: voc:packaging-component is narrower than voc:component, with two alternative labels",
-          gdb.ask(r, 'voc:packaging-component skos:broader voc:component ; skos:altLabel "Primary packaging"@en , "Container closure"@en', infer=False))
-    check("TODO 2: voc:distributor is narrower than voc:customer, with two alternative labels",
-          gdb.ask(r, 'voc:distributor skos:broader voc:customer ; skos:altLabel "Wholesaler"@en , "Stockist"@en', infer=False))
-    check("TODO 3: ph:PackagingComponent and ph:Distributor point to their concepts",
-          gdb.ask(r, "ph:PackagingComponent rdfs:seeAlso voc:packaging-component . ph:Distributor rdfs:seeAlso voc:distributor", infer=False))
+    check("TODO 1: voc:packaging-material is narrower than voc:component, with two alternative labels",
+          gdb.ask(r, 'voc:packaging-material skos:broader voc:component ; skos:altLabel "Food-contact packaging"@en , "Pouch stock"@en', infer=False))
+    check("TODO 2: voc:franchise-partner is narrower than voc:outlet, with two alternative labels",
+          gdb.ask(r, 'voc:franchise-partner skos:broader voc:outlet ; skos:altLabel "Franchisee"@en , "Partner store"@en', infer=False))
+    check("TODO 3: vr:PackagingMaterial and vr:FranchisePartner point to their concepts",
+          gdb.ask(r, "vr:PackagingMaterial rdfs:seeAlso voc:packaging-material . vr:FranchisePartner rdfs:seeAlso voc:franchise-partner", infer=False))
     gdb.delete_repository(gdb.SCRATCH)
     publish(path, "vocabulary.ttl")
 
@@ -98,27 +98,27 @@ def check_ontology():
     stray = gdb.count(r, '?e a ?kind . FILTER(?kind IN (owl:Class, owl:ObjectProperty, owl:DatatypeProperty) && STRSTARTS(STR(?e), "http://webprotege.stanford.edu/"))', infer=False)
     check("step 1: no entity has a webprotege.stanford.edu IRI", stray == 0,
           f"{stray} found. New Entity Settings were not saved before the entity was created. Delete it and create it again." if stray else "")
-    unlabelled = gdb.count(r, '?c a owl:Class . FILTER(STRSTARTS(STR(?c), "https://example.org/pharma#")) FILTER NOT EXISTS { ?c rdfs:label ?l }', infer=False)
+    unlabelled = gdb.count(r, '?c a owl:Class . FILTER(STRSTARTS(STR(?c), "https://example.org/veltra#")) FILTER NOT EXISTS { ?c rdfs:label ?l }', infer=False)
     check("every class of the ontology has a label", unlabelled == 0, f"{unlabelled} without")
-    check("step 2: ph:Hospital is a subclass of ph:Customer, with a comment",
-          gdb.ask(r, "ph:Hospital rdfs:subClassOf ph:Customer ; rdfs:comment ?c", infer=False))
-    check("step 3: ph:shipDate is a data property with domain ph:Shipment and range xsd:date",
-          gdb.ask(r, "ph:shipDate a owl:DatatypeProperty ; rdfs:domain ph:Shipment ; rdfs:range xsd:date", infer=False))
-    check("step 3: ph:aboutSupplier is an object property with domain ph:DisruptionNotice and range ph:Supplier",
-          gdb.ask(r, "ph:aboutSupplier a owl:ObjectProperty ; rdfs:domain ph:DisruptionNotice ; rdfs:range ph:Supplier", infer=False))
-    n = gdb.count(r, "?p a ph:Product , schema:Product", what="DISTINCT ?p")
-    check("step 4: reuse of GS1 and schema.org: all 10 products are inferred to be schema:Product", n == 10, f"{n} of 10")
-    n = gdb.count(r, "?p a ph:CriticalProduct", what="DISTINCT ?p")
-    check("step 5: the restriction: 4 products are inferred to be ph:CriticalProduct", n == 4, f"{n} of 4")
-    disjoint = gdb.ask(r, "ph:Plant owl:disjointWith ph:Organization") or gdb.ask(r, "?x a owl:AllDisjointClasses ; owl:members ?l . ?l rdf:rest*/rdf:first ph:Plant . ?l rdf:rest*/rdf:first ph:Organization", infer=False)
-    check("step 6: ph:Plant and ph:Organization are disjoint", disjoint)
+    check("step 2: vr:Store is a subclass of vr:Outlet, with a comment",
+          gdb.ask(r, "vr:Store rdfs:subClassOf vr:Outlet ; rdfs:comment ?c", infer=False))
+    check("step 3: vr:shipDate is a data property with domain vr:Shipment and range xsd:date",
+          gdb.ask(r, "vr:shipDate a owl:DatatypeProperty ; rdfs:domain vr:Shipment ; rdfs:range xsd:date", infer=False))
+    check("step 3: vr:aboutSupplier is an object property with domain vr:DisruptionNotice and range vr:Supplier",
+          gdb.ask(r, "vr:aboutSupplier a owl:ObjectProperty ; rdfs:domain vr:DisruptionNotice ; rdfs:range vr:Supplier", infer=False))
+    n = gdb.count(r, "?p a vr:Product , schema:Product", what="DISTINCT ?p")
+    check("step 4: reuse of GS1 and schema.org: all 40 products are inferred to be schema:Product", n == 40, f"{n} of 40")
+    n = gdb.count(r, "?p a vr:HighRiskProduct", what="DISTINCT ?p")
+    check("step 5: the restriction: 6 products are inferred to be vr:HighRiskProduct", n == 6, f"{n} of 6")
+    disjoint = gdb.ask(r, "vr:Plant owl:disjointWith vr:Organization") or gdb.ask(r, "vr:Organization owl:disjointWith vr:Plant") or gdb.ask(r, "?x a owl:AllDisjointClasses ; owl:members ?l . ?l rdf:rest*/rdf:first vr:Plant . ?l rdf:rest*/rdf:first vr:Organization", infer=False)
+    check("step 6: vr:Plant and vr:Organization are disjoint", disjoint)
     gdb.delete_repository(gdb.SCRATCH)
     publish(path, "ontology.ttl")
 
 
-VALID = """@prefix ph: <https://example.org/pharma#> . @prefix id: <https://example.org/id/> . @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
-id:T-1 a ph:SupplyAgreement ; ph:supplier id:G-SUP-0001 ; ph:component id:C-HEPA ; ph:toPlant id:PL-AHM ;
-    ph:validFrom "2026-01-01"^^xsd:date ; ph:validTo %s ."""
+VALID = """@prefix vr: <https://example.org/veltra#> . @prefix id: <https://example.org/id/> . @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+id:T-1 a vr:SupplyAgreement ; vr:supplier id:G-SUP-0001 ; vr:component id:I-CHIL ; vr:toPlant id:PL-NSK ;
+    vr:validFrom "2026-01-01"^^xsd:date ; vr:validTo %s ."""
 
 
 def check_shapes():
@@ -142,26 +142,26 @@ def check_shapes():
     check("a well-formed agreement is accepted", ok, "; ".join(v[3] for v in found)[:200])
     ok, found = accepted((VALID % '"31/12/2027"^^xsd:date').replace("T-1", "T-2"))
     check("TODO 1: an agreement with the valid-to date '31/12/2027' is rejected", not ok and any("validTo" in v[1] for v in found))
-    ok, found = accepted((VALID % '"9999-12-31"^^xsd:date').replace("T-1", "T-3").replace("ph:validTo", "ph:validTo \"2030-01-01\"^^xsd:date ,"))
+    ok, found = accepted((VALID % '"9999-12-31"^^xsd:date').replace("T-1", "T-3").replace("vr:validTo", "vr:validTo \"2030-01-01\"^^xsd:date ,"))
     check("TODO 1: an agreement with two valid-to dates is rejected", not ok and any("validTo" in v[1] for v in found))
-    ok, found = accepted((VALID % '"9999-12-31"^^xsd:date').replace("T-1", "T-4").replace("id:C-HEPA", "id:C-NOPE"))
-    late = not ok and any("C-NOPE" in v[0] for v in found)
+    ok, found = accepted((VALID % '"9999-12-31"^^xsd:date').replace("T-1", "T-4").replace("id:I-CHIL", "id:I-NOPE"))
+    late = not ok and any("I-NOPE" in v[0] for v in found)
     print(f"  {'ok  ' if late else 'later'}  TODO 2 (exercise 7): an agreement for an unknown component is rejected" + ("" if late else ": not yet, and not needed to publish"))
     gdb.delete_repository(gdb.SCRATCH)
     publish(path, "shapes.ttl")
 
 
 def check_repository():
-    print("Repository 'pharma'")
+    print("Repository 'veltra'")
     repos = gdb.repositories()
     check("the repository exists", gdb.PHYSICAL in repos)
     if gdb.PHYSICAL not in repos:
         return
     r = gdb.PHYSICAL
-    check("the vocabulary is imported", gdb.ask(r, "voc:active-ingredient a skos:Concept", infer=False))
-    check("the ontology is imported", gdb.ask(r, "ph:SupplyAgreement a owl:Class", infer=False))
-    check("inference is on with an OWL 2 RL ruleset: ph:Hospital is inferred to be a subclass of ph:Organization",
-          gdb.ask(r, "ph:Hospital rdfs:subClassOf ph:Organization") and not gdb.ask(r, "ph:Hospital rdfs:subClassOf ph:Organization", infer=False))
+    check("the vocabulary is imported", gdb.ask(r, "voc:spice a skos:Concept", infer=False))
+    check("the ontology is imported", gdb.ask(r, "vr:SupplyAgreement a owl:Class", infer=False))
+    check("inference is on with an OWL 2 RL ruleset: vr:Store is inferred to be a subclass of vr:Organization",
+          gdb.ask(r, "vr:Store rdfs:subClassOf vr:Organization") and not gdb.ask(r, "vr:Store rdfs:subClassOf vr:Organization", infer=False))
     try:
         gdb.load_turtle(r, (VALID % '"not a date"^^xsd:date').replace("T-1", "CHECK-6"))
         gdb.update(r, "DELETE WHERE { id:CHECK-6 ?p ?o }")
@@ -173,17 +173,17 @@ def check_repository():
 
 
 def check_data():
-    print("Data in the repository 'pharma'")
+    print("Data in the repository 'veltra'")
     r = gdb.PHYSICAL
-    agreements = 25 if gdb.ask(r, "id:LOAD-2026-11-03 a prov:Activity", infer=False) else 24      # exercise 12 adds one
-    for label, pattern, want in (("suppliers", "?s a ph:Supplier", 10), ("plants", "?s a ph:Plant", 4), ("products", "?s a ph:Product", 10),
-                                 ("shipments", "?s a ph:Shipment", 420), ("supply agreements", "?s a ph:SupplyAgreement", agreements),
-                                 ("disruption notices", "?s a ph:DisruptionNotice", 2)):
+    agreements = 31 if gdb.ask(r, "id:LOAD-2026-11-03 a prov:Activity", infer=False) else 30      # exercise 12 adds one
+    for label, pattern, want in (("suppliers", "?s a vr:Supplier", 12), ("plants", "?s a vr:Plant", 4), ("products", "?s a vr:Product", 40),
+                                 ("shipments", "?s a vr:Shipment", 14924), ("supply agreements", "?s a vr:SupplyAgreement", agreements),
+                                 ("disruption notices", "?s a vr:DisruptionNotice", 1)):
         n = gdb.count(r, pattern, infer=False)
-        check(f"{want} {label} stated", n == want, f"{n}")
-    n = gdb.count(r, "?s a ph:Customer")
-    check("24 customers with inference on", n == 24, f"{n}")
-    check("the rejected batch left nothing behind", not gdb.ask(r, "id:AGR-101 ?p ?o", infer=False))
+        check(f"{want:,} {label} stated", n == want, f"{n:,}")
+    n = gdb.count(r, "?s a vr:Outlet")
+    check("29 outlets with inference on", n == 29, f"{n}")
+    check("the rejected batch left nothing behind", not gdb.ask(r, "id:SA-3101 ?p ?o", infer=False))
     check("the load is recorded with its time", gdb.ask(r, "id:LOAD-2026-11-01 prov:endedAtTime ?t", infer=False))
     print(f"\n{sum(results)} of {len(results)} checks pass.")
 

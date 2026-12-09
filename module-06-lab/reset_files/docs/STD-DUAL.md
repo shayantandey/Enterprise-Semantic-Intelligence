@@ -1,20 +1,20 @@
 ---
 doc_id: STD-DUAL
-title: Dual sourcing standard
-version: 2
-effective_date: 2025-07-01
+title: Dual sourcing standard for high-risk products
+version: 1
+effective_date: 2025-10-01
 audience: all_staff
 status: current
 ---
 
-# Dual sourcing standard
+# Dual sourcing standard for high-risk products
 
-## The standard
-<!-- section: rule -->
+## Requirement
+<!-- section: requirement -->
 
-Every component used in a critical product must have two qualified suppliers for each plant that uses it. A position with one supplier is a sole-source position and is recorded in the supply risk register.
+Every spice used in a product in the highest food safety class must have two approved suppliers for each plant that makes the product. A second supplier is approved when quality has audited its site and the plant has used at least three of its lots.
 
-## Time-limited exceptions
-<!-- section: exceptions -->
+## Transition
+<!-- section: transition -->
 
-A sole-source position is allowed for up to 12 months while a second supplier is being qualified, with the approval of the Head of Quality.
+Where a plant has one supplier of such a spice, the Head of Category names a second supplier and a date for its approval. Until then the plant keeps a safety stock of eight weeks of that spice.

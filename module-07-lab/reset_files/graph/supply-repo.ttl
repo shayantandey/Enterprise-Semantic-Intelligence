@@ -7,7 +7,7 @@
 
 [] a rep:Repository ;
     rep:repositoryID "supply" ;
-    rdfs:label "Corvane supply graph (Module 7)" ;
+    rdfs:label "Veltra supply graph (Module 7)" ;
     rep:repositoryImpl [
         rep:repositoryType "graphdb:SailRepository" ;
         sr:sailImpl [

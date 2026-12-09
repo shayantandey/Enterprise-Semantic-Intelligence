@@ -9,15 +9,15 @@ status: current
 
 # Supply base overview for the 2025 plant reviews
 
-## Ahmedabad injectables plant
-<!-- section: ahmedabad -->
+## Nashik food plant
+<!-- section: nashik -->
 
-Heparin sodium for the Ahmedabad plant comes from Baltic Synthesis and Zenith Actives. Paracetamol comes from Northfield Actives, and glass vials from Meridian Glass.
+Red chilli powder for the Nashik plant comes from Malabar Agro Foods. Cumin and turmeric come from Kaveri Spice Traders, wheat from Ganga Flour Mills and groundnut from Sahyadri Agro Processors.
 
-## Hyderabad oral solids plant
-<!-- section: hyderabad -->
+## Mysuru food plant
+<!-- section: mysuru -->
 
-Amoxicillin for Hyderabad comes from Kaveri Fine Chemicals. Paracetamol is supplied by Northfield Actives and Sagar Pharma Ingredients.
+Mysuru buys coriander, cumin and turmeric from Kaveri Spice Traders and sunflower oil from Narmada Oils. Pouches come from Coastal Packaging Works.
 
 ## Status of this memo
 <!-- section: note -->

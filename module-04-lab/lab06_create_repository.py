@@ -22,7 +22,7 @@ def main():
     if gdb.PHYSICAL in gdb.repositories():
         print(f"Repository '{gdb.PHYSICAL}' exists. It is kept. Add --recreate to start it again from empty.")
     else:
-        gdb.create_repository(gdb.HERE / "graphdb" / "config" / "pharma-repo.ttl")
+        gdb.create_repository(gdb.HERE / "graphdb" / "config" / "veltra-repo.ttl")
         print(f"Created repository '{gdb.PHYSICAL}': ruleset owl2-rl-optimized, consistency checks on, SHACL validation on.")
     folder = SOLUTIONS if answers else IMPORT
     for name, graph in (("vocabulary.ttl", None), ("ontology.ttl", None), ("shapes.ttl", gdb.SHAPES_GRAPH)):

@@ -17,7 +17,7 @@ import data, docstore, enforce, graph_tool, metrics, module6, ops, pdp, planner
 from model import Answer, Claim, Evidence, Plan, Refusal, Step
 
 route_after_plan, route_after_authorize, route_after_execute = module6.route_after_plan, module6.route_after_authorize, module6.route_after_execute
-breaching_suppliers, above_threshold = module6.breaching_suppliers, module6.above_threshold
+review_grounds, above_threshold = module6.review_grounds, module6.above_threshold
 label_for, verify_quote, insufficient = module6.label_for, module6.verify_quote, module6.insufficient
 
 class State(TypedDict, total=False):
@@ -70,16 +70,18 @@ def n_authorize(state):
     return {"allowed": allowed, "refusals": refusals, "conclusion_allowed": ok}
 
 GRAPH_SENTENCES = {
-    "suppliers_of_plant": lambda r, p: f"{r['name']} supplies the {data.PLANTS[p['plant']][0]}.",
-    "plants_of_supplier": lambda r, p: f"{data.SUPPLIERS[p['supplier']][0]} supplies the {r['name']}.",
-    "components_of_supplier": lambda r, p: f"{data.SUPPLIERS[p['supplier']][0]} supplies {r['componentName']} to the {r['plantName']} under agreement {_id(r['agreement'])}.",
-    "sole_source": lambda r, p: f"{r['name']} is the only supplier of {r['componentName']} to the {r['plantName']}.",
-    "products_exposed": lambda r, p: f"{r['productName']}{' (critical product)' if r['critical'] == 'true' else ''}, made at the {r['plantName']}, contains {r['componentName']} from {data.SUPPLIERS[p['supplier']][0]}.",
-    "open_findings": lambda r, p: f"{r['name']} has an open {r['severity']} audit finding, {_id(r['finding'])}, opened on {r['openedOn']} ({(data.TODAY - _date(r['openedOn'])).days} days ago): {r['summary']}.",
-    "certificates": lambda r, p: f"The GMP certificate of {r['name']} is {r['status']} (valid until {r['validUntil']}).",
-    "contract_terms": lambda r, p: f"The contract with {data.SUPPLIERS[p['supplier']][0]} has a notice period of {r['noticeDays']} days and an early termination fee of EUR {r['earlyTerminationFee']} thousand.",
-    "dormant_customers": lambda r, p: f"{r['name']} ({r['region']}) is a dormant customer under version {r['version']} of the definition.",
-    "agreements_of_plant": lambda r, p: f"{r['name']} supplies {r['componentName']} under agreement {_id(r['agreement'])}."}
+    "suppliers_of_plant": lambda r, p: f"{r['name']} supplies the {data.plant_name(p['plant'])}.",
+    "plants_of_supplier": lambda r, p: f"{data.supplier_name(p['supplier'])} supplies the {r['name']}.",
+    "ingredients_of_supplier": lambda r, p: f"{data.supplier_name(p['supplier'])} supplies {r['ingredientName']} to the {r['plantName']} under agreement {_id(r['agreement'])}.",
+    "sole_source": lambda r, p: f"{r['name']} is the only supplier of {r['ingredientName']} to the {r['plantName']}.",
+    "products_exposed": lambda r, p: f"{r['productName']}{' (high-risk product)' if r['highRisk'] == 'true' else ''}, made at the {r['plantName']}, contains {r['ingredientName']} from {data.supplier_name(p['supplier'])}.",
+    "audit_findings": lambda r, p: f"Audit finding {_id(r['finding'])} at {r['name']}, graded {r['grade']}, was recorded on {r['findingDate']}: {r['summary']}.",
+    "approvals": lambda r, p: f"The quality approval of {r['name']} is {r['status']} (quality record {_id(r['record'])}).",
+    "regulatory_alerts": lambda r, p: f"{r['issuer']} issued alert {_id(r['alert'])} naming {r['name']} on {r['issuedOn']} ({(data.TODAY - _date(r['issuedOn'])).days} days before 1 November 2026): {r['summary']}.",
+    "agreements_of_plant": lambda r, p: f"{r['name']} supplies {r['ingredientName']} under agreement {_id(r['agreement'])}.",
+    "contract_terms": lambda r, p: f"The contract with {data.supplier_name(p['supplier'])}, {_id(r['contract'])}, has a notice period of {r['noticeDays']} days"
+                                   + (f" and an exit fee of INR {int(r['exitFeeInr']):,}" if int(r['exitFeeInr']) else " and no exit fee") + f", and runs to {r['runsTo']}.",
+    "dormant_customers": lambda r, p: f"{int(r['dormant']):,} customer accounts in the {r['region']} region are dormant under version {r['version']} of the definition of an active customer."}
 def _id(iri): return iri.rsplit("/", 1)[-1]
 def _date(s):
     from datetime import date
@@ -95,6 +97,13 @@ def _best_sentences(question, text, keep=4):
     start = max(range(len(sents) - keep + 1), key=lambda i: (sum(score[i:i + keep]), -i))
     return " ".join(sents[start:start + keep])
 
+def _audience(user, roles):
+    """The audience a passage is held under for this user: all_staff if it has it, else the first of its audiences the user
+    may read. A chunk of the quality manual is open to quality and legal; for the procurement manager it is quality."""
+    if "all_staff" in roles: return "all_staff"
+    mine = pdp.entitled(user, "documents")
+    return next((r for r in roles if r in mine), roles[0])
+
 def run_step(step, user):
     """Run one authorized step and turn what comes back into Evidence. Returns a list (empty when the tool found nothing)."""
     out = []
@@ -106,7 +115,9 @@ def run_step(step, user):
         for row in res.rows:
             if row["value"] is None: continue
             dims = ", ".join(str(row[d]) for d in res.request.group_by)
-            text = f"{res.label}{' for ' + dims if dims else ''}{':' if res.unit == 'customers' else ' was'} {metrics.fmt(row['value'], res.unit)} {res.unit}" + (f" ({scope})." if scope else ".")
+            amount = metrics.fmt(row["value"], res.unit)
+            value = {"percent": f"was {amount} percent", "customers": f"{amount} customers"}.get(res.unit, f"was INR {amount}")
+            text = f"{res.label}{' for ' + dims if dims else ''}{':' if res.unit == 'customers' else ''} {value}" + (f" ({scope})." if scope else ".")
             out.append(Evidence(step_id=step.id, source="metrics", kind="metric", statement=text, values=row, citation=cite, resource=domain))
     elif step.source == "graph":
         res = graph_tool.query_graph(step.graph, user)
@@ -121,7 +132,7 @@ def run_step(step, user):
             cite = {"source": "documents", "chunk_key": h["chunk_key"], "doc_id": h["doc_id"], "title": h["title"], "version": h["version"], "section": h["heading"], "quote": quote}
             out.append(Evidence(step_id=step.id, source="documents", kind="passage", statement=quote,
                                 values={"coverage": round(h["coverage"], 2), "distance": round(float(h["distance"]), 3), "text": h["text"]}, citation=cite,
-                                resource="all_staff" if "all_staff" in h["allowed_roles"] else h["allowed_roles"][0]))
+                                resource=_audience(user, h["allowed_roles"])))
     return out
 
 def n_execute(state):
@@ -144,31 +155,31 @@ def n_execute(state):
 def claim_from(e):
     return Claim(text=e.statement, label=label_for(e), citations=[e.citation])
 
-def compose_breach(plan, evidence):
-    """The composed answer of lab 3: policy thresholds from the documents, breaches from metrics and graph, spend share from metrics."""
+def compose_review(plan, evidence):
+    """The composed answer of lab 3: the grounds from the policy, the facts behind them from the graph, spend shares from metrics."""
     def of(source, name=None):          # evidence by what it is, so that the order and ids of a planner's steps do not matter
         return [e for e in evidence if e.source == source and (name is None or e.citation.get("metric") == name or e.citation.get("template") == name)]
-    policy, otif, findings, certs = of("documents"), of("metrics", "otif_rate"), of("graph", "open_findings"), of("graph", "certificates")
+    policy, findings, alerts, approvals = of("documents"), of("graph", "audit_findings"), of("graph", "regulatory_alerts"), of("graph", "approvals")
     spend, sole = of("metrics", "procurement_spend_share"), of("graph", "sole_source")
     terms = module6.policy_terms(policy[0].values["text"]) if policy else None
     if not terms:
-        return None, "The retrieved policy passage does not state the three grounds for termination, so breaches cannot be assessed."
-    if not (otif and spend and certs):
-        return None, "The plan did not gather delivery rates, certificates and spend shares, which the composed answer needs."
-    breaches = breaching_suppliers(terms, [e.values for e in otif], [e.values for e in findings], [e.values for e in certs], data.TODAY)
-    shares = above_threshold([e.values for e in spend], plan.spend_threshold if plan.spend_threshold is not None else 10.0)
+        return None, "The retrieved policy passage does not state the three grounds for review, so they cannot be applied."
+    if not (findings and approvals and spend):
+        return None, "The plan did not gather audit findings, approvals and spend shares, which the composed answer needs."
+    grounds = review_grounds(terms, [e.values for e in findings], [e.values for e in alerts], [e.values for e in approvals], data.TODAY)
+    limit = plan.spend_threshold if plan.spend_threshold is not None else 10.0
+    shares = above_threshold([e.values for e in spend], limit)
     claims = [Claim(text=policy[0].values["text"], label=label_for(policy[0]), citations=[dict(policy[0].citation, quote=policy[0].values["text"])])]
-    both = [k for k in breaches if k in shares]; below = [k for k in breaches if k not in shares]
-    behind = {"delivery": otif, "finding": findings, "certificate": certs}
+    both = [k for k in grounds if k in shares]; below = [k for k in grounds if k not in shares]
+    behind = {"audit": findings, "regulator": alerts, "approval": approvals}
     for key in both + below:                                        # every supplier the conclusion names gets its evidence shown
-        for reason in breaches[key]:
-            claims += [claim_from(e) for e in behind[reason["kind"]] if key in str(e.values) and (reason["kind"] != "delivery" or e.values.get("quarter") in reason["quarters"])
-                       and (reason["kind"] != "finding" or e.values.get("severity") == "critical")]
+        for reason in grounds[key]:
+            claims += [claim_from(e) for e in behind[reason["kind"]] if key in str(e.values) and (reason["kind"] != "audit" or e.values.get("grade") == "MAJOR")
+                       and (reason["kind"] != "approval" or e.values.get("status") in terms["approval_states"])]
         claims += [claim_from(e) for e in spend + sole if key in str(e.values)]
-    others = [data.SUPPLIERS[k][0] for k in below]
-    names = [data.SUPPLIERS[k][0] for k in both]; limit = plan.spend_threshold if plan.spend_threshold is not None else 10.0
-    text = (f"{len(names)} supplier{'s' if len(names) != 1 else ''} breach the termination policy and account for more than {limit:g} percent of procurement spend: {', '.join(names) or 'none'}."
-            + (f" In breach and below the spend threshold: {', '.join(others)}." if others else ""))
+    names = [data.supplier_name(k) for k in both]; others = [data.supplier_name(k) for k in below]
+    text = (f"{len(names)} supplier{'s' if len(names) != 1 else ''} meet{'s' if len(names) == 1 else ''} a ground for review and account{'s' if len(names) == 1 else ''} for more than {limit:g} percent of procurement spend: {', '.join(names) or 'none'}."
+            + (f" Meeting a ground and below the spend threshold: {', '.join(others)}." if others else ""))
     claims.append(Claim(text=text, label="model interpretation"))
     return claims, None
 
@@ -178,8 +189,8 @@ def n_compose(state):
     for e in dropped:
         ops.record(state["user"], pdp.users().get(state["user"], {}).get("role", "unknown"), "context filter", e.source, e.resource, "deny", "Evidence the user is not entitled to was removed before composition.", {"step": e.step_id})
     gaps = list(state.get("gaps", []))
-    if plan.composition == "breach_and_spend" and state.get("conclusion_allowed", True):
-        claims, why = compose_breach(plan, evidence)
+    if plan.composition == "review_and_spend" and state.get("conclusion_allowed", True):
+        claims, why = compose_review(plan, evidence)
         if claims is None:
             return {"abstention": why, "answer": Answer(status="abstained", abstention=why)}
     elif plan.composition:                               # a composed answer needs every step; with refusals only the open parts are shown
@@ -190,6 +201,9 @@ def n_compose(state):
     ran = {s.id for s in state["allowed"]}                           # a reading made for a step that was refused is not shown
     claims += [Claim(text=r.text, label="model interpretation") for r in plan.interpretations
                if (not plan.composition or state.get("conclusion_allowed", True)) and (not r.steps or ran & set(r.steps))]
+    if not claims:                                                   # everything found was removed by the context filter
+        why = gaps[0] if gaps else "The evidence found is not evidence this user may see, so nothing is answered."
+        return {"answer": Answer(status="abstained", abstention=why, refusals=state["refusals"]), "evidence": evidence, "dropped": len(dropped)}
     status = "partial" if state["refusals"] or gaps else "answered"
     return {"answer": Answer(status=status, claims=claims, refusals=state["refusals"], gaps=gaps), "evidence": evidence, "dropped": len(dropped)}
 
@@ -250,14 +264,14 @@ def build():
     for last in ("verify", "abstain", "refuse"): g.add_edge(last, END)
     return g.compile()
 
-_app = None
 def graph_sentence(template, row, params):
     """One row of a graph query as a sentence. The queries of Modules 6 and 7 have their own wording above. A query added by a
-    domain pack gives its wording in its file, as '# sentence: {name} is a key account ...', filled from the row's columns."""
+    domain pack gives its wording in its file, as '# sentence: {name} ...', filled from the row's columns."""
     if template in GRAPH_SENTENCES: return GRAPH_SENTENCES[template](row, params)
     pattern = graph_tool.TEMPLATES[template].get("sentence")
     return pattern.format(**row) if pattern else "; ".join(f"{k}: {v}" for k, v in row.items()) + "."
 
+_app = None
 def ask(question, user="asha"):
     """Answer one question as one user. Returns the final state: plan, refusals, evidence and answer."""
     global _app

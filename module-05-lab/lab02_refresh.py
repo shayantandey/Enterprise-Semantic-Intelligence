@@ -1,7 +1,7 @@
 """Lab 2. Apply one re-issued document and one withdrawn document to the index without rebuilding it.
 
 Run:  python lab02_refresh.py
-incoming/CC-GOLD_v4.md replaces version 3 of the Gold Credit Card policy. incoming/withdrawn.txt names a document to remove."""
+incoming/RETURNS_v4.md replaces version 3 of the returns and refunds policy. incoming/withdrawn.txt names a document to remove."""
 import sys
 from pathlib import Path
 LAB = Path(__file__).resolve().parent; LAB = LAB.parent if LAB.name == "solutions" else LAB
@@ -30,17 +30,17 @@ def withdraw(con, doc_ids):
 def main():
     import indexer
     con = db.connect()
-    before = con.execute("SELECT version, count(*) FROM chunks WHERE doc_id='CC-GOLD' GROUP BY 1").fetchall()
-    print(f"Before: CC-GOLD in the index as (version, chunks) = {before}")
+    before = con.execute("SELECT version, count(*) FROM chunks WHERE doc_id='RETURNS' GROUP BY 1").fetchall()
+    print(f"Before: RETURNS in the index as (version, chunks) = {before}")
     incoming = sorted((LAB / "incoming").glob("*.md"))
     embedded, kept, deleted = indexer.sync(con, incoming, labkit.config(), "lab 2 refresh from incoming/")
     gone = (LAB / "incoming" / "withdrawn.txt").read_text().split()
     removed = labkit.use("lab02_refresh", "withdraw")(con, gone)
     print(f"  withdrawn {gone}: {removed} chunks removed")
-    after = con.execute("SELECT version, count(*) FROM chunks WHERE doc_id='CC-GOLD' GROUP BY 1").fetchall()
-    print(f"After:  CC-GOLD in the index as (version, chunks) = {after}")
-    row = con.execute("SELECT text FROM chunks WHERE chunk_key='CC-GOLD:late:1'").fetchone()
-    print("\n  The late payment table now reads:\n    " + row[0].replace("\n", "\n    "))
+    after = con.execute("SELECT version, count(*) FROM chunks WHERE doc_id='RETURNS' GROUP BY 1").fetchall()
+    print(f"After:  RETURNS in the index as (version, chunks) = {after}")
+    row = con.execute("SELECT text FROM chunks WHERE chunk_key='RETURNS:window:1'").fetchone()
+    print("\n  The return window table now reads:\n    " + row[0].replace("\n", "\n    "))
     print("\n  Index runs so far:")
     labkit.table(con.execute("SELECT run_id, note, embedded, kept, deleted, tokens FROM index_runs ORDER BY 1").fetchall(), ["run", "note", "embedded", "kept", "deleted", "tokens"])
     print("\nNext: python check.py 2")

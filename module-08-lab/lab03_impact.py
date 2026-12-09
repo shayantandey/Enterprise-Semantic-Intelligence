@@ -1,6 +1,6 @@
 """Lab 3. Impact analysis: what depends on the definition of an active customer?
 
-Run:  python lab03_impact.py             the assets that depend on the glossary term GT-ACTIVECUST
+Run:  python lab03_impact.py             the assets that depend on the glossary term GT-0130
       python lab03_impact.py --status    which of them agree with the glossary now
 You write downstream(). Then you make the change of change/CR-2026-014.md in every asset the analysis lists."""
 import sys
@@ -12,7 +12,7 @@ def downstream(edges, start):
     """Return every asset that depends on `start`, directly or through other assets, with its distance.
 
     edges   a list of (upstream, downstream, how) tuples: the downstream asset depends on the upstream one
-    start   the id of the asset that is about to change, for example "GT-ACTIVECUST"
+    start   the id of the asset that is about to change, for example "GT-0130"
     Return a dict {asset id: hops}, where hops is the length of the shortest chain of edges from start to the asset
     (1 for a direct dependent). Do not include start itself. An asset reachable by two routes is listed once, with the
     shorter distance. The lineage has no cycles, but your function must not loop forever if one is ever recorded."""
@@ -33,16 +33,16 @@ def main():
         print(f"\n{sum(1 for r in rows if r[2])} of {len(rows)} assets agree with the glossary term.")
         return
     assets, edges = lineage.assets_and_edges()
-    hit = labkit.use("lab03_impact", "downstream")(edges, "GT-ACTIVECUST")
+    hit = labkit.use("lab03_impact", "downstream")(edges, "GT-0130")
     how = {}
     for up, down, why in edges:
-        if down in hit and (up == "GT-ACTIVECUST" or up in hit): how.setdefault(down, why.split(":")[0])
+        if down in hit and (up == "GT-0130" or up in hit): how.setdefault(down, why.split(":")[0])
     print(f"Lineage: {len(assets)} assets, {len(edges)} edges ({sum(1 for e in edges if e[2].startswith('discovered'))} discovered from the tools, {sum(1 for e in edges if e[2].startswith('recorded'))} recorded by hand)\n")
     tests = sorted(a for a in hit if assets[a]["kind"] == "dbt test")
     shown = {a: h for a, h in hit.items() if a not in tests}
     rows = [[h, assets[a]["kind"], a, assets[a]["owner"], how.get(a, "")] for a, h in sorted(shown.items(), key=lambda kv: (kv[1], kv[0]))]
-    if tests: rows.append([hit[tests[0]], "dbt tests", f"{len(tests)} tests on analytics.customer_status", "Data Engineering", "discovered"])
-    print(f"Assets that depend on GT-ACTIVECUST, 'Active customer': {len(shown)}, and {len(tests)} dbt tests\n")
+    if tests: rows.append([hit[tests[0]], "dbt tests", f"{len(tests)} tests on m08.customer_status", "Data Engineering", "discovered"])
+    print(f"Assets that depend on GT-0130, 'Active customer': {len(shown)}, and {len(tests)} dbt tests\n")
     labkit.table(sorted(rows, key=lambda r: (r[0], r[2])), ["hops", "kind", "asset", "owner", "edge"])
     by_hand = sorted(a for a in shown if how.get(a, "").startswith("recorded"))
     print(f"\n{len(by_hand)} of the {len(shown)} assets are reached only because someone recorded the dependency by hand.")

@@ -1,0 +1,55 @@
+{
+  "domain": "loyalty",
+  "owner": "Head of loyalty",
+  "tables": [
+    "m08.loyalty_tiers"
+  ],
+  "term": {
+    "id": "GT-0190",
+    "label": "Premium member share",
+    "definition": "Open loyalty members in the Gold or Platinum tier on the last day of a fiscal quarter, as a percentage of all open loyalty members on that day, by the region of the member's home store.",
+    "owner": "Head of loyalty",
+    "steward": "Kiran Shah",
+    "version": 1,
+    "approved_on": "2026-11-01"
+  },
+  "metric": {
+    "name": "premium_member_share",
+    "label": "Premium member share",
+    "unit": "percent",
+    "domain": "loyalty",
+    "owner": "Head of loyalty",
+    "glossary_term": "GT-0190",
+    "version": 1,
+    "description": "Open loyalty members in the Gold or Platinum tier on the last day of a fiscal quarter, as a percentage of all open loyalty members on that day, by the region of the member's home store.",
+    "dimensions": [
+      "region",
+      "quarter"
+    ],
+    "words": [
+      "premium member share",
+      "share of premium members",
+      "premium members"
+    ],
+    "base": "SELECT quarter, region, member_id, tier FROM loyalty_tiers",
+    "expression": "100.0 * COUNT(*) FILTER (WHERE tier IN ('Gold', 'Platinum')) / NULLIF(COUNT(*), 0)"
+  },
+  "roles": {
+    "metrics": [
+      "executive",
+      "customer_analyst"
+    ],
+    "graph": [
+      "executive",
+      "customer_analyst"
+    ]
+  },
+  "document": {
+    "doc_id": "STD-LOYALTY",
+    "file": "standard.md"
+  },
+  "graph": {
+    "file": "graph.ttl",
+    "query": "tier_changes"
+  }
+}

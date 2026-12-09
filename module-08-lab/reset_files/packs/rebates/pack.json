@@ -1,39 +1,37 @@
 {
   "domain": "rebates",
-  "owner": "Head of Pricing",
+  "owner": "Head of procurement",
   "tables": [
-    "wh.invoices",
-    "wh.rebate_accruals"
+    "m08.vendor_funding"
   ],
   "term": {
-    "id": "GT-REBATERATE",
-    "label": "Rebate rate",
+    "id": "GT-0440",
+    "label": "Vendor funding",
     "definition": "TODO: one sentence, from the standard in this folder. Say what is divided by what, or what is counted.",
-    "owner": "Head of Pricing",
-    "steward": "Farid Khan",
+    "owner": "Head of procurement",
+    "steward": "Priya Nair",
     "version": 1,
     "approved_on": "2026-11-01"
   },
   "metric": {
-    "name": "rebate_rate",
-    "label": "Rebate rate",
-    "unit": "percent",
+    "name": "vendor_funding",
+    "label": "Vendor funding",
+    "unit": "INR",
     "domain": "rebates",
-    "owner": "Head of Pricing",
-    "glossary_term": "GT-REBATERATE",
+    "owner": "Head of procurement",
+    "glossary_term": "GT-0440",
     "version": 1,
     "description": "TODO: the same sentence as the term's definition",
     "dimensions": [
-      "region",
-      "product_family",
+      "supplier",
       "quarter"
     ],
     "words": [
-      "rebate rate",
-      "rate of rebates",
-      "rebates as a share"
+      "vendor funding",
+      "supplier funding",
+      "funding accrued"
     ],
-    "base": "TODO: a SELECT that returns one row for each quarter, region and product family with the columns the expression needs. Read the brief.",
+    "base": "TODO: a SELECT that returns the columns the expression needs, with the dimensions under their names. Read the brief.",
     "expression": "TODO: the aggregate over the base rows"
   },
   "roles": {

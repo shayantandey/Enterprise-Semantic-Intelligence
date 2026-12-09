@@ -58,11 +58,11 @@ GROUP BY chunk_key
 ORDER BY score DESC, chunk_key
 LIMIT %(n)s"""
 
-DEMO = [("What does CHG-104 cost?", "agent", "SAV-BASIC:charges"),
-        ("How much is the bounce charge on a home loan EMI?", "agent", "HL-STD:bounce"),
-        ("Within how many days is a claim on a dead customer's account settled once papers are complete?", "agent", "DECEASED:timeline"),
-        ("Which hold code do I place for a suspected account takeover?", "fraud_analyst", "FRAUD-PLAYBOOK:action"),
-        ("Which hold code do I place for a suspected account takeover?", "agent", "FRAUD-PLAYBOOK:action")]
+DEMO = [("What does charge code DLV-202 cost?", "customer_care", "DEL-EXPRESS:charges"),
+        ("What is the shipping fee for a Slot Delivery basket of INR 1,200?", "customer_care", "DEL-SLOT:charges"),
+        ("How many days does a customer have to bring back a pair of shoes?", "customer_care", "RETURNS:window"),
+        ("Which hold code was placed in the Pune Camp refund abuse case?", "loss_prevention", "LP-INVESTIGATION:actions"),
+        ("Which hold code was placed in the Pune Camp refund abuse case?", "customer_care", "LP-INVESTIGATION:actions")]
 
 def main():
     import retriever
@@ -77,8 +77,8 @@ def main():
             row.append(str(secs.index(target) + 1) if target in secs else "-")
         rows.append(row)
     labkit.table(rows, ["question", "asked by"] + retriever.MODES)
-    print("\n  The last row is the same question from a role that may not read the fraud playbook: no method may return it.")
-    out = retriever.search(con, DEMO[1][0], "agent", cfg, "hybrid_rerank")
+    print("\n  The last row is the same question from a role that may not read the loss prevention case: no method may return it.")
+    out = retriever.search(con, DEMO[1][0], "customer_care", cfg, "hybrid_rerank")
     print(f"\nTop 5 for: {DEMO[1][0]}")
     labkit.table([(i + 1, r["chunk_key"], f"{r['score']:.2f}", r["text"][:80].replace("\n", " ") + "...") for i, r in enumerate(out["results"])], ["#", "chunk", "rerank score", "text"])
     print("\nNext: python check.py 3")

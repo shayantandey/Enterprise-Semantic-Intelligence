@@ -16,19 +16,24 @@ def _statements():
     return {"vector": lab03_hybrid.VECTOR_SQL, "fts": lab03_hybrid.FTS_SQL, "hybrid": hybrid_sql(), "hybrid_rerank": hybrid_sql()}
 
 def product_aliases(con):
-    """{alias in lower case: doc_id} built from the documents table, for example 'plus savings' -> SAV-PLUS."""
+    """{alias in lower case: doc_id} built from the documents table, for example 'gold tier' -> LOY-GOLD and
+    'express delivery' -> DEL-EXPRESS. Only documents whose product name starts with 'Veltra ' are products."""
     global _products
     if _products is None:
         _products = {}
-        for doc_id, product in con.execute("SELECT doc_id, product FROM documents WHERE product LIKE 'Lakemont %'"):
-            name = product[len("Lakemont "):].lower()
-            for alias in {name, re.sub(r" (account|card)$", "", name), name.replace(" credit card", " card")}:
+        for doc_id, product in con.execute("SELECT doc_id, product FROM documents WHERE product LIKE 'Veltra %'"):
+            name = product[len("Veltra "):].lower()
+            aliases = {name}
+            if name.startswith("rewards "):                        # 'rewards gold' is also 'gold tier' and 'gold member'
+                tier = name[len("rewards "):]
+                aliases |= {f"{tier} tier", f"{tier} member"}
+            for alias in aliases:
                 _products[alias] = doc_id
     return _products
 
 def detect_products(con, question):
     """doc_ids of the products named in the question, in order of appearance. Longer names win over the shorter names inside
-    them, a plural s is allowed, and 'Classic and Platinum credit cards' names two products that share the words 'credit card'."""
+    them, a plural s is allowed, and 'Gold and Platinum members' names two products that share the word 'member'."""
     ql, hits, aliases = question.lower(), [], product_aliases(con)
     for alias, doc_id in sorted(aliases.items(), key=lambda kv: -len(kv[0])):
         m = re.search(r"\b" + re.escape(alias) + r"s?\b", ql)

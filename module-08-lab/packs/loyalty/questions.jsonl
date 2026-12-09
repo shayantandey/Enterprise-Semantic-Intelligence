@@ -1,0 +1,4 @@
+# Development questions for this domain. D01 and D02 are given. You add D03 (the metric broken down by a dimension), D04 (a graph question) and D05 (a user who is not entitled, status "refused").
+{"qid": "D01", "question": "What was the premium member share in the North region in FY26-27 Q2?", "user": "kiran", "category": "metric", "sources": ["metrics"], "status": "answered", "must_contain": [], "metric_request": {"metric": "premium_member_share", "filters": {"region": ["North"], "quarter": ["FY26-27 Q2"]}}}
+{"qid": "D02", "question": "According to the loyalty tier standard, who approves a change to a tier?", "user": "asha", "category": "document", "sources": ["documents"], "status": "answered", "must_contain": ["head of loyalty"], "metric_request": null}
+# TODO: add D03, D04 and D05 as three lines of JSON, in the form of the two lines above

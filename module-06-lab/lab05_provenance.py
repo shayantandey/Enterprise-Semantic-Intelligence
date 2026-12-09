@@ -29,7 +29,7 @@ def verify_quote(quote, source_text):
     raise NotImplementedError("see the TODO comment")
 
 def unknown_names(query, passage):
-    """Provided. Capitalised names in the query (after its first word) that the passage does not mention: 'Acme Chemicals'."""
+    """Provided. Capitalised names in the query (after its first word) that the passage does not mention: 'Acme Foods'."""
     names = re.findall(r"(?<!^)(?<![.?!] )\b[A-Z][a-zA-Z]+\b", query.strip())
     return [n for n in names if n.lower() not in passage.lower()]
 
@@ -42,14 +42,14 @@ def insufficient(step, found):
       1. nothing was found                              -> "No evidence was found for: <purpose>."
       2. a passage has coverage below 0.5               -> "The best passage found does not cover the question (coverage 0.36): <purpose>."
       3. the question names something the passage does not mention: unknown_names(step.doc.query, text) is not empty
-                                                        -> "The best passage found does not mention Acme, Chemicals: <purpose>."
+                                                        -> "The best passage found does not mention Acme, Foods: <purpose>."
     The assistant answers from the steps that have enough evidence and lists the others as not answered. When no step has
     enough, or a composed question lacks any one of its parts, it abstains."""
     # TODO: three tests in the order above; format the coverage with two decimals and join the names with ", "
     raise NotImplementedError("see the TODO comment")
 
-QUESTIONS = [("What is the supplier termination policy?", "asha"), ("How often are suppliers of active ingredients audited?", "priya"),
-             ("What was EBITDA in Europe last quarter?", "asha"), ("Which suppliers supply Plant Z?", "asha"),
+QUESTIONS = [("What is the supplier review policy?", "asha"), ("What corrective action deadline applies to a MAJOR finding?", "priya"),
+             ("What was EBITDA in the South region last quarter?", "asha"), ("Which suppliers supply the Pune plant?", "asha"),
              ("What is the policy on remote working?", "asha"), ("What will net revenue be next quarter?", "asha")]
 
 def main():
@@ -59,7 +59,7 @@ def main():
     print("A citation that no longer matches its source is caught: the quote below was altered by one number.\n")
     state = assistant.ask(QUESTIONS[1][0], "priya"); claim = state["answer"].claims[0]
     print(f"  original quote verified: {assistant.verify_claim(claim, 'priya')}")
-    claim.citations[0]["quote"] = claim.citations[0]["quote"].replace("12 months", "18 months")
+    claim.citations[0]["quote"] = claim.citations[0]["quote"].replace("15 days", "25 days")
     print(f"  altered quote verified:  {assistant.verify_claim(claim, 'priya')}")
     print("\nNext: python check.py 5")
 

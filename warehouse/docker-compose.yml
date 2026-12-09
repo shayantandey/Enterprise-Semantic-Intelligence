@@ -5,7 +5,7 @@ name: esi-warehouse
 services:
   warehouse:
     build: .                              # Dockerfile in this folder: pgvector/pgvector:pg17, the image Modules 5 to 8 use, plus the data
-    image: esi-warehouse:1.0.0
+    image: esi-warehouse:1.1.0
     container_name: esi-warehouse
     environment:
       POSTGRES_USER: lab
@@ -15,6 +15,8 @@ services:
       - "5434:5432"                       # host port 5434, so a PostgreSQL on the laptop and the Module 5 to 8 containers keep their ports
     volumes:
       - warehouse-db:/var/lib/postgresql/data   # a Docker volume, so no folder on the laptop is shared with the container
+    networks:
+      - default
     healthcheck:
       # TCP on 127.0.0.1 answers only after the first-start load has finished and the server has restarted
       test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U lab -d retail && psql -h 127.0.0.1 -U lab -d retail -tAc \"SELECT obj_description('ref'::regnamespace)\" | grep -q ."]
@@ -23,3 +25,6 @@ services:
       retries: 60
 volumes:
   warehouse-db:
+networks:
+  default:
+    name: esi-net     # a fixed name, so the OpenMetadata containers in Module 2 can reach this database as esi-warehouse:5432

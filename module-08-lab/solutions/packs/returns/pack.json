@@ -1,15 +1,14 @@
 {
   "domain": "returns",
-  "owner": "Head of Customer Service",
+  "owner": "Finance controller",
   "tables": [
-    "wh.invoices",
-    "wh.credit_notes"
+    "m08.sales_lines"
   ],
   "term": {
-    "id": "GT-RETURNRATE",
+    "id": "GT-0306",
     "label": "Return rate",
-    "definition": "Credit notes issued for returned goods as a percentage of the gross invoiced amount, for the same region, product family and quarter.",
-    "owner": "Head of Customer Service",
+    "definition": "Money refunded for returned items, dated by the day of the return, as a percentage of the gross amount of completed orders, for the same region, channel and quarter.",
+    "owner": "Finance controller",
     "steward": "Farid Khan",
     "version": 1,
     "approved_on": "2026-11-01"
@@ -19,13 +18,13 @@
     "label": "Return rate",
     "unit": "percent",
     "domain": "returns",
-    "owner": "Head of Customer Service",
-    "glossary_term": "GT-RETURNRATE",
+    "owner": "Finance controller",
+    "glossary_term": "GT-0306",
     "version": 1,
-    "description": "Credit notes issued for returned goods as a percentage of the gross invoiced amount, for the same region, product family and quarter.",
+    "description": "Money refunded for returned items, dated by the day of the return, as a percentage of the gross amount of completed orders, for the same region, channel and quarter.",
     "dimensions": [
       "region",
-      "product_family",
+      "channel",
       "quarter"
     ],
     "words": [
@@ -33,8 +32,8 @@
       "rate of returns",
       "returns rate"
     ],
-    "base": "SELECT i.quarter, d.region, i.product_family, i.gross, COALESCE(c.returns, 0) AS returns FROM (SELECT quarter, country, product_family, SUM(gross_amount) AS gross FROM invoices GROUP BY 1, 2, 3) i LEFT JOIN (SELECT v.quarter, v.country, v.product_family, SUM(n.amount) AS returns FROM credit_notes n JOIN invoices v USING (invoice_id) GROUP BY 1, 2, 3) c USING (quarter, country, product_family) JOIN dim_country d USING (country)",
-    "expression": "100.0 * SUM(returns) / NULLIF(SUM(gross), 0)"
+    "base": "SELECT quarter, region, channel, gross_amount, refund_amount FROM sales_lines",
+    "expression": "100.0 * SUM(refund_amount) / NULLIF(SUM(gross_amount), 0)"
   },
   "roles": {
     "metrics": [

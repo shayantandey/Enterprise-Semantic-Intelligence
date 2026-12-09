@@ -12,12 +12,12 @@ query() returns a list of dicts, one per group, sorted by the group-by columns.
 import json
 import re
 from datetime import date
-import sqlite3
 import sys
 from pathlib import Path
 
+from warehouse import WarehouseError, connect as _connect, scalar
+
 HERE = Path(__file__).parent
-DB = HERE / "metrics.db"
 TIME_GRAINS = ("date_day", "month", "fiscal_quarter", "fiscal_year")
 LOG = []   # every SQL statement the layer runs, newest last
 
@@ -64,6 +64,10 @@ def validate(model):
 
     for name, m in metrics.items():
         kind = m.get("type")
+        if "agg" in m or name in {ref.split(".")[1] for ref in measures}:
+            problems.append(f'"{name}" is in the "metrics" section, but it is a measure. Delete it from "metrics". '
+                            f'The measure already exists under "semantic_models", in the "measures" of its semantic model: change it there.')
+            continue
         if kind == "simple":
             if m.get("measure") not in measures:
                 problems.append(f"metric {name}: measure '{m.get('measure')}' does not exist. Known measures: {', '.join(sorted(measures))}")
@@ -110,9 +114,13 @@ def validate(model):
 
 
 def connect():
-    if not DB.exists():
-        raise SystemExit("metrics.db not found. Run: python setup_warehouse.py")
-    return sqlite3.connect(DB)
+    """A connection to the course warehouse that reads this module's schema m03 first."""
+    try:
+        if not scalar("SELECT count(*) FROM pg_namespace WHERE nspname = 'm03'"):
+            raise SystemExit("The m03 views are not in the warehouse yet. Run: python setup_warehouse.py")
+    except WarehouseError as e:
+        raise SystemExit(str(e))
+    return _connect("m03, public")
 
 
 def _measure_sql(model, measure_ref, group_by, start, end, where, user):

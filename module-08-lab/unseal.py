@@ -24,7 +24,8 @@ def main():
         sys.exit("The set opened and its checksum is wrong. Copy eval/test_set.sealed again from the original lab folder.")
     out = LAB / "eval" / "test_set.jsonl"; log = LAB / "results" / "unsealed.json"
     out.write_bytes(plain); log.parent.mkdir(exist_ok=True)
-    if not log.exists():                                   # the first unsealing time is kept, however often the set is opened again
+    first = not log.exists()
+    if first:                                   # the first unsealing time is kept, however often the set is opened again
         log.write_text(json.dumps({"unsealed_at": datetime.now().isoformat(timespec="seconds")}) + "\n", encoding="utf-8")
     n = sum(1 for l in plain.decode().splitlines() if l.strip() and not l.startswith("#"))
     print(f"Unsealed: {n} questions in eval/test_set.jsonl" + ("." if first else ". It was already open; the first opening time is kept."))

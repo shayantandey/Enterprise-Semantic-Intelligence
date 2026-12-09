@@ -12,31 +12,35 @@ import sys
 
 import gdb
 import lab07_load
-from warehouse import HERE, Lit, WAREHOUSE, XSD, connect, load_record, to_turtle
+from setup_lab import WarehouseError, psql, write_extract
+from warehouse import HERE, Lit, XSD, connect, load_record, to_turtle
 
 CHANGES = HERE / "incoming" / "changes_2026-11-03.csv"
-AGREEMENTS = WAREHOUSE / "supply_agreements.csv"
 
 
 def apply_changes_to_warehouse():
-    """Stand in for the source system: write the three changed rows into the warehouse extract."""
-    with open(AGREEMENTS, newline="", encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
-    fields = list(rows[0])
-    by_id = {r["agreement_id"]: r for r in rows}
+    """Stand in for the source system: write the three changed rows into the warehouse, then write the extract again.
+
+    The rows go to the table m04.agreement_changes, which the view m04.supply_agreements reads before the shared
+    source table, so the warehouse that other modules use is not changed.
+    """
+    rows = []
     with open(CHANGES, newline="", encoding="utf-8") as f:
         for change in csv.DictReader(f):
             print(f"  {change['change']:8} {change['agreement_id']}  {change['vendor_id']}  {change['component_id']}  {change['plant_id']}  {change['valid_from']} to {change['valid_to']}")
-            by_id[change["agreement_id"]] = {k: change[k] for k in fields}
-    with open(AGREEMENTS, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=fields)
-        writer.writeheader()
-        writer.writerows(by_id[k] for k in sorted(by_id))
+            rows.append("('{agreement_id}', '{vendor_id}', '{component_id}', '{plant_id}', DATE '{valid_from}', DATE '{valid_to}')".format(**change))
+    try:
+        psql("INSERT INTO m04.agreement_changes VALUES " + ", ".join(rows) +
+             " ON CONFLICT (agreement_id) DO UPDATE SET vendor_id = EXCLUDED.vendor_id, component_id = EXCLUDED.component_id, "
+             "plant_id = EXCLUDED.plant_id, valid_from = EXCLUDED.valid_from, valid_to = EXCLUDED.valid_to")
+        write_extract(["supply_agreements"])
+    except WarehouseError as err:
+        raise SystemExit(str(err))
 
 
 def graph_agreement_triples():
     """The stated triples of every supply agreement in the graph, in the form the mapping produces."""
-    rows, _ = gdb.query(gdb.PHYSICAL, "SELECT ?s ?p ?o WHERE { ?s a ph:SupplyAgreement ; ?p ?o }", infer=False)
+    rows, _ = gdb.query(gdb.PHYSICAL, "SELECT ?s ?p ?o WHERE { ?s a vr:SupplyAgreement ; ?p ?o }", infer=False)
     out = set()
     for r in rows:
         o = r["o"]
@@ -64,7 +68,7 @@ def main():
     answers = "--answers" in sys.argv
     q = HERE / "queries"
     before, _ = gdb.run_file(gdb.PHYSICAL, q / "cq2.rq")
-    print("1. The source changes (incoming/changes_2026-11-03.csv is written into the warehouse extract)")
+    print("1. The source changes (incoming/changes_2026-11-03.csv is written into the warehouse, and the extract is written again)")
     apply_changes_to_warehouse()
 
     print("\n2. Refresh: compare the warehouse with the graph and send the difference as one transaction")
@@ -105,11 +109,11 @@ def main():
     after, _ = gdb.run_file(gdb.PHYSICAL, q / "cq2.rq")
     gained = sorted({r["componentName"] for r in after} - {r["componentName"] for r in before})
     print(f"  cq2, sole-sourced components today: {len(before)} before the refresh, {len(after)} after" + (f" (new: {', '.join(gained)})" if gained else ""))
-    kept = gdb.ask(gdb.PHYSICAL, 'id:AGR-013 ph:validTo "2026-10-31"^^xsd:date', infer=False)
-    print(f"  AGR-013 is still in the graph with its new valid-to date: {'yes' if kept else 'no'}. Ended agreements are kept, so as-of questions still work.")
+    kept = gdb.ask(gdb.PHYSICAL, 'id:SA-2003 vr:validTo "2026-11-01"^^xsd:date', infer=False)
+    print(f"  SA-2003 is still in the graph with its new valid-to date: {'yes' if kept else 'no'}. Ended agreements are kept, so as-of questions still work.")
     cq1, _ = gdb.run_file(gdb.PHYSICAL, q / "cq1.rq")
-    future = gdb.ask(gdb.PHYSICAL, "id:AGR-025 ph:supplier id:G-SUP-0009", infer=False)
-    print(f"  AGR-025 (Zenith Actives, heparin sodium, from 2026-11-10) is in the graph: {'yes' if future else 'no'}. cq1 for today still returns {len(cq1)} row(s), because its validity starts in the future.")
+    future = gdb.ask(gdb.PHYSICAL, "id:SA-2031 vr:supplier id:G-SUP-0009", infer=False)
+    print(f"  SA-2031 (Malabar Agro Foods, red chilli powder, from 2026-11-10) is in the graph: {'yes' if future else 'no'}. cq1 for today returns {len(cq1)} row(s): it leaves out SA-2031, whose validity starts in the future, and SA-2003, which has ended.")
 
     print("\n4. Quality metrics after the refresh")
     m = metric("identity_coverage")

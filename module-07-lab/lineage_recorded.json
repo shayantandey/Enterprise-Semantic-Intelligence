@@ -1,29 +1,29 @@
 {
   "note": "Dependencies that no tool can discover, recorded by the data steward of each asset. In production this is the catalog's lineage for assets outside dbt.",
   "assets": [
-    {"id": "dbt var:active_window_quarters", "kind": "dbt project variable", "name": "active_window_quarters and active_definition_version in dbt/dbt_project.yml", "owner": "Data Engineering"},
-    {"id": "doc:STD-CUST-STATUS", "kind": "policy document", "name": "Customer status standard, docs/STD-CUST-STATUS.md", "owner": "Commercial Operations"},
+    {"id": "dbt var:active_window_months", "kind": "dbt project variable", "name": "active_window_months and active_definition_version in dbt/dbt_project.yml", "owner": "Data Engineering"},
+    {"id": "doc:STD-CUST-STATUS", "kind": "policy document", "name": "Customer status standard, docs/STD-CUST-STATUS.md", "owner": "Customer analytics"},
     {"id": "index:STD-CUST-STATUS", "kind": "document index", "name": "chunks of STD-CUST-STATUS in the document index", "owner": "Knowledge Management"},
     {"id": "graph:customers", "kind": "named graph", "name": "named graph customers, written by export_customers.py", "owner": "Data Engineering"},
     {"id": "shape:CustomerShape", "kind": "SHACL shape", "name": "shape:CustomerShape in graph/shapes.ttl", "owner": "Ontology working group"},
     {"id": "query:dormant_customers", "kind": "graph query", "name": "graph/queries/dormant_customers.rq", "owner": "Assistant product team"},
     {"id": "eval:change_set", "kind": "validation questions", "name": "eval/change_set.jsonl, questions C01 to C05", "owner": "Assistant product team"},
-    {"id": "consumer:commercial-review", "kind": "report outside the lab", "name": "Quarterly commercial review dashboard", "owner": "Commercial Operations"},
-    {"id": "consumer:coverage-ratio", "kind": "report outside the lab", "name": "Account coverage ratio in the sales plan", "owner": "Sales Operations"}
+    {"id": "consumer:loyalty-campaign-plan", "kind": "report outside the lab", "name": "Quarterly loyalty campaign plan", "owner": "Head of loyalty"},
+    {"id": "consumer:retention-dashboard", "kind": "report outside the lab", "name": "Customer retention dashboard", "owner": "Customer analytics"}
   ],
   "edges": [
-    {"from": "GT-ACTIVECUST", "to": "dbt var:active_window_quarters", "why": "the variable holds the window of the definition"},
-    {"from": "dbt var:active_window_quarters", "to": "model:analytics.customer_status", "why": "the model computes status from the variable"},
-    {"from": "GT-ACTIVECUST", "to": "doc:STD-CUST-STATUS", "why": "the standard quotes the definition"},
+    {"from": "GT-0130", "to": "dbt var:active_window_months", "why": "the variable holds the window of the definition"},
+    {"from": "dbt var:active_window_months", "to": "model:m07.customer_status", "why": "the model computes status from the variable"},
+    {"from": "GT-0130", "to": "doc:STD-CUST-STATUS", "why": "the standard quotes the definition"},
     {"from": "doc:STD-CUST-STATUS", "to": "index:STD-CUST-STATUS", "why": "the index holds the document's chunks"},
-    {"from": "model:analytics.customer_status", "to": "graph:customers", "why": "export_customers.py copies the status into the graph"},
+    {"from": "model:m07.customer_status", "to": "graph:customers", "why": "export_customers.py copies the status into the graph"},
     {"from": "graph:customers", "to": "shape:CustomerShape", "why": "the shape validates the exported customers"},
     {"from": "graph:customers", "to": "query:dormant_customers", "why": "the query reads the named graph"},
     {"from": "metric:active_customers", "to": "eval:change_set", "why": "C01 and C02 expect its values"},
     {"from": "metric:active_customer_share", "to": "eval:change_set", "why": "C03 expects its value"},
     {"from": "index:STD-CUST-STATUS", "to": "eval:change_set", "why": "C04 expects the quoted definition"},
-    {"from": "query:dormant_customers", "to": "eval:change_set", "why": "C05 expects the number of dormant customers"},
-    {"from": "metric:active_customers", "to": "consumer:commercial-review", "why": "the dashboard shows the metric"},
-    {"from": "metric:active_customer_share", "to": "consumer:coverage-ratio", "why": "the ratio uses the share as its denominator"}
+    {"from": "query:dormant_customers", "to": "eval:change_set", "why": "C05 expects the number of dormant customer accounts in a region"},
+    {"from": "metric:active_customers", "to": "consumer:loyalty-campaign-plan", "why": "the plan sizes each campaign on the metric"},
+    {"from": "metric:active_customer_share", "to": "consumer:retention-dashboard", "why": "the dashboard shows the share beside the repeat purchase rate"}
   ]
 }

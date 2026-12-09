@@ -1,6 +1,6 @@
 """Mapping from warehouse tables to triples. Read it; you do not change it.
 
-The warehouse extract is the folder of CSV files that setup_lab.py writes. connect() loads them into an
+The warehouse extract is the folder of CSV files that setup_lab.py writes from the course warehouse. connect() loads them into an
 in-memory SQL database, so the mapping functions can join tables.
 
 Every organization gets its IRI from its golden key, never from a source-system identifier. A supplier
@@ -18,10 +18,10 @@ Lit = namedtuple("Lit", "value datatype")          # a literal: its text and the
 XSD = "http://www.w3.org/2001/XMLSchema#"
 TYPE = "http://www.w3.org/1999/02/22-rdf-syntax-ns#type"
 PREFIXES = {"xsd": XSD, "schema": "https://schema.org/", "prov": "http://www.w3.org/ns/prov#",
-            "ph": "https://example.org/pharma#", "id": "https://example.org/id/"}
-PH, ID, SCHEMA, PROV = PREFIXES["ph"], PREFIXES["id"], PREFIXES["schema"], PREFIXES["prov"]
-TABLES = ("erp_vendors", "qms_suppliers", "supplier_crosswalk", "components", "plants", "products",
-          "product_components", "supply_agreements", "customers", "shipments", "notices")
+            "vr": "https://example.org/veltra#", "id": "https://example.org/id/"}
+VR, ID, SCHEMA, PROV = PREFIXES["vr"], PREFIXES["id"], PREFIXES["schema"], PREFIXES["prov"]
+TABLES = ("erp_vendors", "golden_suppliers", "qa_suppliers", "supplier_crosswalk", "components", "plants", "products",
+          "product_components", "supply_agreements", "outlets", "distribution_centres", "shipments", "notices")
 
 
 def connect():
@@ -67,33 +67,36 @@ def supplier_iri(con, source_system, source_id):
 
 def map_suppliers(con):
     triples = set()
-    rows = con.execute("""SELECT x.golden_key, MIN(v.vendor_name) AS name FROM supplier_crosswalk x
-                          JOIN erp_vendors v ON v.vendor_id = x.source_id WHERE x.source_system = 'ERP' GROUP BY x.golden_key""")
+    rows = con.execute("""SELECT g.golden_key, g.supplier_name AS name FROM golden_suppliers g
+                          WHERE EXISTS (SELECT 1 FROM supplier_crosswalk x WHERE x.golden_key = g.golden_key AND x.source_system = 'ERP')""")
     for r in rows:
         s = ID + r["golden_key"]
-        triples |= {(s, TYPE, PH + "Supplier"), (s, PH + "goldenKey", text(r["golden_key"])), (s, SCHEMA + "name", text(r["name"]))}
+        triples |= {(s, TYPE, VR + "Supplier"), (s, VR + "goldenKey", text(r["golden_key"])), (s, SCHEMA + "name", text(r["name"]))}
     return triples
 
 
 def map_reference(con):
-    """Components, plants, products and customers."""
+    """Components, plants, products, distribution centres and outlets."""
     triples = set()
     for r in con.execute("SELECT * FROM components"):
         s = ID + r["component_id"]
-        triples |= {(s, TYPE, PH + r["component_type"]), (s, SCHEMA + "name", text(r["component_name"]))}
+        triples |= {(s, TYPE, VR + r["component_type"]), (s, SCHEMA + "name", text(r["component_name"]))}
     for r in con.execute("SELECT * FROM plants"):
         s = ID + r["plant_id"]
-        triples |= {(s, TYPE, PH + "Plant"), (s, SCHEMA + "name", text(r["plant_name"]))}
+        triples |= {(s, TYPE, VR + "Plant"), (s, SCHEMA + "name", text(r["plant_name"]))}
     for r in con.execute("SELECT * FROM products"):
         s = ID + r["product_id"]
-        triples |= {(s, TYPE, PH + "Product"), (s, PH + "gtin", text(r["gtin"])), (s, SCHEMA + "name", text(r["product_name"])),
-                    (s, PH + "madeAt", ID + r["plant_id"]), (s, PH + "critical", Lit("true" if r["is_critical"] == "1" else "false", XSD + "boolean"))}
+        triples |= {(s, TYPE, VR + "Product"), (s, VR + "gtin", text(r["gtin"])), (s, SCHEMA + "name", text(r["product_name"])),
+                    (s, VR + "madeAt", ID + r["plant_id"]), (s, VR + "highRisk", Lit("true" if r["is_high_risk"] == "1" else "false", XSD + "boolean"))}
     for r in con.execute("SELECT * FROM product_components"):
-        triples.add((ID + r["product_id"], PH + "contains", ID + r["component_id"]))
-    for r in con.execute("SELECT * FROM customers"):
+        triples.add((ID + r["product_id"], VR + "contains", ID + r["component_id"]))
+    for r in con.execute("SELECT * FROM distribution_centres"):
+        s = ID + r["site_id"]
+        triples |= {(s, TYPE, VR + "DistributionCentre"), (s, SCHEMA + "name", text(r["site_name"]))}
+    for r in con.execute("SELECT * FROM outlets"):
         s = ID + r["golden_key"]
-        triples |= {(s, TYPE, PH + r["customer_type"]), (s, PH + "goldenKey", text(r["golden_key"])),
-                    (s, SCHEMA + "name", text(r["customer_name"]))}
+        triples |= {(s, TYPE, VR + r["outlet_type"]), (s, VR + "goldenKey", text(r["golden_key"])),
+                    (s, SCHEMA + "name", text(r["outlet_name"]))}
     return triples
 
 
@@ -101,9 +104,9 @@ def map_shipments(con):
     triples = set()
     for r in con.execute("SELECT * FROM shipments"):
         s = ID + r["shipment_id"]
-        triples |= {(s, TYPE, PH + "Shipment"), (s, PH + "ofProduct", ID + r["product_id"]), (s, PH + "fromPlant", ID + r["plant_id"]),
-                    (s, PH + "toCustomer", ID + r["customer_key"]), (s, PH + "shipDate", date(r["ship_date"])),
-                    (s, PH + "quantity", integer(r["quantity"]))}
+        triples |= {(s, TYPE, VR + "Shipment"), (s, VR + "ofProduct", ID + r["product_id"]), (s, VR + "fromSite", ID + r["site_id"]),
+                    (s, VR + "toOutlet", ID + r["outlet_key"]), (s, VR + "shipDate", date(r["ship_date"])),
+                    (s, VR + "quantity", integer(r["quantity"]))}
     return triples
 
 
@@ -112,17 +115,17 @@ def map_notices(con):
     triples = set()
     for r in con.execute("SELECT * FROM notices"):
         s = ID + r["notice_id"]
-        triples |= {(s, TYPE, PH + "DisruptionNotice"), (s, PH + "aboutSupplier", supplier_iri(con, "QMS", r["qms_id"])),
-                    (s, PH + "eventType", text(r["event_type"])), (s, PH + "noticeDate", date(r["notice_date"])),
+        triples |= {(s, TYPE, VR + "DisruptionNotice"), (s, VR + "aboutSupplier", supplier_iri(con, "QA", r["qa_id"])),
+                    (s, VR + "eventType", text(r["event_type"])), (s, VR + "noticeDate", date(r["notice_date"])),
                     (s, PROV + "wasDerivedFrom", ID + r["source_document"]),
-                    (s, PH + "extractionConfidence", Lit(str(r["extraction_confidence"]), XSD + "decimal"))}
+                    (s, VR + "extractionConfidence", Lit(str(r["extraction_confidence"]), XSD + "decimal"))}
     return triples
 
 
 def load_record(load_id, source, when):
     """Three triples that record a load: transaction time. when is an ISO timestamp such as 2026-11-01T02:00:00Z."""
     s = ID + load_id
-    return {(s, TYPE, PROV + "Activity"), (s, PH + "loadSource", text(source)), (s, PROV + "endedAtTime", Lit(when, XSD + "dateTime"))}
+    return {(s, TYPE, PROV + "Activity"), (s, VR + "loadSource", text(source)), (s, PROV + "endedAtTime", Lit(when, XSD + "dateTime"))}
 
 
 def short(term):

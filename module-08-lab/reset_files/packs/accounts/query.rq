@@ -1,5 +1,0 @@
-# Key accounts, with the region, the account manager and the date of the next review.
-# area: accounts    parameters: none
-# words: key account, key accounts
-# sentence: {name} ({region}) is a key account managed by {manager}, next review on {nextReview}.
-# TODO: write the SELECT. every ph:KeyAccount in GRAPH g:accounts with rdfs:label (as ?name), ph:region, ph:accountManager (as ?manager) and ph:nextReview, ordered by ?nextReview.

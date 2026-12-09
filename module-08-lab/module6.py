@@ -1,6 +1,6 @@
 """Module 6 in worked form, provided. These are the functions you wrote in the Module 6 lab: the metric tool's request
-check, source selection and routing, the composition of the breach question, provenance labels, the quote check and the
-sufficiency rule. Module 7 does not change them. The authorization decision of Module 6 (decide) is gone: Module 7
+check, source selection and routing, the composition of the supplier review question, provenance labels, the quote check
+and the sufficiency rule. Module 7 does not change them. The authorization decision of Module 6 (decide) is gone: Module 7
 replaces it with the policy decision point and the enforcement points of lab 1."""
 import re
 from datetime import date
@@ -10,7 +10,7 @@ def validate_request(req, model):
 
     req has .metric (str), .group_by (list of dimension names) and .filters (dict: dimension name -> list of values).
     model is semantic_model.json as a dict: model["metrics"][name]["dimensions"] lists the dimensions a metric supports,
-    model["dimensions"][name]["values"] lists a dimension's values (for supplier it is the string "dim_supplier": accept any value),
+    model["dimensions"][name]["values"] lists a dimension's values (for supplier it is the string "golden_supplier": accept any value),
     and a metric may carry "requires_group_by", a list of dimensions that must be in group_by.
     Report, in plain words: a metric that is not in the model; a group_by or filter dimension the metric does not support;
     a filter value the dimension does not have; a missing required group_by. Report every problem, not only the first."""
@@ -29,6 +29,9 @@ def validate_request(req, model):
         if dim not in req.group_by:
             problems.append(f"metric {req.metric} must be grouped by {dim}")
     return problems
+
+# Two statements of the kind a language model writes for "net revenue in the South region last quarter". The lab's author wrote
+# them to show errors a model typically makes. No model produced them, and both run without error.
 
 def select_sources(question, terms):
     """Return the sources a question needs, as a list in the order metrics, graph, documents.
@@ -53,48 +56,51 @@ def route_after_execute(state):
     return "abstain" if state.get("abstention") else "compose"
 
 def policy_terms(passage):
-    """Provided. Read the three grounds for termination out of the retrieved policy passage. Returns None if any is missing,
-    in which case the assistant abstains: it must not fall back on thresholds it was not shown."""
-    d = re.search(r"delivery rate is below (\d+) percent in (two|three|\d+) consecutive quarters", passage)
-    f = re.search(r"critical audit finding has been open for more than (\d+) days", passage)
-    c = re.search(r"GMP certificate has (lapsed) or has been (suspended)", passage)
-    if not (d and f and c): return None
-    return {"otif_below": float(d.group(1)), "quarters": {"two": 2, "three": 3}.get(d.group(2)) or int(d.group(2)),
-            "critical_open_days": int(f.group(1)), "certificate_states": [c.group(1), c.group(2)]}
+    """Provided. Read the three grounds for review out of the retrieved policy passage. Returns None if any is missing,
+    in which case the assistant abstains: it must not fall back on grounds it was not shown."""
+    a = re.search(r"MAJOR audit finding was recorded at one of its sites in the last (\d+) months", passage)
+    r = re.search(r"issued an alert naming the supplier in the last (\d+) days", passage)
+    q = re.search(r"quality approval is ([A-Z]+) or ([A-Z]+)", passage)
+    if not (a and r and q): return None
+    return {"audit_months": int(a.group(1)), "alert_days": int(r.group(1)), "approval_states": [q.group(1), q.group(2)]}
 
 def supplier_key(text):
-    """Provided. 'G-SUP-0004 Sagar Pharma Ingredients' or 'https://example.org/id/G-SUP-0004' -> 'G-SUP-0004'."""
+    """Provided. 'G-SUP-0006 Deccan Spice Mills' or 'https://example.org/id/G-SUP-0006' -> 'G-SUP-0006'."""
     return re.search(r"G-SUP-\d{4}", text).group(0)
 
-def breaching_suppliers(terms, otif_rows, finding_rows, certificate_rows, today):
-    """Return {supplier key: [reason, ...]} for every supplier that meets at least one ground for termination.
+def months_before(day, months):
+    """Provided. The same day of the month, `months` months earlier: months_before(date(2026, 11, 1), 12) is 2025-11-01."""
+    y, m = divmod(day.year * 12 + day.month - 1 - months, 12)
+    return date(y, m + 1, min(day.day, 28))
 
-    terms             the dict from policy_terms()
-    otif_rows         metric rows: {"supplier": "G-SUP-0004 Sagar ...", "quarter": "2026-Q2", "value": 87.0}; the rows cover exactly
-                      the consecutive quarters to test, so a supplier breaches on delivery when ALL its rows are below terms["otif_below"]
-    finding_rows      graph rows of open findings: {"supplier": "<iri>", "severity": "critical", "openedOn": "2026-07-20", ...}
-    certificate_rows  graph rows: {"supplier": "<iri>", "status": "valid" or "lapsed" or "suspended", ...}
-    today             a datetime.date; a finding breaches when it is critical and open for MORE than terms["critical_open_days"] days
-    A reason is a dict: {"kind": "delivery", "quarters": [..]} or {"kind": "finding"} or {"kind": "certificate"}.
-    Use supplier_key() to get the key from either form of the supplier value."""
+def review_grounds(terms, finding_rows, alert_rows, approval_rows, today):
+    """Return {supplier key: [reason, ...]} for every supplier that meets at least one ground for review.
+
+    terms          the dict from policy_terms(): {"audit_months": 12, "alert_days": 90, "approval_states": ["INACTIVE", "SUSPENDED"]}
+    finding_rows   graph rows: {"supplier": "<iri>", "finding": "<iri>", "grade": "MAJOR", "findingDate": "2026-09-02", ...}
+                   a finding counts when its grade is MAJOR and its date is on or after months_before(today, terms["audit_months"])
+    alert_rows     graph rows: {"supplier": "<iri>", "alert": "<iri>", "issuedOn": "2026-10-20", ...}
+                   an alert counts when it was issued no more than terms["alert_days"] days before today
+    approval_rows  graph rows: {"supplier": "<iri>", "status": "APPROVED" or "INACTIVE" or "SUSPENDED", ...}
+    today          a datetime.date
+    A reason is a dict: {"kind": "audit", "id": "AF-02"}, {"kind": "regulator", "id": "RN-2026-014"} or {"kind": "approval", "status": "INACTIVE"}.
+    The id is the last part of the finding's or the alert's IRI. Use supplier_key() for the supplier, and date.fromisoformat(row["findingDate"][:10]) for a date."""
     out = {}
-    by_supplier = {}
-    for r in otif_rows:
-        by_supplier.setdefault(supplier_key(r["supplier"]), []).append(r)
-    for key, rows in by_supplier.items():
-        if len(rows) >= terms["quarters"] and all(r["value"] < terms["otif_below"] for r in rows):
-            out.setdefault(key, []).append({"kind": "delivery", "quarters": sorted(r["quarter"] for r in rows)})
+    since = months_before(today, terms["audit_months"])
     for r in finding_rows:
-        if r["severity"] == "critical" and (today - date.fromisoformat(r["openedOn"][:10])).days > terms["critical_open_days"]:
-            out.setdefault(supplier_key(r["supplier"]), []).append({"kind": "finding"})
-    for r in certificate_rows:
-        if r["status"] in terms["certificate_states"]:
-            out.setdefault(supplier_key(r["supplier"]), []).append({"kind": "certificate"})
+        if r["grade"] == "MAJOR" and date.fromisoformat(r["findingDate"][:10]) >= since:
+            out.setdefault(supplier_key(r["supplier"]), []).append({"kind": "audit", "id": r["finding"].rsplit("/", 1)[-1]})
+    for r in alert_rows:
+        if (today - date.fromisoformat(r["issuedOn"][:10])).days <= terms["alert_days"]:
+            out.setdefault(supplier_key(r["supplier"]), []).append({"kind": "regulator", "id": r["alert"].rsplit("/", 1)[-1]})
+    for r in approval_rows:
+        if r["status"] in terms["approval_states"]:
+            out.setdefault(supplier_key(r["supplier"]), []).append({"kind": "approval", "status": r["status"]})
     return out
 
 def above_threshold(share_rows, threshold):
     """Return {supplier key: share} for the suppliers whose share of procurement spend is MORE than threshold percent.
-    share_rows are metric rows: {"supplier": "G-SUP-0006 Baltic Synthesis", "value": 17.0}."""
+    share_rows are metric rows: {"supplier": "G-SUP-0006 Deccan Spice Mills", "value": 19.0}."""
     return {supplier_key(r["supplier"]): r["value"] for r in share_rows if r["value"] > threshold}
 
 def label_for(evidence):
@@ -120,7 +126,7 @@ def verify_quote(quote, source_text):
     return bool(quote.strip()) and norm(quote) in norm(source_text)
 
 def unknown_names(query, passage):
-    """Provided. Capitalised names in the query (after its first word) that the passage does not mention: 'Acme Chemicals'."""
+    """Provided. Capitalised names in the query (after its first word) that the passage does not mention: 'Acme Foods'."""
     names = re.findall(r"(?<!^)(?<![.?!] )\b[A-Z][a-zA-Z]+\b", query.strip())
     return [n for n in names if n.lower() not in passage.lower()]
 
@@ -133,7 +139,7 @@ def insufficient(step, found):
       1. nothing was found                              -> "No evidence was found for: <purpose>."
       2. a passage has coverage below 0.5               -> "The best passage found does not cover the question (coverage 0.36): <purpose>."
       3. the question names something the passage does not mention: unknown_names(step.doc.query, text) is not empty
-                                                        -> "The best passage found does not mention Acme, Chemicals: <purpose>."
+                                                        -> "The best passage found does not mention Acme, Foods: <purpose>."
     The assistant answers from the steps that have enough evidence and lists the others as not answered. When no step has
     enough, or a composed question lacks any one of its parts, it abstains."""
     if not found:

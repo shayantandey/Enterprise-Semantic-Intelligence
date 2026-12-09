@@ -12,7 +12,7 @@ Ownership in the domains with a central core. Metrics only through the layer. A 
 
 ## 3. Measured improvement over the baseline, with its interval (1 minute)
 
-30 of 40 against 4 of 40 on a set we had never seen, scored once. Intervals 59.8 to 85.8 percent and 4.0 to 23.1 percent. 27 questions gained and 1 lost. The baseline is a stand-in with its faults built in, so we claim the direction and not the size.
+32 of 40 against 3 of 40 on a set we had not run before, scored once. Intervals 65.2 to 89.5 percent and 2.6 to 19.9 percent. 30 questions gained and 1 lost. The baseline is a stand-in with its faults built in, so we claim the direction and not the size.
 
 ## 4. The authorization tests (1 minute)
 
@@ -20,7 +20,7 @@ Ownership in the domains with a central core. Metrics only through the layer. A 
 
 ## 5. Cost per successful answer (1 minute)
 
-0.000008 USD, which is compute only at an assumed rate, because nothing called a paid model. It is a floor. The real figure needs a run with a model planner.
+0.000016 USD, which is compute only at an assumed rate, because nothing called a paid model. It is a floor. The real figure needs a run with a model planner.
 
 ## 6. Business value hypothesis (1 minute)
 
@@ -28,4 +28,4 @@ Halve the investigation effort for each disputed return figure within two quarte
 
 ## 7. Stated limits (2 minutes)
 
-Robustness is 11 of 20, below the threshold of 80 percent. The assistant does not catch a false premise about a policy, a wrong definition in the user's words, or a vague question. One answerable question was left unanswered. Grounding was reviewed on ten claims by the author, and two supported answers said more or less than was asked. Forty questions cannot establish production performance. No model was in the loop. One author wrote the test and the assistant.
+Robustness is 13 of 20, below the threshold of 80 percent. The assistant does not catch a false premise about a policy, a wrong definition in the user's words, a wrong claim about a share of spend, or a vague question. One answerable question was left unanswered because the router sent it to the graph. Grounding was reviewed on 17 claims by the author, 16 supported and one partial, so it is below its threshold too. Forty questions cannot establish production performance. No model was in the loop. One author wrote the test and the assistant.

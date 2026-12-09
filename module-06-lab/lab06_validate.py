@@ -17,7 +17,8 @@ def judge(item):
                cited=sum(1 for c in a.claims if c.citations), verified=sum(1 for c in a.claims if c.citations and c.verified),
                unlabelled=sum(1 for c in a.claims if c.label not in ("calculated metric", "retrieved fact", "inferred relationship", "model interpretation")))
     if item["metric_request"] and a.status in ("answered", "partial"):
-        want = [f"{r['value']:,.1f}" for r in metrics.query_metric(metrics.MetricRequest(**item["metric_request"])).rows]
+        res = metrics.query_metric(metrics.MetricRequest(**item["metric_request"]))
+        want = [metrics.fmt(r["value"], res.unit) for r in res.rows]
         row["metric_ok"] = all(w in text for w in want)
     elif item["metric_request"]:
         row["metric_ok"] = False
@@ -34,7 +35,7 @@ def main():
         return
     import planner
     print(f"Planner: {planner.describe()}\n")
-    assistant.ask("What was net revenue in Europe last quarter?", "asha")            # load the models before timing anything
+    assistant.ask("What was net revenue in the South region last quarter?", "asha")   # load the models before timing anything
     rows = [judge(item)[0] for item in items]
     share = lambda xs: f"{sum(xs)} of {len(xs)}" + (f" ({100 * sum(xs) / len(xs):.0f} percent)" if xs else "")
     routed = [r["route_ok"] for r in rows if r["route_ok"] is not None]

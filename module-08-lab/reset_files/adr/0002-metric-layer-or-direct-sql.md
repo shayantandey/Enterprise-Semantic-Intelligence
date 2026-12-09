@@ -4,8 +4,8 @@
 Proposed
 
 ## Context
-- Fact: in exercise 1, a hand-written join of orders to returns overstated gross sales for FY26-27 Q2 by 98,650.00, and the query ran without an error.
-- Fact: in exercise 4, two consumers that computed metrics themselves disagreed with the semantic layer on four of five cases, once by showing a user six stores when she is entitled to one.
+- Fact: in exercise 1, a hand-written join of orders to returns overstated gross sales for FY26-27 Q2 by 699,706.00, and the query ran without an error.
+- Fact: in exercise 4, two consumers that computed metrics themselves disagreed with the semantic layer on four of five cases, once by showing a user all 24 stores when she is entitled to one.
 - Fact: in exercise 5, the definition of net revenue changed on 1 July 2026. A consumer with its own SQL would have to learn of the change and edit its query.
 - Assumption: the questions users ask about numbers are mostly about metrics that are, or can be, defined in the layer.
 

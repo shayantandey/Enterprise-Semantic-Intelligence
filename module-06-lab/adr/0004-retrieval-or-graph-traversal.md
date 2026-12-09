@@ -6,9 +6,10 @@ Deciders: TODO
 
 ## Context
 
-Executives at Corvane Pharma (a fictional company) ask the assistant who supplies which plant, which products depend on a
-supplier and where a component has only one source. Two components could answer such questions: retrieval over documents
-(Module 5) and queries over the supply graph (Module 4). The router has to send each kind of question to one of them.
+Executives at Veltra Retail (a fictional retailer) ask the assistant who supplies which contract food plant, which
+private-label products depend on a supplier and where an ingredient has only one source. Two components could answer such
+questions: retrieval over documents (Module 5) and queries over the supply graph (Module 4). The router has to send each
+kind of question to one of them.
 
 ## Decision
 

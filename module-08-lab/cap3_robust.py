@@ -3,8 +3,8 @@
 Run:    python cap3_robust.py          the ten development examples, with what the assistant did for each
 Check:  python check.py 3
 
-You write two functions. clarify() decides whether to ask the user a question back. certificate_correction() decides
-whether a statement about a supplier's certificate contradicts the graph. Everything around them is in robustness.py.
+You write two functions. clarify() decides whether to ask the user a question back. approval_correction() decides
+whether a statement about a supplier's quality approval contradicts the graph. Everything around them is in robustness.py.
 The ten examples in eval/robustness_dev.jsonl are for development: read them, run them, change your code. The sealed
 test set holds 20 other questions of these two kinds, and you will see them once, in lab 4."""
 import re, sys
@@ -23,25 +23,25 @@ def clarify(question, ambiguous_terms, groups):
     Return the entry's "ask" for the first entry that applies.
 
     groups maps a description to the plants it fits, for example
-        {"injectables plant": ["Ahmedabad injectables plant", "Visakhapatnam injectables plant"]}
+        {"food plant": ["Hosur food plant", "Ludhiana food plant", "Mysuru food plant", "Nashik food plant"]}
     When a description occurs in the question and no plant of its list is named in full, return
-        "Which plant do you mean: the Ahmedabad injectables plant or the Visakhapatnam injectables plant?"
+        "Which plant do you mean: the Hosur food plant or the Ludhiana food plant or the Mysuru food plant or the Nashik food plant?"
     (the names joined with ' or the '). Otherwise return None."""
     # TODO: loop over ambiguous_terms and test with re.search(r"\b" + re.escape(term) + r"\b", q); then loop over groups. About eight lines.
     raise NotImplementedError("see the TODO comment")
 
 
-def certificate_correction(supplier, asserted, status, valid_until):
-    """Return a sentence that corrects a false premise about a GMP certificate, or None when the premise is true.
+def approval_correction(supplier, asserted, status):
+    """Return a sentence that corrects a false premise about a supplier's quality approval, or None when the premise is true.
 
     supplier     the supplier's name
-    asserted     what the question takes for granted: "lost" (withdrawn, lapsed, suspended ...) or "held" (renewed, valid ...)
-    status       what the graph says: "valid", "lapsed" or "suspended"
-    valid_until  the date in the graph, as text
+    asserted     what the question takes for granted: "lost" (suspended, withdrawn, inactive ...) or "held" (reinstated, approved again ...)
+    status       what the graph says: "APPROVED" or "INACTIVE"
 
-    The premise is false when asserted is "lost" and the status is "valid", or asserted is "held" and the status is not "valid".
-    Sentence for the first case:   "The premise is wrong: the GMP certificate of <supplier> is valid until <valid_until>."
-    Sentence for the second case:  "The premise is wrong: the GMP certificate of <supplier> is <status>. It was valid until <valid_until>."""
+    The premise is false when asserted is "lost" and the status is "APPROVED", or asserted is "held" and the status is not "APPROVED".
+    Sentence for the first case:   "The premise is wrong: the quality approval of <supplier> is APPROVED."
+    Sentence for the second case:  "The premise is wrong: the quality approval of <supplier> is <status>, not APPROVED."
+    """
     # TODO: two if statements and a return None.
     raise NotImplementedError("see the TODO comment")
 

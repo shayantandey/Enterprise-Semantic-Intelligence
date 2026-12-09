@@ -8,9 +8,9 @@ os.environ["EMBED_PROVIDER"] = "openai"
 import embedder
 from openai import OpenAI
 
-texts = ["A late payment charge is applied when the minimum amount due is not received by the payment due date.",
-         "What is the late fee on a credit card?",
-         "The locker can be operated during branch hours by the hirers named in the agreement."]
+texts = ["The delivery charge depends on the basket value after discounts.",
+         "What is the shipping fee for a small order?",
+         "Items found in a store are kept at the customer service desk for 30 days."]
 vs = embedder.embed_documents(texts)
 cos = lambda a, b: sum(x * y for x, y in zip(a, b)) / math.sqrt(sum(x * x for x in a) * sum(y * y for y in b))
 checks = [("model", embedder.MODEL, True),
@@ -18,7 +18,7 @@ checks = [("model", embedder.MODEL, True),
           ("dimensions", len(vs[0]), len(vs[0]) == 1536),
           ("length of the first vector", round(math.sqrt(sum(x * x for x in vs[0])), 4), abs(math.sqrt(sum(x * x for x in vs[0])) - 1) < 0.01),
           ("cosine, charge text and fee question", round(cos(vs[0], vs[1]), 3), cos(vs[0], vs[1]) > cos(vs[0], vs[2])),
-          ("cosine, charge text and locker text", round(cos(vs[0], vs[2]), 3), True),
+          ("cosine, charge text and lost property text", round(cos(vs[0], vs[2]), 3), True),
           ("tokens billed", embedder.tokens_used, embedder.tokens_used > 0)]
 short = OpenAI().embeddings.create(model=embedder.MODEL, input=texts[:1], dimensions=512).data[0].embedding
 checks.append(("dimensions when dimensions=512 is requested", len(short), len(short) == 512))

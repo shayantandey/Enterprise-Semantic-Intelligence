@@ -1,0 +1,3 @@
+# Authorization tests for this domain, in the form of authz/tests.jsonl. You write both: P01, kind "cell", for the new metrics domain, and P02, kind "ask", in which a user who is not entitled asks for the metric.
+{"id": "P01", "name": "Entitlement row metrics: loyalty, all five users, at the decision point and at the enforcement point", "kind": "cell", "source": "metrics", "resource": "loyalty", "allow": ["asha", "kiran"]}
+{"id": "P02", "name": "farid asks for premium member share and is refused", "kind": "ask", "user": "farid", "question": "What was the premium member share in the North region in FY26-27 Q2?", "status": "refused", "must_not_contain": ["Premium member share was", "Premium member share for"], "audit_deny": [["assistant", "metrics", "loyalty"]]}

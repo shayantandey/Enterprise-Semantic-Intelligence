@@ -39,12 +39,12 @@ def load(data=None, text=None):
     """Send the policy and its data to OPA. Called once by the first decision of a script, and again after a change."""
     global _loaded
     try:
-        _call("PUT", "/v1/policies/corvane", (text or policy_text()).encode(), "text/plain")
+        _call("PUT", "/v1/policies/veltra", (text or policy_text()).encode(), "text/plain")
     except urllib.error.HTTPError as e:
         raise PolicyError("OPA rejected policy/authz.rego:\n" + "\n".join(f"  line {x.get('location', {}).get('row', '?')}: {x.get('message')}" for x in json.loads(e.read().decode()).get("errors", [])))
     except OSError as e:
         raise SystemExit(f"Cannot reach Open Policy Agent at {URL}.\nIs the container running? Try: docker compose up -d   then   docker compose ps\nLast error: {e}")
-    _call("PUT", "/v1/data/corvane", json.dumps(data or current_data()).encode())
+    _call("PUT", "/v1/data/veltra", json.dumps(data or current_data()).encode())
     _loaded = True
 
 def current_data():
@@ -52,7 +52,7 @@ def current_data():
 
 def _ask(rule, payload, url=None):
     if not _loaded and url is None: load()
-    return json.loads(_call("POST", f"/v1/data/corvane/authz/{rule}", json.dumps({"input": payload}).encode(), url=url)).get("result")
+    return json.loads(_call("POST", f"/v1/data/veltra/authz/{rule}", json.dumps({"input": payload}).encode(), url=url)).get("result")
 
 def decide(user, source, resource, detail=None, url=None):
     """Ask the decision point whether a user may use a resource of a source. Returns {"allow", "role", "reason", "policy_version"}.

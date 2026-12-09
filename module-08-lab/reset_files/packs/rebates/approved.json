@@ -3,40 +3,46 @@
  "values": [
   {
    "request": {
-    "metric": "rebate_rate",
+    "metric": "vendor_funding",
     "filters": {
      "quarter": [
-      "2026-Q3"
+      "FY26-27 Q2"
      ]
     }
    },
-   "value": 3.2
+   "value": 196358.0
   },
   {
    "request": {
-    "metric": "rebate_rate",
+    "metric": "vendor_funding",
     "filters": {
-     "region": [
-      "India"
+     "supplier": [
+      "G-SUP-0006 Deccan Spice Mills"
      ],
      "quarter": [
-      "2026-Q3"
+      "FY25-26 Q3",
+      "FY25-26 Q4",
+      "FY26-27 Q1",
+      "FY26-27 Q2"
      ]
     }
    },
-   "value": 3.3
+   "value": 124419.0
   },
   {
    "request": {
-    "metric": "rebate_rate",
+    "metric": "vendor_funding",
     "filters": {
-     "product_family": [
-      "Oral solids"
+     "supplier": [
+      "G-SUP-0008 Western Sugar Refineries"
+     ],
+     "quarter": [
+      "FY25-26 Q3"
      ]
     }
    },
-   "value": 2.7
+   "value": 59919.0
   }
  ],
- "graph_rows": 3
+ "graph_rows": 2
 }

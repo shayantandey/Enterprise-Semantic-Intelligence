@@ -619,6 +619,62 @@ table("access.user_role", "user_id text NOT NULL REFERENCES access.app_user, rol
 table("access.user_region", "user_id text NOT NULL REFERENCES access.app_user, region_id text NOT NULL REFERENCES ref.region,\n"
       "    PRIMARY KEY (user_id, region_id)", ["user_id", "region_id"], user_region)
 
+# ---------------------------------------------------------------- digital engagement (added in 1.0.1, from its own random stream
+# so that every table above is identical to version 1.0.0)
+erng = random.Random(SEED + 101)
+engage = []
+for p in people:
+    if not crm_of[p["n"]]:
+        continue
+    prof = crm_of[p["n"]][0]
+    per_month = {0: 0.3, 1: 0.9, 2: 2.0}[p["activity"]] * (1.6 if p["digital"] else 0.8)
+    start_e = max(START, p["since"])
+    stop_e = p.get("left_on", END)          # people who stopped buying still browse and open emails
+    m_ = start_e
+    while m_ <= stop_e:
+        for _ in range(int(per_month) + (1 if erng.random() < per_month % 1 else 0)):
+            d_ = m_ + timedelta(days=erng.randrange(0, 30))
+            if d_ <= stop_e:
+                kind = erng.choice(["WEB_LOGIN", "APP_OPEN"] if p["digital"] else ["EMAIL_CLICK", "EMAIL_CLICK", "WEB_LOGIN"])
+                # second profiles of the same person are seen sometimes too
+                who = crm_of[p["n"]][1] if len(crm_of[p["n"]]) > 1 and erng.random() < 0.35 else prof
+                engage.append([who, datetime(d_.year, d_.month, d_.day, erng.randrange(7, 23), erng.randrange(60)).isoformat(sep=" "), kind])
+        m_ += timedelta(days=30)
+engage.sort(key=lambda r: r[1])
+engage = [[f"EV-{i + 1:07d}"] + r for i, r in enumerate(engage)]
+table("crm.engagement_event", "event_id text PRIMARY KEY, profile_id text NOT NULL REFERENCES crm.customer_profile,\n"
+      "    event_ts timestamp NOT NULL, event_type text NOT NULL", ["event_id", "profile_id", "event_ts", "event_type"], engage)
+person_of_profile = {c: p["n"] for p in people for c in crm_of[p["n"]]}
+
+# ---------------------------------------------------------------- documents (added in 1.1.0 for Module 5; read from docs/*.md, no random numbers)
+# Each file docs/<DOC_ID>.v<N>.md is one version of one document: a front matter block, then the body in Markdown.
+# A version is in force from its effective date until the next version's effective date. One document is withdrawn.
+WITHDRAWN = {"PROMO-FESTIVE": date(2026, 11, 1)}       # the festive sale terms are withdrawn on the lab's today
+doc_versions = {}
+for f in sorted((HERE / "docs").glob("*.md")):
+    text = f.read_text(encoding="utf-8")
+    head, body = text.split("\n---\n", 1)
+    meta = dict(line.split(": ", 1) for line in head.removeprefix("---\n").splitlines())
+    doc_versions.setdefault(meta["doc_id"], []).append((int(meta["version"]), meta, body.lstrip("\n")))
+documents, versions, access_rows = [], [], []
+for doc_id, vs in sorted(doc_versions.items()):
+    vs.sort(key=lambda v: v[0])
+    latest = vs[-1][1]
+    documents.append([doc_id, latest["title"], latest["product"], latest["doc_type"], latest["owner"],
+                      WITHDRAWN[doc_id].isoformat() if doc_id in WITHDRAWN else None])
+    for i, (n, meta, body) in enumerate(vs):
+        nxt = vs[i + 1][1]["effective_date"] if i + 1 < len(vs) else None
+        versions.append([doc_id, n, meta["effective_date"], nxt, body])
+    for role in sorted(a.strip() for a in latest["audience"].split(",")):
+        access_rows.append([doc_id, role])
+table("docs.document", "doc_id text PRIMARY KEY, title text NOT NULL, subject text NOT NULL, doc_type text NOT NULL,\n"
+      "    owner text NOT NULL, withdrawn_on date", ["doc_id", "title", "subject", "doc_type", "owner", "withdrawn_on"], documents)
+table("docs.document_version", "doc_id text NOT NULL REFERENCES docs.document, version integer NOT NULL,\n"
+      "    effective_from date NOT NULL, effective_to date, body text NOT NULL, PRIMARY KEY (doc_id, version)",
+      ["doc_id", "version", "effective_from", "effective_to", "body"], versions)
+table("docs.document_access", "doc_id text NOT NULL REFERENCES docs.document, role text NOT NULL, PRIMARY KEY (doc_id, role)",
+      ["doc_id", "role"], access_rows)
+
 # ---------------------------------------------------------------- control values (computed here, checked in the database)
 paid = {r[0] for r in pays if r[1] == "PAID"}
 y_from = date(2025, 11, 1)
@@ -647,6 +703,10 @@ for r in completed:
     if r[1] in ("WEB", "APP") and "2026-07-01" <= ts <= "2026-09-30":   # text comparison drops 30 September after midnight
         ecom += float(r[8]) - float(r[9]) + float(r[10]) - sum(refunds_by_order.get(r[0], []))
 
+seen90 = {e[1] for e in engage if WINDOW_90 <= date.fromisoformat(e[2][:10]) <= END}
+gkc = {x[2]: x[0] for x in xwalk if x[1] == "CRM"}
+seen90_resolved = {gkc.get(c, c) for c in seen90}
+seen90_people = {person_of_profile[c] for c in seen90}
 exposed = set()
 for s in shipments:
     if s[3] in EXPOSED_PRODUCTS and WINDOW_90 <= date.fromisoformat(s[4]) <= END:
@@ -700,7 +760,20 @@ control = {
         "P11 former suppliers of red chilli powder": [1,
             "SELECT count(DISTINCT x.golden_key) FROM supply.supply_agreement a JOIN mdm.supplier_crosswalk x ON x.source_system = 'ERP' "
             "AND x.source_id = a.vendor_id WHERE a.ingredient_id = 'I-CHIL' AND a.valid_to < '2026-11-01'"],
-    },
+        "P01 engaged customers, marketing (CRM profiles with a login, app open or email click in the last 90 days)": [len(seen90),
+            "SELECT count(DISTINCT profile_id) FROM crm.engagement_event WHERE event_ts >= '2026-08-03' AND event_ts < '2026-11-01'"],
+        "P01 engaged customers per person, as far as the crosswalk allows": [len(seen90_resolved),
+            "SELECT count(DISTINCT coalesce(x.golden_key, e.profile_id)) FROM (SELECT DISTINCT profile_id FROM crm.engagement_event "
+            "WHERE event_ts >= '2026-08-03' AND event_ts < '2026-11-01') e LEFT JOIN mdm.customer_crosswalk x ON x.source_system = 'CRM' AND x.source_id = e.profile_id"],
+        "P13 documents in force on 31 October 2026, the day the Module 5 index is built": [
+            sum(1 for v in versions if v[2] <= "2026-10-31" and (v[3] is None or v[3] > "2026-10-31")),
+            "SELECT count(*) FROM docs.document_version WHERE effective_from <= '2026-10-31' AND (effective_to IS NULL OR effective_to > '2026-10-31')"],
+        "P13 document versions that take effect on 1 November 2026": [sum(1 for v in versions if v[2] == "2026-11-01"),
+            "SELECT count(*) FROM docs.document_version WHERE effective_from = '2026-11-01'"],
+        "P13 withdrawn documents": [len(WITHDRAWN), "SELECT count(*) FROM docs.document WHERE withdrawn_on IS NOT NULL"],
+        "P13 documents a customer care executive may not read": [
+            len({d[0] for d in documents} - {a[0] for a in access_rows if a[1] == "customer_care"}),
+            "SELECT count(*) FROM docs.document d WHERE NOT EXISTS (SELECT 1 FROM docs.document_access a WHERE a.doc_id = d.doc_id AND a.role = 'customer_care')"]},
 }
 # P07 count
 promo_counts = defaultdict(int)
@@ -746,6 +819,7 @@ def main():
     print(f"Wrote {len(TABLES)} tables in {len(schemas)} schemas, {total:,} rows, version {VERSION}.")
     for n, (k, v) in enumerate(control["checks"].items(), 1):
         print(f"  C{n:02d} {k}: {v[0]}")
+    print(f"  (not checked) engaged profiles belong to {len(seen90_people)} real people")
 
 
 if __name__ == "__main__":

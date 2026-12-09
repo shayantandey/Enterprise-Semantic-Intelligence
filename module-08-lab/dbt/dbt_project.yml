@@ -1,19 +1,21 @@
-# The dbt project of the lab. dbt builds analytics.customer_status from the warehouse tables and tests it.
+# The dbt project of the lab. dbt builds m08.customer_status from the lab's views over the course warehouse and tests it.
 # Run from the lab folder:  python run_dbt.py build
-name: corvane
+name: veltra
 version: "1.0.0"
-profile: corvane
+profile: veltra
 model-paths: ["models"]
 test-paths: ["tests"]
 target-path: "target"
 clean-targets: ["target"]
 
 vars:
-  # The definition of an active customer, as approved in glossary.json (term GT-ACTIVECUST):
-  # invoiced at least once in the last N complete quarters. Change both lines together, and only with the glossary.
-  active_window_quarters: 2
+  # The definition of an active customer, as approved in glossary.json (term GT-0130):
+  # an ERP billing account with at least one paid order in the last N months up to the as-of date.
+  # Change the window and the version together, and only with the glossary.
+  active_window_months: 6
   active_definition_version: 2
+  as_of_date: "2026-10-31"
 
 models:
-  corvane:
-    +schema: analytics
+  veltra:
+    +schema: m08

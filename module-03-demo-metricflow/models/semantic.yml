@@ -74,12 +74,12 @@ models:
         type: simple
         agg: count_distinct
         expr: customer_id
-      - name: business_gross_sales
-        label: Gross sales to the Business segment
+      - name: loyalty_gross_sales
+        label: Gross sales to the Loyalty segment
         type: simple
         agg: sum
         expr: gross_amount
-        filter: "{{ Dimension('order__segment') }} = 'Business'"
+        filter: "{{ Dimension('order__segment') }} = 'Loyalty'"
 
   - name: sem_returns
     semantic_model:

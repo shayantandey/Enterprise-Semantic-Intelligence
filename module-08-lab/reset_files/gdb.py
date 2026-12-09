@@ -19,7 +19,7 @@ SHAPES_GRAPH = "http://rdf4j.org/schema/rdf4j#SHACLShapeGraph"      # the named 
 USER = os.environ.get("GRAPHDB_USER", "lab_service")       # the service account of the graph tool. setup_lab.py creates it
 PASSWORD = os.environ.get("GRAPHDB_PASSWORD", "lab")       # and switches GraphDB's security on, so nothing is readable without it
 REPO = "supply"                      # the lab's repository
-GRAPH = "https://example.org/graph/"  # named graphs: GRAPH + network, quality, contracts
+GRAPH = "https://example.org/graph/"  # named graphs: GRAPH + network, quality, contracts, customers
 PREFIXES = """PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX owl: <http://www.w3.org/2002/07/owl#>
@@ -29,7 +29,7 @@ PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX schema: <https://schema.org/>
 PREFIX gs1: <https://ref.gs1.org/voc/>
-PREFIX ph: <https://example.org/pharma#>
+PREFIX vr: <https://example.org/veltra#>
 PREFIX id: <https://example.org/id/>
 PREFIX voc: <https://example.org/vocab/>
 PREFIX gt: <https://example.org/glossary/>
@@ -164,7 +164,7 @@ def query(repo, sparql, infer=True, with_prefixes=True, timeout=120, graphs=None
     A dataset of named graphs leaves out what the reasoner inferred, because GraphDB keeps inferred statements outside
     every named graph. setup_lab.py therefore copies the inferred 'supplies' relationships into the network graph when
     it loads the data (see materialise_inferred). Adding GraphDB's implicit graph to the dataset instead would show
-    statements from every graph: the lab measured four contract rows in a dataset that had no right to them."""
+    statements from every graph: the lab measured all three contract rows in a dataset that had no right to them."""
     text = (PREFIXES if with_prefixes and "PREFIX" not in sparql.upper() else "") + sparql
     params = [("query", text), ("infer", "true" if infer else "false")]
     if graphs is not None:

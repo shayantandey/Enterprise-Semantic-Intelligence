@@ -1,10 +1,10 @@
-@prefix ph: <https://example.org/pharma#> .
+@prefix vr: <https://example.org/veltra#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
-@prefix ra: <https://example.org/pharma/rebate-agreement/> .
+@prefix fa: <https://example.org/veltra/funding-agreement/> .
 
-# Facts of the rebates domain, invented for this course. The installer loads them into the named graph g:rebates.
-ra:RA-01 a ph:RebateAgreement ; ph:customerSegment "Hospital group" ; ph:region "Europe" ; ph:tierPercent 6 ; ph:validUntil "2027-06-30"^^xsd:date .
-ra:RA-02 a ph:RebateAgreement ; ph:customerSegment "Pharmacy chain" ; ph:region "Europe" ; ph:tierPercent 9 ; ph:validUntil "2026-12-31"^^xsd:date .
-ra:RA-03 a ph:RebateAgreement ; ph:customerSegment "Distributor" ; ph:region "India" ; ph:tierPercent 4 ; ph:validUntil "2026-09-30"^^xsd:date .
-ra:RA-04 a ph:RebateAgreement ; ph:customerSegment "Distributor" ; ph:region "North America" ; ph:tierPercent 5 ; ph:validUntil "2027-03-31"^^xsd:date .
+# Facts of the vendor funding domain, invented for this course. The installer loads them into the named graph g:rebates.
+fa:FA-01 a vr:FundingAgreement ; vr:supplierName "Deccan Spice Mills" ; vr:basis "promotion" ; vr:validFrom "2025-04-01"^^xsd:date ; vr:validTo "2027-03-31"^^xsd:date .
+fa:FA-02 a vr:FundingAgreement ; vr:supplierName "Western Sugar Refineries" ; vr:basis "volume" ; vr:validFrom "2025-07-01"^^xsd:date ; vr:validTo "2026-12-31"^^xsd:date .
+fa:FA-03 a vr:FundingAgreement ; vr:supplierName "Ganga Flour Mills" ; vr:basis "listing" ; vr:validFrom "2025-07-01"^^xsd:date ; vr:validTo "2027-06-30"^^xsd:date .
+fa:FA-04 a vr:FundingAgreement ; vr:supplierName "Kaveri Spice Traders" ; vr:basis "promotion" ; vr:validFrom "2025-04-01"^^xsd:date ; vr:validTo "2026-06-30"^^xsd:date .

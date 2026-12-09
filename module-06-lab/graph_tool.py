@@ -18,25 +18,25 @@ def _load():
     return out
 
 TEMPLATES = _load()
-INFERRED = {"suppliers_of_plant": "the reasoner derives ph:suppliesPlant from agreements in force", "plants_of_supplier": "the reasoner derives ph:suppliesPlant from agreements in force",
-            "sole_source": "the query derives it by counting the suppliers of each component at each plant"}      # relationships that no single stated fact holds
+INFERRED = {"suppliers_of_plant": "the reasoner derives vr:suppliesPlant from agreements in force", "plants_of_supplier": "the reasoner derives vr:suppliesPlant from agreements in force",
+            "sole_source": "the query derives it by counting the suppliers of each ingredient at each plant"}      # relationships that no single stated fact holds
 
 def catalog():
     return {name: {"description": t["description"], "area": t["area"], "parameters": t["params"]} for name, t in TEMPLATES.items()}
 
 def entity_index():
-    """{lower-case name or alias: (kind, id)} for suppliers and plants, read from the graph. 'plant a' -> ('plant', 'PL-AHM')."""
+    """{lower-case name or alias: (kind, id)} for suppliers and plants, read from the graph. 'nashik plant' -> ('plant', 'PL-NSK')."""
     cache = HERE / "entity_index.json"
     if cache.exists():
         return {k: tuple(v) for k, v in json.loads(cache.read_text(encoding="utf-8")).items()}
-    rows, _ = gdb.query(gdb.REPO, """SELECT ?e ?kind ?name WHERE { VALUES (?c ?kind) { (ph:Supplier "supplier") (ph:Plant "plant") }
+    rows, _ = gdb.query(gdb.REPO, """SELECT ?e ?kind ?name WHERE { VALUES (?c ?kind) { (vr:Supplier "supplier") (vr:Plant "plant") }
                                      ?e a ?c . { ?e rdfs:label ?name } UNION { ?e skos:altLabel ?name } }""", infer=False)
     index = {}
     for r in rows:
         ident = r["e"].rsplit("/", 1)[-1]; name = r["name"].lower()
         index[name] = (r["kind"], ident); index[ident.lower()] = (r["kind"], ident)
         first = name.split()[0]
-        if r["kind"] == "supplier": index.setdefault(first, (r["kind"], ident))          # "Baltic" for Baltic Synthesis
+        if r["kind"] == "supplier": index.setdefault(first, (r["kind"], ident))          # "Deccan" for Deccan Spice Mills
         elif name.endswith("plant") and not name.startswith("plant"): index.setdefault(first + " plant", (r["kind"], ident)); index.setdefault(first, (r["kind"], ident))
     cache.write_text(json.dumps(index, indent=0), encoding="utf-8")
     return index

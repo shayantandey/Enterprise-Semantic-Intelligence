@@ -1,49 +1,49 @@
 {
   "domain": "rebates",
-  "owner": "Head of Pricing",
+  "owner": "Head of procurement",
   "tables": [
-    "wh.invoices",
-    "wh.rebate_accruals"
+    "m08.vendor_funding"
   ],
   "term": {
-    "id": "GT-REBATERATE",
-    "label": "Rebate rate",
-    "definition": "Rebate accruals as a percentage of the gross invoiced amount, for the same region, product family and quarter.",
-    "owner": "Head of Pricing",
-    "steward": "Farid Khan",
+    "id": "GT-0440",
+    "label": "Vendor funding",
+    "definition": "Money a supplier has agreed to pay Veltra for promotion, listing or volume, accrued in the fiscal quarter in which it is earned, by golden supplier.",
+    "owner": "Head of procurement",
+    "steward": "Priya Nair",
     "version": 1,
     "approved_on": "2026-11-01"
   },
   "metric": {
-    "name": "rebate_rate",
-    "label": "Rebate rate",
-    "unit": "percent",
+    "name": "vendor_funding",
+    "label": "Vendor funding",
+    "unit": "INR",
     "domain": "rebates",
-    "owner": "Head of Pricing",
-    "glossary_term": "GT-REBATERATE",
+    "owner": "Head of procurement",
+    "glossary_term": "GT-0440",
     "version": 1,
-    "description": "Rebate accruals as a percentage of the gross invoiced amount, for the same region, product family and quarter.",
+    "description": "Money a supplier has agreed to pay Veltra for promotion, listing or volume, accrued in the fiscal quarter in which it is earned, by golden supplier.",
     "dimensions": [
-      "region",
-      "product_family",
+      "supplier",
       "quarter"
     ],
     "words": [
-      "rebate rate",
-      "rate of rebates",
-      "rebates as a share"
+      "vendor funding",
+      "supplier funding",
+      "funding accrued"
     ],
-    "base": "SELECT i.quarter, d.region, i.product_family, i.gross, COALESCE(r.rebates, 0) AS rebates FROM (SELECT quarter, country, product_family, SUM(gross_amount) AS gross FROM invoices GROUP BY 1, 2, 3) i LEFT JOIN (SELECT quarter, country, product_family, SUM(amount) AS rebates FROM rebate_accruals GROUP BY 1, 2, 3) r USING (quarter, country, product_family) JOIN dim_country d USING (country)",
-    "expression": "100.0 * SUM(rebates) / NULLIF(SUM(gross), 0)"
+    "base": "SELECT quarter, supplier_key || ' ' || supplier_name AS supplier, amount FROM vendor_funding",
+    "expression": "ROUND(SUM(amount))"
   },
   "roles": {
     "metrics": [
       "executive",
-      "finance_analyst"
+      "procurement_manager",
+      "procurement_counsel"
     ],
     "graph": [
       "executive",
-      "finance_analyst"
+      "procurement_manager",
+      "procurement_counsel"
     ]
   },
   "document": {

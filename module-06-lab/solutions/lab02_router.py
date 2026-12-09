@@ -34,7 +34,7 @@ def route_after_execute(state):
     # Answer. Hint given: one line
     return "abstain" if state.get("abstention") else "compose"
 
-QUESTIONS = ["What was net revenue in Europe last quarter?", "Which suppliers supply Plant A?", "What is the supplier termination policy?"]
+QUESTIONS = ["What was net revenue in the South region last quarter?", "Which suppliers supply the Nashik plant?", "What is the supplier review policy?"]
 
 def main():
     import assistant, labkit, planner

@@ -1,15 +1,14 @@
 {
   "domain": "returns",
-  "owner": "Head of Customer Service",
+  "owner": "Finance controller",
   "tables": [
-    "wh.invoices",
-    "wh.credit_notes"
+    "m08.sales_lines"
   ],
   "term": {
-    "id": "GT-RETURNRATE",
+    "id": "GT-0306",
     "label": "Return rate",
     "definition": "TODO: one sentence, from the standard in this folder. Say what is divided by what, or what is counted.",
-    "owner": "Head of Customer Service",
+    "owner": "Finance controller",
     "steward": "Farid Khan",
     "version": 1,
     "approved_on": "2026-11-01"
@@ -19,13 +18,13 @@
     "label": "Return rate",
     "unit": "percent",
     "domain": "returns",
-    "owner": "Head of Customer Service",
-    "glossary_term": "GT-RETURNRATE",
+    "owner": "Finance controller",
+    "glossary_term": "GT-0306",
     "version": 1,
     "description": "TODO: the same sentence as the term's definition",
     "dimensions": [
       "region",
-      "product_family",
+      "channel",
       "quarter"
     ],
     "words": [
@@ -33,7 +32,7 @@
       "rate of returns",
       "returns rate"
     ],
-    "base": "TODO: a SELECT that returns one row for each quarter, region and product family with the columns the expression needs. Read the brief.",
+    "base": "TODO: a SELECT that returns the columns the expression needs, with the dimensions under their names. Read the brief.",
     "expression": "TODO: the aggregate over the base rows"
   },
   "roles": {

@@ -13,7 +13,7 @@ import urllib.parse
 import urllib.request
 from pathlib import Path
 
-ENDPOINT = "http://localhost:7200/repositories/pharma"          # one URL per repository
+ENDPOINT = "http://localhost:7200/repositories/veltra"          # one URL per repository
 
 
 def ask(sparql, infer=True):

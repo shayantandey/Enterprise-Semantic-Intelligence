@@ -114,7 +114,7 @@ def main():
     except NotImplementedError:
         sys.exit("Write improvement() and cost_per_successful_answer() in cap4_heldout.py first: the set is scored once, with your functions.\nNothing was scored. solutions/cap4_heldout.py has a worked version.")
     items = labkit.jsonl("eval/test_set.jsonl")
-    assistant.ask("What was net revenue in Europe last quarter?", "asha")                  # load the models before timing anything
+    assistant.ask("What was net revenue in the South region last quarter?", "asha")                  # load the models before timing anything
     t0 = time.time()
     base = [heldout.judge(i, baseline.ask) for i in items]
     emb_before = embedder.cost_usd(); t1 = time.perf_counter()

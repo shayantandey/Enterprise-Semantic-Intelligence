@@ -18,7 +18,7 @@ asks for one policy source and a named enforcement point for each resource.
 Decisions are centralised and enforcement is distributed. One policy (policy/authz.rego with policy/data.json) is
 evaluated by one decision point, Open Policy Agent. Every enforcement point asks it and holds no rule of its own: the
 assistant before each step, the metrics tool, the graph tool, retrieval and citation verification. The stores keep
-their own enforcement underneath as a second line: PostgreSQL grants and row-level security for the warehouse, the
+their own enforcement underneath as a second line: PostgreSQL grants and row-level security on the lab's views in the course warehouse, the
 entitlement filter inside the retrieval SQL, and a dataset limited to the entitled named graphs in GraphDB. The
 database grants are generated from the policy data by sync_grants. When the decision point gives no answer, the request
 is denied.
@@ -27,9 +27,9 @@ is denied.
 
 Measured with lab06_adr5.py on the lab machine:
 
-- A decision costs about 1.1 ms (median of 200, 95th percentile 1.6 ms) against 0.0002 ms for a lookup in the
-  application. The audit table shows about 6 decisions a request, so about 7 ms a request.
-- One edit to the policy data, loaded into OPA, changed the finance analyst's answer on open audit findings from refused
+- A decision costs about 0.9 ms (median of 200, 95th percentile 1.1 ms) against 0.0001 ms for a lookup in the
+  application. The audit table shows about 6 decisions a request, so about 6 ms a request.
+- One edit to the policy data, loaded into OPA, changed the finance analyst's answer on audit findings from refused
   to answered at every enforcement point, with no tool changed or restarted.
 - The same kind of edit for a metric domain did not reach the database: the decision point said allow and PostgreSQL
   still refused until sync_grants had run. The two disagreed in between.

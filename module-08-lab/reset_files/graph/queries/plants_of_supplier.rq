@@ -1,5 +1,5 @@
-# Which plants does a supplier supply? Uses the inferred relationship ph:suppliesPlant.
+# Which plants does a supplier supply? Uses the inferred relationship vr:suppliesPlant.
 # area: network    parameters: supplier
 SELECT DISTINCT ?plant ?name WHERE {
-  id:{supplier} ph:suppliesPlant ?plant . ?plant rdfs:label ?name .
+  id:{supplier} vr:suppliesPlant ?plant . ?plant rdfs:label ?name .
 } ORDER BY ?name

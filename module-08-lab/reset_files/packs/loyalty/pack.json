@@ -1,0 +1,53 @@
+{
+  "domain": "loyalty",
+  "owner": "Head of loyalty",
+  "tables": [
+    "m08.loyalty_tiers"
+  ],
+  "term": {
+    "id": "GT-0190",
+    "label": "Premium member share",
+    "definition": "TODO: one sentence, from the standard in this folder. Say what is divided by what, or what is counted.",
+    "owner": "Head of loyalty",
+    "steward": "Kiran Shah",
+    "version": 1,
+    "approved_on": "2026-11-01"
+  },
+  "metric": {
+    "name": "premium_member_share",
+    "label": "Premium member share",
+    "unit": "percent",
+    "domain": "loyalty",
+    "owner": "Head of loyalty",
+    "glossary_term": "GT-0190",
+    "version": 1,
+    "description": "TODO: the same sentence as the term's definition",
+    "dimensions": [
+      "region",
+      "quarter"
+    ],
+    "words": [
+      "premium member share",
+      "share of premium members",
+      "premium members"
+    ],
+    "base": "TODO: a SELECT that returns the columns the expression needs, with the dimensions under their names. Read the brief.",
+    "expression": "TODO: the aggregate over the base rows"
+  },
+  "roles": {
+    "metrics": [
+      "TODO: the role names the owner decided, from the brief"
+    ],
+    "graph": [
+      "TODO"
+    ]
+  },
+  "document": {
+    "doc_id": "STD-LOYALTY",
+    "file": "standard.md"
+  },
+  "graph": {
+    "file": "graph.ttl",
+    "query": "tier_changes"
+  }
+}

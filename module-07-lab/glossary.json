@@ -1,58 +1,59 @@
 {
   "terms": {
-    "GT-ACTIVECUST": {
+    "GT-0130": {
       "name": "Active customer",
       "version": 1,
-      "definition": "A customer that has been invoiced at least once in the last four complete quarters.",
-      "window_quarters": 4,
-      "owner": "Commercial Operations",
+      "definition": "An ERP billing account with at least one paid order in the last 12 months.",
+      "based_on": "GT-0107 Paying customer, owned by the finance controller, which keeps its 12-month window",
+      "window_months": 12,
+      "owner": "Head of customer analytics",
       "steward": "Kiran Shah",
-      "approved_on": "2025-02-10",
+      "approved_on": "2025-03-20",
       "status": "approved"
     },
-    "GT-NETREV": {
+    "GT-0120": {
       "name": "Net revenue",
       "version": 2,
-      "definition": "Gross invoiced amount less credit notes for returns, less rebate accruals.",
-      "owner": "Group Finance",
+      "definition": "Sales of completed orders less discounts, less refunds dated by the day of the return.",
+      "owner": "Finance controller",
       "steward": "Farid Khan",
       "approved_on": "2026-01-15",
       "status": "approved"
     },
-    "GT-GROSSREV": {
+    "GT-0302": {
       "name": "Gross revenue",
       "version": 1,
-      "definition": "Invoiced amount before returns and rebates.",
-      "owner": "Group Finance",
+      "definition": "Sales of completed orders before discounts, tax and refunds.",
+      "owner": "Finance controller",
       "steward": "Farid Khan",
       "approved_on": "2024-06-03",
       "status": "approved"
     },
-    "GT-PROCSPEND": {
+    "GT-0304": {
+      "name": "Refunds",
+      "version": 1,
+      "definition": "Money refunded for returned items, dated by the day of the return.",
+      "owner": "Finance controller",
+      "steward": "Farid Khan",
+      "approved_on": "2024-06-03",
+      "status": "approved"
+    },
+    "GT-0410": {
       "name": "Procurement spend",
       "version": 1,
-      "definition": "Value of purchase orders placed with suppliers.",
-      "owner": "Group Procurement",
+      "definition": "Value of purchase orders placed with suppliers, by golden supplier.",
+      "owner": "Head of procurement",
       "steward": "Priya Nair",
       "approved_on": "2024-06-03",
       "status": "approved"
     },
-    "GT-SPENDSHARE": {
+    "GT-0411": {
       "name": "Share of procurement spend",
       "version": 1,
       "definition": "A supplier's procurement spend as a percentage of all procurement spend in the same quarters.",
-      "owner": "Group Procurement",
+      "owner": "Head of procurement",
       "steward": "Priya Nair",
       "approved_on": "2024-06-03",
-      "status": "approved"
-    },
-    "GT-OTIF": {
-      "name": "On-time-in-full delivery rate",
-      "version": 1,
-      "definition": "Deliveries received on time and in full, as a percentage of all deliveries.",
-      "owner": "Supply Chain",
-      "steward": "Priya Nair",
-      "approved_on": "2024-09-12",
       "status": "approved"
     }
   }

@@ -1,0 +1,7 @@
+# Written by the lab scripts on your machine; not part of the repository.
+corpus/
+incoming/
+results/
+.models/
+.venv/
+__pycache__/

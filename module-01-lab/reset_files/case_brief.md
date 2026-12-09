@@ -1,4 +1,4 @@
-# Case brief: the retailer (fictional, written for this course)
+# Case brief: the retailer, Veltra Retail (fictional, written for this course)
 
 - 310 stores, an e-commerce site and a mobile app. Listed company.
 - Four domains use customer data: marketing, finance, supply chain, customer service.

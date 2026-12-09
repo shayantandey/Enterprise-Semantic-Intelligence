@@ -1,15 +1,15 @@
-# CQ4 for the virtual graph. Ontop does not support FILTER NOT EXISTS, so the negation is written with MINUS.
+# CQ4 for the virtual graph. The Ontop 5.1.0 engine in GraphDB 10.8.14 refuses FILTER NOT EXISTS, so the negation is written with MINUS.
 # On the physical graph both forms return the same answer.
-PREFIX ph: <https://example.org/pharma#>
+PREFIX vr: <https://example.org/veltra#>
 PREFIX id: <https://example.org/id/>
 PREFIX schema: <https://schema.org/>
 PREFIX xsd: <http://www.w3.org/2001/XMLSchema#>
 SELECT DISTINCT ?supplierName WHERE {
-  ?old ph:supplier ?supplier ; ph:component id:C-HEPA ; ph:validFrom ?from ; ph:validTo ?to .
-  FILTER(?from <= "2025-11-01"^^xsd:date && ?to > "2025-11-01"^^xsd:date)
+  ?old vr:supplier ?supplier ; vr:component id:I-CHIL ; vr:validFrom ?from ; vr:validTo ?to .
+  FILTER(?from < "2026-04-01"^^xsd:date && ?to > "2025-04-01"^^xsd:date)
   ?supplier schema:name ?supplierName .
   MINUS {
-    ?now ph:supplier ?supplier ; ph:component id:C-HEPA ; ph:validFrom ?from2 ; ph:validTo ?to2 .
+    ?now vr:supplier ?supplier ; vr:component id:I-CHIL ; vr:validFrom ?from2 ; vr:validTo ?to2 .
     FILTER(?from2 <= "2026-11-01"^^xsd:date && ?to2 > "2026-11-01"^^xsd:date)
   }
 }

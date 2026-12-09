@@ -1,0 +1,46 @@
+# Course settings for OpenMetadata 2.1.0, applied on top of docker-compose.yml (the release's PostgreSQL compose file,
+# unchanged). Docker Compose reads this file automatically when you run `docker compose up -d` in this folder.
+#
+# What this file changes, and why:
+#   1. The OpenMetadata database keeps its data in a Docker volume instead of the folder ./docker-volume. A database
+#      folder shared from the laptop runs into permission problems: macOS asks before Docker may read folders under
+#      Documents and Desktop, and Windows folder sharing often leaves PostgreSQL unable to set its file permissions.
+#   2. The OpenMetadata database and Elasticsearch publish no ports on the laptop. Nothing in the lab needs them, and
+#      port 5432 is often taken by a PostgreSQL installed on the laptop.
+#   3. Elasticsearch ignores how full the laptop's disk is. By default it stops placing data once the disk is 90 percent
+#      full, and OpenMetadata then never finishes starting.
+#   4. OpenMetadata answers only on this laptop (127.0.0.1), not on the classroom network, and the ingestion container
+#      publishes no ports: the lab does not use the Airflow screens on port 8080, whose default login is admin/admin.
+#      To use another port for OpenMetadata, change the first number in "127.0.0.1:8585:8585" below and set OM_URL
+#      for the lab scripts, for example OM_URL=http://localhost:8595/api/v1.
+#   5. The server and the ingestion container join the network esi-net, which the course warehouse creates, so that
+#      OpenMetadata can read the warehouse as host esi-warehouse, port 5432. Start the warehouse first.
+#
+# `!reset` and `!override` need Docker Compose 2.24.4 or later (docker compose version).
+name: esi-openmetadata
+services:
+  postgresql:
+    ports: !reset []
+    volumes:
+      - om-db:/var/lib/postgresql/data
+  elasticsearch:
+    ports: !reset []
+    environment:
+      - cluster.routing.allocation.disk.threshold_enabled=false
+  openmetadata-server:
+    ports: !override
+      - "127.0.0.1:8585:8585"
+      - "127.0.0.1:8586:8586"
+    networks:
+      - app_net
+      - esi-net
+  ingestion:
+    ports: !reset []
+    networks:
+      - app_net
+      - esi-net
+volumes:
+  om-db:
+networks:
+  esi-net:
+    external: true

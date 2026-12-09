@@ -16,7 +16,7 @@ from pathlib import Path
 HERE = Path(__file__).resolve().parent
 URL = os.environ.get("GRAPHDB_URL", "http://localhost:7200").rstrip("/")
 SHAPES_GRAPH = "http://rdf4j.org/schema/rdf4j#SHACLShapeGraph"      # the named graph GraphDB reads SHACL shapes from
-PHYSICAL, VIRTUAL, SCRATCH = "pharma", "pharma-virtual", "scratch"
+PHYSICAL, VIRTUAL, SCRATCH = "veltra", "veltra-virtual", "scratch"
 PREFIXES = """PREFIX rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#>
 PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
 PREFIX owl: <http://www.w3.org/2002/07/owl#>
@@ -26,7 +26,7 @@ PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
 PREFIX prov: <http://www.w3.org/ns/prov#>
 PREFIX schema: <https://schema.org/>
 PREFIX gs1: <https://ref.gs1.org/voc/>
-PREFIX ph: <https://example.org/pharma#>
+PREFIX vr: <https://example.org/veltra#>
 PREFIX id: <https://example.org/id/>
 PREFIX voc: <https://example.org/vocab/>
 PREFIX gt: <https://example.org/glossary/>

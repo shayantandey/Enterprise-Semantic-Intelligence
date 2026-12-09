@@ -1,8 +1,8 @@
-# Rebate agreements in force, with the customer segment, the region and the tier.
+# Funding agreements in force that end before the next fiscal year, with the supplier and the basis.
 # area: rebates    parameters: none
-# words: rebate agreement, rebate agreements, rebate tier
-# sentence: {segment} customers in {region} have a rebate agreement at {tier} percent of gross, valid until {validUntil}.
-SELECT ?agreement ?segment ?region ?tier ?validUntil WHERE {
-  GRAPH g:rebates { ?agreement a ph:RebateAgreement ; ph:customerSegment ?segment ; ph:region ?region ; ph:tierPercent ?tier ; ph:validUntil ?validUntil .
-                    FILTER (?validUntil >= "2026-11-01"^^xsd:date) }
-} ORDER BY ?region ?segment
+# words: funding agreement, funding agreements
+# sentence: {supplierName} has a {basis} funding agreement that ends on {validTo}.
+SELECT ?agreement ?supplierName ?basis ?validTo WHERE {
+  GRAPH g:rebates { ?agreement a vr:FundingAgreement ; vr:supplierName ?supplierName ; vr:basis ?basis ; vr:validFrom ?from ; vr:validTo ?validTo .
+                    FILTER (?from <= "2026-11-01"^^xsd:date && ?validTo >= "2026-11-01"^^xsd:date && ?validTo < "2027-04-01"^^xsd:date) }
+} ORDER BY ?validTo

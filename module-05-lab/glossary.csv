@@ -1,19 +1,19 @@
 term_id,preferred_term,synonyms,definition
-G01,monthly average balance,minimum balance|MAB|average monthly balance,The sum of end-of-day balances in a month divided by the number of days in it.
-G02,non-maintenance charge,minimum balance penalty|low balance fee|balance shortfall charge,The charge applied when the monthly average balance requirement is not met.
-G03,premature withdrawal,breaking a deposit|early closure of deposit|early withdrawal|pre-closure of FD,Withdrawing a fixed deposit before its maturity date.
-G04,prepayment,foreclosure|foreclose|pre-closure of loan|early repayment|paying off the loan early,"Repaying a loan, in part or in full, ahead of its schedule."
-G05,EMI return charge,bounce charge|EMI bounce|ECS return charge|failed EMI fee,The charge applied when a loan instalment is returned unpaid by the customer's bank.
-G06,late payment charge,late fee|overdue fee|late payment fee,The charge applied when a credit card's minimum amount due is not paid by the due date.
-G07,finance charge,interest on card|card interest rate|revolving interest,Interest applied to credit card balances that are not paid in full.
-G08,transaction dispute,chargeback|disputed transaction|unrecognised transaction,A cardholder's formal challenge to a card transaction.
-G09,hotlisting,blocking the card|card block|deactivating a lost card,Blocking a card permanently after it is reported lost or stolen.
-G10,inoperative account,dormant account|inactive account,An account with no customer-initiated transaction for 24 months.
-G11,deceased claim,death claim|claim after death of account holder|settlement for a dead customer,A claim on the accounts of a customer who has died.
-G12,tax deducted at source,TDS|tax cut on interest,Tax withheld by the bank from interest paid.
-G13,periodic KYC update,re-KYC|KYC renewal|KYC refresh,The scheduled re-verification of a customer's identity and address.
-G14,foreign currency mark-up,forex markup|currency conversion fee|foreign transaction fee,The percentage added to a card transaction made in a foreign currency.
-G15,positive pay,cheque pre-confirmation|high-value cheque confirmation,Advance confirmation of the details of a high-value cheque.
-G16,account takeover,ATO|account hijack,A fraud in which someone other than the customer gains control of the account.
-G17,moratorium,payment holiday|EMI holiday|instalment pause,A period during which loan instalments are not collected.
-G18,annual fee,yearly fee|renewal fee|card membership fee,The fee charged each year for holding a card.
+G01,credit note,store credit|store voucher|refund voucher,A note that the customer can spend in Veltra stores in place of a cash refund.
+G02,return window,return period|days to return|return deadline,The number of days after purchase or delivery in which an item can be returned.
+G03,cash on delivery,COD|pay on delivery|pay at the door,Payment for an online order made to the driver when it is delivered.
+G04,delivery charge,shipping fee|delivery fee|shipping charge,The charge for delivering an online order to the customer's address.
+G05,substitute,replacement item|alternative item|swap,An item sent in place of an ordered item that was out of stock.
+G06,tier review,tier upgrade|tier downgrade|status review,The twice-yearly review that moves a Veltra Rewards member between tiers on spend.
+G07,birthday voucher,birthday gift|birthday reward|birthday coupon,A voucher sent to Gold and Platinum members in their birthday month.
+G08,one-time password,OTP|verification code,A single-use code sent to the registered mobile number to confirm an action.
+G09,recall notice,product recall|recall alert,The quality team's instruction to take an affected product off sale and refund customers.
+G10,best-before date,expiry date|BBD|use by,The date printed on a pack until which the product keeps its quality.
+G11,batch code,lot number|batch number|lot code,The code printed on a pack that identifies the production batch.
+G12,allergen,allergy information|allergy,An ingredient that can cause an allergic reaction and is shown in bold on the label.
+G13,legal hold,litigation hold|preservation notice|records freeze,An instruction from legal to keep records that would otherwise be deleted.
+G14,franchise store,partner store|franchisee outlet|franchise outlet,A store run by a franchise partner under the Veltra name.
+G15,bulk order,wholesale order|corporate order|business order,An order of more than 50 units of one article or more than INR 50,000.
+G16,grievance officer,nodal officer|complaints head|escalation officer,The officer who handles complaints at the third and last escalation level.
+G17,refund approval,refund authorisation|refund sign-off|refund limit,The approval a refund needs from a role whose limit covers its value.
+G18,shelf-edge label,price tag|shelf label|price ticket,The printed price label on the edge of the shelf under a product.

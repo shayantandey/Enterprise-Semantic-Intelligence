@@ -12,14 +12,14 @@ status: current
 ## Return rate
 <!-- section: returnrate -->
 
-The return rate is the value of credit notes issued for returned goods divided by the gross invoiced amount, for the same region, product family and quarter, expressed as a percentage. Credit notes for price corrections are not returns.
+The return rate is the money refunded for returned items, dated by the day of the return, as a percentage of the gross amount of completed orders, for the same region, channel and quarter. A refund for an order that was never delivered is a refund of a cancelled order and is not a return.
 
 ## Return review
 <!-- section: review -->
 
-A product family whose return rate in a region is above 6 percent in a quarter is put under return review. The Head of Customer Service opens the review and the Head of Quality closes it.
+A channel whose return rate in a region is above 5 percent in a quarter is put under return review. The head of customer service opens the review, and the head of quality closes it when the cause is found and fixed.
 
 ## Ownership
 <!-- section: ownership -->
 
-The Head of Customer Service owns this standard. The metrics layer is the approved source of the return rate.
+The finance controller owns this standard, and the head of customer service is its main user. The metrics layer is the approved source of the return rate.

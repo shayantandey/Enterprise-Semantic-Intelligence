@@ -1,6 +1,6 @@
 """Rebuild the document index from the files in docs/, provided.   python refresh_index.py
 
-The lab's corpus is eleven files, so the whole index is rebuilt. Module 5 showed the incremental refresh a real corpus needs."""
+The corpus is the ten files in docs/ and two documents from the warehouse, so the whole index is rebuilt. Module 5 showed the incremental refresh a real corpus needs."""
 import sys
 from pathlib import Path
 LAB = Path(__file__).resolve().parent

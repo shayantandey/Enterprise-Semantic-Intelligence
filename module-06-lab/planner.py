@@ -24,24 +24,27 @@ def describe():
 
 # ------------------------------------------------------------------------------------------------ the rules planner
 METRIC_WORDS = [("procurement_spend_share", ["share of procurement", "percent of procurement", "percentage of procurement", "spend share"]),
-                ("net_revenue", ["net revenue"]), ("gross_revenue", ["gross revenue"]), ("procurement_spend", ["procurement spend", "spend"]),
-                ("otif_rate", ["on-time-in-full", "on-time", "otif", "delivery rate", "delivery performance"])]
-QUARTER_INDEX = {q: i for i, q in enumerate(data.QUARTERS)}
+                ("net_revenue", ["net revenue"]), ("gross_revenue", ["gross revenue"]), ("refunds", ["refunds", "refunded"]),
+                ("procurement_spend", ["procurement spend", "spend"])]
+CHANNEL_WORDS = {"Store": ["in stores", "store sales", "in-store"], "E-commerce site": ["e-commerce site", "website", "web shop"], "Mobile app": ["mobile app", "the app"]}
+
+def _has(words, q):
+    return any(re.search(r"(?<![a-z])" + re.escape(w) + r"(?![a-z])", q) for w in words)
 
 def _period(q, notes):
     """The quarters a question refers to. The reading is recorded as an interpretation, because the user did not state it."""
-    m = re.findall(r"\b(20\d\d)[- ]?q([1-4])\b", q)
-    if m: return [f"{y}-Q{n}" for y, n in m]
+    m = re.findall(r"\bfy(\d\d)-(\d\d) q([1-4])\b", q)
+    if m: return [f"FY{a}-{b} Q{n}" for a, b, n in m]
     if "last two quarters" in q or "past two quarters" in q:
         notes.append(f"'The last two quarters' is read as {data.QUARTERS[-2]} and {data.QUARTERS[-1]}."); return data.QUARTERS[-2:]
     if "last quarter" in q or "latest quarter" in q or "previous quarter" in q:
-        notes.append(f"'Last quarter' is read as {data.LAST_QUARTER}, the last complete quarter before 1 November 2026."); return [data.LAST_QUARTER]
+        notes.append(f"'Last quarter' is read as {data.LAST_QUARTER} (July to September 2026), the last complete fiscal quarter before 1 November 2026."); return [data.LAST_QUARTER]
     if "last four quarters" in q or "last year" in q or "past year" in q or "last 12 months" in q:
-        notes.append(f"The period is read as the last four complete quarters, {data.QUARTERS[0]} to {data.QUARTERS[-1]}."); return list(data.QUARTERS)
+        notes.append(f"The period is read as the last four complete fiscal quarters, {data.LAST_FOUR[0]} to {data.LAST_FOUR[-1]}."); return list(data.LAST_FOUR)
     return None
 
 def _entities(q, notes, question_text):
-    """Suppliers and plants named in the question, longest name first so that 'Ahmedabad injectables plant' wins over 'Ahmedabad'."""
+    """Suppliers and plants named in the question, longest name first so that 'Nashik food plant' wins over 'Nashik'."""
     found, taken = {"supplier": [], "plant": []}, []
     for name, (kind, ident) in sorted(graph_tool.entity_index().items(), key=lambda kv: -len(kv[0])):
         m = re.search(r"\b" + re.escape(name) + r"\b", q)
@@ -49,7 +52,7 @@ def _entities(q, notes, question_text):
             taken.append((m.start(), m.end()))
             if ident not in found[kind]:
                 found[kind].append(ident)
-                label = data.PLANTS[ident][0] if kind == "plant" else data.SUPPLIERS[ident][0]
+                label = data.plant_name(ident) if kind == "plant" else data.supplier_name(ident)
                 if name != label.lower(): notes.append(f"'{question_text[m.start():m.end()]}' is read as {label} ({ident}).")
     return found
 
@@ -59,31 +62,37 @@ def _clause_for(source, q):
     return next((p for p in parts if source in select_sources(p, TERMS)), q) if len(parts) > 1 else q
 
 def _metric_step(q, sid, notes, ents):
-    name = next((n for n, words in METRIC_WORDS if any(w in q for w in words)), None)
+    name = next((n for n, words in METRIC_WORDS if _has(words, q)), None)
     if name is None:
         return None
     dims = metrics.MODEL["metrics"][name]["dimensions"]; filters, group = {}, []
-    for dim in ("region", "product_family"):
-        hit = [v for v in metrics.MODEL["dimensions"][dim]["values"] if v.lower() in q]
-        if hit: filters[dim] = hit
+    if "region" in dims:
+        hit = [v for v in metrics.MODEL["dimensions"]["region"]["values"] if _has([v.lower() + " region", v.lower()], q)]
+        if hit: filters["region"] = hit
+    if "channel" in dims:
+        hit = [v for v, words in CHANNEL_WORDS.items() if _has(words, q)]
+        if hit: filters["channel"] = hit
     period = _period(q, notes)
     if period: filters["quarter"] = period
     if ents["supplier"] and "supplier" in dims:
-        filters["supplier"] = [f"{s} {data.SUPPLIERS[s][0]}" for s in ents["supplier"]]
-    for dim, words in (("region", ["by region", "per region", "each region"]), ("product_family", ["by product family", "by family", "per family"]),
+        filters["supplier"] = [f"{s} {data.supplier_name(s)}" for s in ents["supplier"]]
+    for dim, words in (("region", ["by region", "per region", "each region"]), ("channel", ["by channel", "per channel", "each channel"]),
                        ("quarter", ["by quarter", "per quarter", "each quarter", "trend"]), ("supplier", ["by supplier", "per supplier", "each supplier", "which suppliers", "which supplier"])):
-        if any(w in q for w in words): group.append(dim)
+        if any(w in q for w in words) and dim in dims: group.append(dim)
     if name == "procurement_spend_share" and "supplier" not in group: group.append("supplier")
     if "quarter" not in filters and "quarter" not in group:
-        filters["quarter"] = list(data.QUARTERS); notes.append(f"No period was given, so the last four complete quarters are used, {data.QUARTERS[0]} to {data.QUARTERS[-1]}.")
+        filters["quarter"] = list(data.LAST_FOUR); notes.append(f"No period was given, so the last four complete fiscal quarters are used, {data.LAST_FOUR[0]} to {data.LAST_FOUR[-1]}.")
+    elif "quarter" not in filters:
+        filters["quarter"] = list(data.QUARTERS); notes.append(f"Every complete fiscal quarter in the warehouse is shown, {data.QUARTERS[0]} to {data.QUARTERS[-1]}.")
     return Step(id=sid, source="metrics", purpose=f"{metrics.MODEL['metrics'][name]['label']} from the metrics layer",
                 metric=MetricRequest(metric=name, group_by=group, filters=filters))
 
 GRAPH_PATTERNS = [  # (words that must all occur, query, entity kind the query needs or None)
     (["sole"], "sole_source", None), (["only supplier"], "sole_source", None),
-    (["contract"], "contract_terms", "supplier"), (["finding"], "open_findings", None), (["certificate"], "certificates", None),
+    (["finding"], "audit_findings", None), (["alert"], "regulatory_alerts", None),
+    (["not approved"], "approvals", None), (["approved by quality"], "approvals", None), (["approval status"], "approvals", None),
     (["which products"], "products_exposed", "supplier"), (["exposed"], "products_exposed", "supplier"), (["depend"], "products_exposed", "supplier"),
-    (["which plants"], "plants_of_supplier", "supplier"), (["component"], "components_of_supplier", "supplier"),
+    (["which plants"], "plants_of_supplier", "supplier"), (["ingredient"], "ingredients_of_supplier", "supplier"),
     (["suppl"], "suppliers_of_plant", "plant"), (["suppl"], "plants_of_supplier", "supplier")]
 
 def _graph_step(q, sid, ents):
@@ -96,21 +105,19 @@ def _graph_step(q, sid, ents):
 def plan_with_rules(question):
     q = question.lower().strip(); notes = []
     plan = Plan(question=question, sources=select_sources(question, TERMS))
-    if "breach" in q and "termination" in q:                                   # the composed question of lab 3
+    if "review" in q and "spend" in q and "ground" in q:                       # the composed question of lab 3
         m = re.search(r"more than (\d+(?:\.\d+)?) percent", q)
-        plan.composition, plan.spend_threshold = "breach_and_spend", float(m.group(1)) if m else None
-        plan.sources = ["documents", "metrics", "graph"]
-        last2 = data.QUARTERS[-2:]
+        plan.composition, plan.spend_threshold = "review_and_spend", float(m.group(1)) if m else None
+        plan.sources = ["documents", "graph", "metrics"]
         plan.steps = [
-            Step(id="s1", source="documents", purpose="The grounds for termination in the policy", doc=DocRequest(query="grounds for termination of a supplier: delivery rate, audit finding, GMP certificate")),
-            Step(id="s2", source="metrics", purpose="Delivery rate of each supplier in the last two quarters", metric=MetricRequest(metric="otif_rate", group_by=["supplier", "quarter"], filters={"quarter": last2})),
-            Step(id="s3", source="graph", purpose="Audit findings that are still open", graph=GraphRequest(template="open_findings")),
-            Step(id="s4", source="graph", purpose="GMP certificate status of each supplier", graph=GraphRequest(template="certificates")),
-            Step(id="s5", source="metrics", purpose="Each supplier's share of procurement spend", metric=MetricRequest(metric="procurement_spend_share", group_by=["supplier"], filters={"quarter": list(data.QUARTERS)})),
+            Step(id="s1", source="documents", purpose="The grounds for review in the policy", doc=DocRequest(query="grounds for review of a supplier: MAJOR audit finding, regulator's alert, quality approval")),
+            Step(id="s2", source="graph", purpose="Audit findings at suppliers' sites", graph=GraphRequest(template="audit_findings")),
+            Step(id="s3", source="graph", purpose="Regulators' alerts that name a supplier", graph=GraphRequest(template="regulatory_alerts")),
+            Step(id="s4", source="graph", purpose="Quality approval status of each supplier", graph=GraphRequest(template="approvals")),
+            Step(id="s5", source="metrics", purpose="Each supplier's share of procurement spend", metric=MetricRequest(metric="procurement_spend_share", group_by=["supplier"], filters={"quarter": list(data.LAST_FOUR)})),
             Step(id="s6", source="graph", purpose="Sole-source positions, which change the notice period", graph=GraphRequest(template="sole_source"))]
-        plan.interpretations = [Reading(text=f"'Two consecutive quarters' is read as {last2[0]} and {last2[1]}, the two most recent complete quarters.", steps=["s2"]),
-                                Reading(text=f"Procurement spend is taken over the last four complete quarters, {data.QUARTERS[0]} to {data.QUARTERS[-1]}.", steps=["s5"]),
-                                Reading(text="Days open are counted to 1 November 2026, the lab's today.", steps=["s3"])]
+        plan.interpretations = [Reading(text=f"Procurement spend is taken over the last four complete fiscal quarters, {data.LAST_FOUR[0]} to {data.LAST_FOUR[-1]}.", steps=["s5"]),
+                                Reading(text="The 12 months and the 90 days of the policy are counted back from 1 November 2026, the lab's today.", steps=["s2", "s3"])]
         return plan
     if re.search(r"\b(next (quarter|year|month)|forecast|will be|projected|expected to)\b", q):
         plan.cannot_plan = f"The question asks about a future period. The sources hold recorded quarters only, up to {data.LAST_QUARTER}."
@@ -122,6 +129,8 @@ def plan_with_rules(question):
         ents = _entities(q, notes, question.strip()[whole.index(q):whole.index(q) + len(q)])
         if not ents["supplier"] and not ents["plant"] and q != whole:          # 'which plants does it supply': take the names from the whole question
             ents = _entities(whole, notes, question.strip())
+        if source == "metrics" and re.search(r"\b(defined|definition|what counts)\b", q) and not re.search(r"\b(what (was|were|is the value)|how much|show)\b", q):
+            continue                                                            # 'how is net revenue defined' asks for the definition, not the number
         if source == "metrics":
             step = _metric_step(q, sid, notes, ents)
             if step is None: skipped.append("The question asks for a figure that is not a metric in the semantic model.")
@@ -146,11 +155,11 @@ def plan_with_rules(question):
 # filters and parameters are lists of small objects, and a field that does not apply is null.
 class FilterDraft(BaseModel):
     dimension: str = Field(description="A dimension of the metric, for example region")
-    values: list[str] = Field(description="The values to keep, for example ['Europe']")
+    values: list[str] = Field(description="The values to keep, for example ['South']")
 
 class ParamDraft(BaseModel):
     name: Literal["plant", "supplier"]
-    value: str = Field(description="An identifier from the entities catalog, for example PL-AHM or G-SUP-0006")
+    value: str = Field(description="An identifier from the entities catalog, for example PL-NSK or G-SUP-0006")
 
 class StepDraft(BaseModel):
     id: str = Field(description="s1, s2, ... in order")
@@ -170,7 +179,7 @@ class ReadingDraft(BaseModel):
 
 class PlanDraft(BaseModel):
     steps: list[StepDraft]
-    composition: Optional[Literal["breach_and_spend"]] = Field(description="'breach_and_spend' for the composed supplier question, else null")
+    composition: Optional[Literal["review_and_spend"]] = Field(description="'review_and_spend' for the composed supplier question, else null")
     spend_threshold: Optional[float] = Field(description="The percent of procurement spend the composed question names, else null")
     interpretations: list[ReadingDraft]
     cannot_plan: Optional[str] = Field(description="Why no step could be planned, when that is the case, else null")
@@ -209,17 +218,17 @@ def strict_schema_problems(model=PlanDraft):
 
 def plan_with_openai(question):
     from openai import OpenAI
-    system = ("You plan how to answer a question for Corvane Pharma from three sources. Use only what the catalogs list. "
+    system = ("You plan how to answer a question for Veltra Retail from three sources. Use only what the catalogs list. "
               "Never invent a metric, a dimension value, a graph query or an identifier. If the question cannot be answered from the catalogs, "
               "return no steps and say why in cannot_plan. Record in interpretations every reading you chose, such as which quarter 'last quarter' is, "
               "with the ids of the steps it belongs to. "
-              f"Today is {data.TODAY.isoformat()}; the last complete quarter is {data.LAST_QUARTER} and the last four are {', '.join(data.QUARTERS)}. "
-              "For the question about suppliers that breach the termination policy and exceed a share of procurement spend, set composition to "
-              "'breach_and_spend', set spend_threshold, and plan: the policy grounds (documents), otif_rate by supplier and quarter for the last two "
-              "quarters (metrics), open_findings, certificates and sole_source (graph), and procurement_spend_share by supplier over the last four quarters (metrics).")
+              f"Today is {data.TODAY.isoformat()}; the fiscal year starts on 1 April; the last complete quarter is {data.LAST_QUARTER} and the last four are {', '.join(data.LAST_FOUR)}. "
+              "For the question about suppliers that meet a ground for review and exceed a share of procurement spend, set composition to "
+              "'review_and_spend', set spend_threshold, and plan: the policy grounds (documents), audit_findings, regulatory_alerts and approvals (graph), "
+              "procurement_spend_share by supplier over the last four quarters (metrics), and sole_source (graph).")
     catalogs = {"metrics": metrics.catalog(), "dimension_values": {d: metrics.dimension_values(d) for d in metrics.MODEL["dimensions"]},
                 "graph_queries": graph_tool.catalog(), "entities": {k: v for k, v in graph_tool.entity_index().items()},
-                "documents": "Policy and standard documents of Corvane Pharma, searched by meaning and keywords. Use for rules, definitions, thresholds, approvals and contract terms."}
+                "documents": "Policy and standard documents of Veltra Retail, searched by meaning and keywords. Use for rules, definitions, thresholds, approvals and contract terms."}
     done = OpenAI().chat.completions.parse(model=os.environ["OPENAI_CHAT_MODEL"], response_format=PlanDraft,
         messages=[{"role": "system", "content": system}, {"role": "user", "content": json.dumps({"question": question, "catalogs": catalogs})}])
     return from_draft(done.choices[0].message.parsed, question)

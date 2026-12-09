@@ -1,9 +1,9 @@
 """Lab 3. Compose one answer from all three sources.
 
 Run:  python lab03_compose.py
-Question: which suppliers breach the termination policy and contribute more than 10 percent of procurement spend?
-The policy's thresholds come from the documents, delivery rates and spend shares from the metrics layer, audit findings and
-certificates from the graph. You write the two functions that join them."""
+Question: which suppliers meet a ground for review and account for more than 10 percent of procurement spend?
+The policy's grounds come from the documents, audit findings, regulators' alerts and quality approvals from the graph, and
+spend shares from the metrics layer. You write the two functions that join them."""
 import sys
 from pathlib import Path
 LAB = Path(__file__).resolve().parent; LAB = LAB.parent if LAB.name == "solutions" else LAB
@@ -12,40 +12,45 @@ import re
 from datetime import date
 
 def policy_terms(passage):
-    """Provided. Read the three grounds for termination out of the retrieved policy passage. Returns None if any is missing,
-    in which case the assistant abstains: it must not fall back on thresholds it was not shown."""
-    d = re.search(r"delivery rate is below (\d+) percent in (two|three|\d+) consecutive quarters", passage)
-    f = re.search(r"critical audit finding has been open for more than (\d+) days", passage)
-    c = re.search(r"GMP certificate has (lapsed) or has been (suspended)", passage)
-    if not (d and f and c): return None
-    return {"otif_below": float(d.group(1)), "quarters": {"two": 2, "three": 3}.get(d.group(2)) or int(d.group(2)),
-            "critical_open_days": int(f.group(1)), "certificate_states": [c.group(1), c.group(2)]}
+    """Provided. Read the three grounds for review out of the retrieved policy passage. Returns None if any is missing,
+    in which case the assistant abstains: it must not fall back on grounds it was not shown."""
+    a = re.search(r"MAJOR audit finding was recorded at one of its sites in the last (\d+) months", passage)
+    r = re.search(r"issued an alert naming the supplier in the last (\d+) days", passage)
+    q = re.search(r"quality approval is ([A-Z]+) or ([A-Z]+)", passage)
+    if not (a and r and q): return None
+    return {"audit_months": int(a.group(1)), "alert_days": int(r.group(1)), "approval_states": [q.group(1), q.group(2)]}
 
 def supplier_key(text):
-    """Provided. 'G-SUP-0004 Sagar Pharma Ingredients' or 'https://example.org/id/G-SUP-0004' -> 'G-SUP-0004'."""
+    """Provided. 'G-SUP-0006 Deccan Spice Mills' or 'https://example.org/id/G-SUP-0006' -> 'G-SUP-0006'."""
     return re.search(r"G-SUP-\d{4}", text).group(0)
 
-def breaching_suppliers(terms, otif_rows, finding_rows, certificate_rows, today):
-    """Return {supplier key: [reason, ...]} for every supplier that meets at least one ground for termination.
+def months_before(day, months):
+    """Provided. The same day of the month, `months` months earlier: months_before(date(2026, 11, 1), 12) is 2025-11-01."""
+    y, m = divmod(day.year * 12 + day.month - 1 - months, 12)
+    return date(y, m + 1, min(day.day, 28))
 
-    terms             the dict from policy_terms()
-    otif_rows         metric rows: {"supplier": "G-SUP-0004 Sagar ...", "quarter": "2026-Q2", "value": 87.0}; the rows cover exactly
-                      the consecutive quarters to test, so a supplier breaches on delivery when ALL its rows are below terms["otif_below"]
-    finding_rows      graph rows of open findings: {"supplier": "<iri>", "severity": "critical", "openedOn": "2026-07-20", ...}
-    certificate_rows  graph rows: {"supplier": "<iri>", "status": "valid" or "lapsed" or "suspended", ...}
-    today             a datetime.date; a finding breaches when it is critical and open for MORE than terms["critical_open_days"] days
-    A reason is a dict: {"kind": "delivery", "quarters": [..]} or {"kind": "finding"} or {"kind": "certificate"}.
-    Use supplier_key() to get the key from either form of the supplier value."""
-    # TODO: build the result in three passes, one per ground; group the otif rows by supplier key first; date.fromisoformat(row["openedOn"][:10]) parses a date
+def review_grounds(terms, finding_rows, alert_rows, approval_rows, today):
+    """Return {supplier key: [reason, ...]} for every supplier that meets at least one ground for review.
+
+    terms          the dict from policy_terms(): {"audit_months": 12, "alert_days": 90, "approval_states": ["INACTIVE", "SUSPENDED"]}
+    finding_rows   graph rows: {"supplier": "<iri>", "finding": "<iri>", "grade": "MAJOR", "findingDate": "2026-09-02", ...}
+                   a finding counts when its grade is MAJOR and its date is on or after months_before(today, terms["audit_months"])
+    alert_rows     graph rows: {"supplier": "<iri>", "alert": "<iri>", "issuedOn": "2026-10-20", ...}
+                   an alert counts when it was issued no more than terms["alert_days"] days before today
+    approval_rows  graph rows: {"supplier": "<iri>", "status": "APPROVED" or "INACTIVE" or "SUSPENDED", ...}
+    today          a datetime.date
+    A reason is a dict: {"kind": "audit", "id": "AF-02"}, {"kind": "regulator", "id": "RN-2026-014"} or {"kind": "approval", "status": "INACTIVE"}.
+    The id is the last part of the finding's or the alert's IRI. Use supplier_key() for the supplier, and date.fromisoformat(row["findingDate"][:10]) for a date."""
+    # TODO: build the result in three passes, one per ground, with out.setdefault(key, []).append(reason)
     raise NotImplementedError("see the TODO comment")
 
 def above_threshold(share_rows, threshold):
     """Return {supplier key: share} for the suppliers whose share of procurement spend is MORE than threshold percent.
-    share_rows are metric rows: {"supplier": "G-SUP-0006 Baltic Synthesis", "value": 17.0}."""
+    share_rows are metric rows: {"supplier": "G-SUP-0006 Deccan Spice Mills", "value": 19.0}."""
     # TODO: a dict comprehension over share_rows with supplier_key()
     raise NotImplementedError("see the TODO comment")
 
-QUESTION = "Which suppliers breach the termination policy and contribute more than 10 percent of procurement spend?"
+QUESTION = "Which suppliers meet a ground for review and account for more than 10 percent of procurement spend?"
 
 def main():
     import assistant

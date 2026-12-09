@@ -44,7 +44,7 @@ def filter_context(evidence, permitted):
         (kept if e.resource and permitted(e.source, e.resource) else dropped).append(e)
     return kept, dropped
 
-QUESTION = "What was net revenue in Europe last quarter, and what notice period does the Baltic Synthesis contract require?"
+QUESTION = "What was net revenue in the South region last quarter, and what notice period does the Deccan Spice Mills contract require?"
 RESOURCES = [("metrics", "finance"), ("metrics", "procurement"), ("metrics", "customer"), ("graph", "network"), ("graph", "quality"),
              ("graph", "contracts"), ("graph", "customers"), ("documents", "all_staff"), ("documents", "procurement_legal")]
 
@@ -57,10 +57,10 @@ def main():
     users = list(pdp.users())
     labkit.table([[f"{s}: {r}"] + ["allow" if pdp.decide(u, s, r)["allow"] else "-" for u in users] for s, r in RESOURCES], ["resource"] + users)
     print("\n2. A user entitled to the metric and not to the supplier contract\n")
-    since = ops.con().execute("SELECT coalesce(max(id), 0) FROM ops.audit").fetchone()[0]
+    since = ops.con().execute("SELECT coalesce(max(id), 0) FROM m08.audit").fetchone()[0]
     assistant.show(assistant.ask(QUESTION, "farid"))
     print("   Audit rows of that request:")
-    labkit.table(ops.con().execute("SELECT point, source, resource, decision, left(reason, 60) FROM ops.audit WHERE id > %s ORDER BY id", (since,)).fetchall(),
+    labkit.table(ops.con().execute("SELECT point, source, resource, decision, left(reason, 60) FROM m08.audit WHERE id > %s ORDER BY id", (since,)).fetchall(),
                  ["enforcement point", "source", "resource", "decision", "reason"])
     print("\n3. The same contract, asked of the tools directly, without the assistant in front\n")
     for user in ("farid", "meera"):
@@ -71,20 +71,23 @@ def main():
             print(f"   graph tool, {user}: denied. {e.reason}")
     for user in ("farid", "priya"):
         try:
-            res = metrics.query_metric(metrics.MetricRequest(metric="net_revenue", filters={"region": ["Europe"], "quarter": ["2026-Q3"]}), user)
-            print(f"   metrics tool, {user}: {res.rows[0]['value']:,.1f} {res.unit}")
+            res = metrics.query_metric(metrics.MetricRequest(metric="net_revenue", filters={"region": ["South"], "quarter": ["FY26-27 Q2"]}), user)
+            print(f"   metrics tool, {user}: {res.unit} {res.rows[0]['value']:,.0f}")
         except enforce.Denied as e:
             print(f"   metrics tool, {user}: denied. {e.reason}")
     print("\n4. Below the tools: the database itself, with the enforcement point bypassed\n")
     import psycopg
-    for user, sql in (("farid", "SELECT count(*) AS n FROM wh.invoices"), ("priya", "SELECT count(*) AS n FROM wh.invoices"), ("kiran", "SELECT count(*) AS n FROM analytics.customer_status"), ("asha", "SELECT count(*) AS n FROM analytics.customer_status")):
+    seen = {}
+    for user, sql in (("farid", "SELECT count(*) AS n FROM m08.sales_lines"), ("priya", "SELECT count(*) AS n FROM m08.sales_lines"), ("kiran", "SELECT count(*) AS n FROM m08.customer_status"), ("asha", "SELECT count(*) AS n FROM m08.customer_status")):
         try:
-            print(f"   as database role {user}: {sql}  ->  {metrics.run_as(user, sql)[0]['n']}")
+            seen[user] = metrics.run_as(user, sql)[0]['n']
+            print(f"   as database role m08_{user}: {sql}  ->  {seen[user]:,}")
         except psycopg.errors.InsufficientPrivilege as e:
-            print(f"   as database role {user}: {sql}  ->  PostgreSQL: {str(e).splitlines()[0]}")
-    print("\n   kiran sees 36 of the 60 customers: row-level security limits her role to Europe and India.")
+            print(f"   as database role m08_{user}: {sql}  ->  PostgreSQL: {str(e).splitlines()[0]}")
+    if "kiran" in seen and "asha" in seen:
+        print(f"\n   kiran sees {seen['kiran']:,} of the {seen['asha']:,} customer accounts: row-level security limits her role to the North and East regions.")
     import gdb
-    code = gdb.status_without_credentials(gdb.REPO, "SELECT ?c ?n WHERE { GRAPH <" + gdb.GRAPH + "contracts> { ?c <https://example.org/pharma#noticeDays> ?n } }")
+    code = gdb.status_without_credentials(gdb.REPO, "SELECT ?c ?n WHERE { GRAPH <" + gdb.GRAPH + "contracts> { ?c <https://example.org/veltra#noticeDays> ?n } }")
     print(f"\n   straight to GraphDB on port 7208, with no account: the contract query  ->  HTTP {code}" + (" (refused: GraphDB's own security is on)" if code == 401 else " (ANSWERED: run python setup_lab.py to switch GraphDB's security on)"))
     print("\nThis is the Module 7 lab, kept as a demonstration. The capstone labs are cap1 to cap6.")
 

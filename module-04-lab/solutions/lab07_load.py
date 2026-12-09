@@ -8,13 +8,11 @@ Each load is ONE transaction. GraphDB validates it against the shapes when it co
 """
 import csv
 import sys
-
-import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # find kg.py and loader.py in the lab folder
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))   # find gdb.py and warehouse.py in the lab folder
 import gdb
-from warehouse import HERE, ID, PH, TYPE, connect, date, load_record, map_notices, map_reference, map_shipments, map_suppliers, supplier_iri, to_turtle
+from warehouse import HERE, ID, VR, TYPE, connect, date, load_record, map_notices, map_reference, map_shipments, map_suppliers, supplier_iri, to_turtle
 
 BATCH = HERE / "incoming" / "agreements_2026-11-02.csv"
 
@@ -23,16 +21,16 @@ def map_agreement(con, row):
     """The six triples for one row of supply_agreements.
 
     Use supplier_iri(con, "ERP", row["vendor_id"]) for the supplier, so that two vendor numbers of one
-    supplier lead to the same node. ID + "x" builds the IRI id:x, PH + "y" builds ph:y, and date(v) builds a date literal.
+    supplier lead to the same node. ID + "x" builds the IRI id:x, VR + "y" builds vr:y, and date(v) builds a date literal.
     """
-    # Answer. Hint given: build s = ID + row["agreement_id"] and return a set of six triples: (s, TYPE, PH + "SupplyAgreement"), (s, PH + "supplier", supplier_iri(con, "ERP", row["vendor_id"])), and one each for ph:component, ph:toPlant, ph:validFrom and ph:validTo
+    # Answer. Hint given: build s = ID + row["agreement_id"] and return a set of six triples: (s, TYPE, VR + "SupplyAgreement"), (s, VR + "supplier", supplier_iri(con, "ERP", row["vendor_id"])), and one each for vr:component, vr:toPlant, vr:validFrom and vr:validTo
     s = ID + row["agreement_id"]
-    return {(s, TYPE, PH + "SupplyAgreement"),
-            (s, PH + "supplier", supplier_iri(con, "ERP", row["vendor_id"])),
-            (s, PH + "component", ID + row["component_id"]),
-            (s, PH + "toPlant", ID + row["plant_id"]),
-            (s, PH + "validFrom", date(row["valid_from"])),
-            (s, PH + "validTo", date(row["valid_to"]))}
+    return {(s, TYPE, VR + "SupplyAgreement"),
+            (s, VR + "supplier", supplier_iri(con, "ERP", row["vendor_id"])),
+            (s, VR + "component", ID + row["component_id"]),
+            (s, VR + "toPlant", ID + row["plant_id"]),
+            (s, VR + "validFrom", date(row["valid_from"])),
+            (s, VR + "validTo", date(row["valid_to"]))}
 
 
 def send(triples, label):
@@ -58,7 +56,7 @@ def send(triples, label):
 def main():
     gdb.wait_until_ready()
     if gdb.PHYSICAL not in gdb.repositories():
-        raise SystemExit("The repository 'pharma' does not exist yet. Do exercise 6, or run: python lab06_create_repository.py")
+        raise SystemExit("The repository 'veltra' does not exist yet. Do exercise 6, or run: python lab06_create_repository.py")
     if "--reload-shapes" in sys.argv or "--answers" in sys.argv:
         path = HERE / "solutions" / "shapes.ttl" if "--answers" in sys.argv else HERE / "graphdb" / "import" / "shapes.ttl"
         gdb.clear_graph(gdb.PHYSICAL, gdb.SHAPES_GRAPH)
@@ -81,11 +79,11 @@ def main():
         print("  Load 1 should be accepted. Read the first violation: it names the node, the property and the rule.")
         return
     if agreements is not None:
-        n = gdb.count(gdb.PHYSICAL, "?a a ph:SupplyAgreement", infer=False)
+        n = gdb.count(gdb.PHYSICAL, "?a a vr:SupplyAgreement", infer=False)
         in_warehouse = con.execute("SELECT COUNT(*) FROM supply_agreements").fetchone()[0]
         print(f"  supply agreements in the graph: {n} (the warehouse has {in_warehouse})")
-        rows, _ = gdb.query(gdb.PHYSICAL, "SELECT (COUNT(DISTINCT ?a) AS ?n) WHERE { ?a ph:supplier id:G-SUP-0004 }", infer=False)
-        print(f"  ERP vendors V-1004 and V-1044 are one supplier node, id:G-SUP-0004, with {rows[0]['n']} agreements")
+        rows, _ = gdb.query(gdb.PHYSICAL, "SELECT (COUNT(DISTINCT ?a) AS ?n) WHERE { ?a vr:supplier id:G-SUP-0006 }", infer=False)
+        print(f"  ERP vendors V-1006 and V-1016 are one supplier node, id:G-SUP-0006, with {rows[0]['n']} agreements")
 
     print(f"\nLoad 2: {BATCH.relative_to(HERE).as_posix()}")
     if agreements is None:
@@ -100,11 +98,11 @@ def main():
         print("  The batch was ACCEPTED, which it should not be. Are the shapes in the SHACL shapes graph? Run: python check.py 6")
         return
     flagged = {v[0] for v in found} | {v[2] for v in found}
-    if not any("AGR-103" in x for x in flagged):
-        print("\n  AGR-103 has the valid-to date '31/12/2027' and nothing flagged it. Your shapes lack the ph:validTo")
+    if not any("SA-3103" in x for x in flagged):
+        print("\n  SA-3103 has the valid-to date '31/12/2027' and nothing flagged it. Your shapes lack the vr:validTo")
         print("  shape of exercise 5. Finish it, run python check.py 5, then: python lab07_load.py --reload-shapes")
-    elif not any("C-GLYC" in x for x in flagged):
-        print("\n  AGR-104 names the component C-GLYC, which is not in the component master, and nothing flagged it.")
+    elif not any("I-MUST" in x for x in flagged):
+        print("\n  SA-3104 names the component I-MUST, which is not in the component master, and nothing flagged it.")
         print("  Step 4 of exercise 7 explains why and has you add a shape that catches it.")
     else:
         print("\n  All four faults are caught: the unmatched vendor (two violations), the malformed date and the unknown component.")

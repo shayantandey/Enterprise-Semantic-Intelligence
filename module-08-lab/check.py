@@ -41,7 +41,7 @@ def check1():
 def check2():
     import cap2_domain
     st = cap2_domain.installed()
-    check("a domain pack is installed", st is not None, "python cap2_domain.py <returns|rebates|accounts>")
+    check("a domain pack is installed", st is not None, "python cap2_domain.py <returns|rebates|loyalty>")
     check("it is your pack and not the worked one", bool(st) and not st.get("worked"), "you installed with --worked; finish the files in packs/<name> and install without it")
     v = _json("results/pack_verified.json")
     check("the installer verified the pack: control values, graph rows, questions, authorization tests", bool(v) and bool(st) and v["pack"] == st["pack"] and v["verified"], "run python cap2_domain.py <name> again and read the lines marked FAIL")
@@ -58,18 +58,18 @@ def check2():
 def check3():
     import cap3_robust as R
     T = [{"term": "revenue", "unless": ["net revenue", "gross revenue"], "ask": "Net or gross?"}, {"term": "notice", "unless": ["termination"], "ask": "Which notice?"}]
-    G = {"injectables plant": ["Ahmedabad injectables plant", "Visakhapatnam injectables plant"]}
-    for q, want, why in (("What was revenue in Europe?", "Net or gross?", "a bare ambiguous term asks back"), ("What was net revenue in Europe?", None, "the term with one of its 'unless' phrases does not"),
+    G = {"food plant": ["Hosur food plant", "Nashik food plant"]}
+    for q, want, why in (("What was revenue in the West region?", "Net or gross?", "a bare ambiguous term asks back"), ("What was net revenue in the West region?", None, "the term with one of its 'unless' phrases does not"),
                          ("What were the REVENUE figures?", "Net or gross?", "case is ignored"), ("How are revenues recognised?", None, "'revenue' does not match inside 'revenues'"),
-                         ("What notice applies?", "Which notice?", "the second entry applies when the first does not"), ("Who supplies the injectables plant?", "Which plant do you mean: the Ahmedabad injectables plant or the Visakhapatnam injectables plant?", "a description that fits two plants asks which"),
-                         ("Which suppliers supply the Ahmedabad injectables plant?", None, "a plant named in full is not ambiguous"), ("Which suppliers supply Plant H?", None, "an ordinary question returns None")):
+                         ("What notice applies?", "Which notice?", "the second entry applies when the first does not"), ("Who supplies the food plant?", "Which plant do you mean: the Hosur food plant or the Nashik food plant?", "a description that fits two plants asks which"),
+                         ("Which suppliers supply the Nashik food plant?", None, "a plant named in full is not ambiguous"), ("Which suppliers supply the Hosur plant?", None, "an ordinary question returns None")):
         r, err = attempt(R.clarify, q, T, G)
         check(f"clarify: {why}", err is None and r == want, err or f"for {q!r} got {r!r}")
-    for args, want, why in ((("Acme", "lost", "valid", "2027-01-31"), "The premise is wrong: the GMP certificate of Acme is valid until 2027-01-31.", "said to be lost, is valid"),
-                            (("Acme", "held", "lapsed", "2026-08-31"), "The premise is wrong: the GMP certificate of Acme is lapsed. It was valid until 2026-08-31.", "said to be held, has lapsed"),
-                            (("Acme", "lost", "lapsed", "2026-08-31"), None, "said to be lost and has lapsed: the premise is true"), (("Acme", "held", "valid", "2027-01-31"), None, "said to be held and is valid: the premise is true")):
-        r, err = attempt(R.certificate_correction, *args)
-        check(f"certificate_correction: {why}", err is None and r == want, err or f"got {r!r}")
+    for args, want, why in ((("Acme Foods", "lost", "APPROVED"), "The premise is wrong: the quality approval of Acme Foods is APPROVED.", "said to be lost, is approved"),
+                            (("Acme Foods", "held", "INACTIVE"), "The premise is wrong: the quality approval of Acme Foods is INACTIVE, not APPROVED.", "said to be held, is inactive"),
+                            (("Acme Foods", "lost", "INACTIVE"), None, "said to be lost and is inactive: the premise is true"), (("Acme Foods", "held", "APPROVED"), None, "said to be held and is approved: the premise is true")):
+        r, err = attempt(R.approval_correction, *args)
+        check(f"approval_correction: {why}", err is None and r == want, err or f"got {r!r}")
     import assistant, labkit
     good = 0
     for item in labkit.jsonl("eval/robustness_dev.jsonl"):

@@ -1,13 +1,13 @@
-# Connection of dbt to the lab's PostgreSQL container. The values can be overridden with environment variables.
-corvane:
+# Connection of dbt to the course warehouse. The values can be overridden with environment variables.
+veltra:
   target: lab
   outputs:
     lab:
       type: postgres
       host: "{{ env_var('LAB_PGHOST', 'localhost') }}"
-      port: "{{ env_var('LAB_PGPORT', '5438') | int }}"
+      port: "{{ env_var('LAB_PGPORT', '5434') | int }}"
       user: lab
       password: lab
-      dbname: corvane
-      schema: public
+      dbname: retail
+      schema: m08
       threads: 1

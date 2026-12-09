@@ -1,0 +1,967 @@
+doc_id,version,effective_from,effective_to,body
+ALLERGEN,1,2026-04-01,,"# Allergen information for customers
+
+## What the label shows
+<!-- section: label -->
+
+Veltra own-brand food labels list every ingredient and show allergens in bold in the ingredient list. A ""may contain"" statement is added when an allergen is handled on the same production line.
+
+## What customer care may say
+<!-- section: advice -->
+
+Customer care reads out the ingredient list and the allergen statement from the product information system, word for word. It never tells a customer that a product is safe for a person with an allergy, and always advises the customer to check the label on the pack.
+
+## Recipe changes
+<!-- section: changes -->
+
+When the recipe of an own-brand product changes, the new pack carries a ""new recipe"" flash for 90 days. Packs with the old and the new recipe can be on sale together during that time, so the label on the pack in hand is the one that counts.
+
+## Reactions
+<!-- section: reactions -->
+
+A customer who reports a reaction after eating a Veltra product is handled under the food quality complaints procedure with code FQ-2, and is advised to see a doctor.
+"
+BRAND-GUARANTEE,1,2026-04-01,,"# Veltra own-brand satisfaction guarantee
+
+## What is covered
+<!-- section: covered -->
+
+Every Veltra own-brand food product is covered, including spices, staples, snacks and beverages sold under the Veltra name. Branded products of other companies are not covered.
+
+## What the customer gets
+<!-- section: remedy -->
+
+A customer who is not happy with a Veltra own-brand food product can bring it back up to its best-before date, opened or unopened, for a replacement or a full refund. No receipt is needed if the purchase can be found from the Veltra Rewards membership.
+
+## Limits
+<!-- section: limits -->
+
+The guarantee can be used once per product per member in a calendar month. A store manager can approve more in a case of a quality problem with a batch.
+
+## Feedback
+<!-- section: feedback -->
+
+The store records the reason on the guarantee slip with the batch code from the pack. Quality reviews the reasons for each product every month.
+"
+BULK-ORDERS,1,2026-04-01,,"# Bulk and business orders
+
+## What counts as a bulk order
+<!-- section: definition -->
+
+An order is a bulk order when it has more than 50 units of one article or a value above INR 50,000. Bulk orders are placed with a store manager or the business sales desk, not at the till or online.
+
+## Notice and payment
+<!-- section: notice -->
+
+A bulk order needs 3 working days' notice. It is paid in advance by bank transfer, and a tax invoice with the buyer's GST number is issued on request.
+
+## Discounts
+<!-- section: discounts -->
+
+Table: bulk order discount by order value
+| Order value (INR) | Discount |
+|---|---|
+| 50,001 to 1,00,000 | 2 percent |
+| 1,00,001 to 3,00,000 | 3 percent |
+| above 3,00,000 | 5 percent |
+
+The discount is not combined with promotion codes or bank card offers, and no Veltra Rewards points are earned.
+
+## Returns
+<!-- section: returns -->
+
+Bulk orders can be returned only for damaged or wrong items, reported within 48 hours of delivery.
+"
+CARE-SCRIPTS,1,2026-04-01,,"# Customer care call standards
+
+## Verifying the caller
+<!-- section: verification -->
+
+Before discussing an order or a membership, ask for the registered mobile number and one of: the order number, the Veltra Rewards member ID or the last four digits of the card used. Never read out a full card number, a one-time password or a full address.
+
+## Hold and transfer
+<!-- section: hold -->
+
+Ask before placing a caller on hold, and come back every 60 seconds. A transfer is announced to the next executive with the case summary, so that the customer does not repeat it.
+
+## Wrap-up codes
+<!-- section: wrapup -->
+
+Table: call wrap-up codes
+| Code | Use for |
+|---|---|
+| WR-01 | order status |
+| WR-02 | return or refund |
+| WR-03 | delivery claim |
+| WR-04 | loyalty or points |
+| WR-05 | product safety or quality |
+
+## Calls about safety
+<!-- section: safety -->
+
+Calls about a product's safety, a reaction or a recall are never closed on the first call without a complaint reference. Use wrap-up code WR-05 for them.
+"
+COMPLAINTS,1,2026-04-01,,"# Complaint handling and escalation
+
+## Recording a complaint
+<!-- section: recording -->
+
+Every complaint is logged with a reference that starts with CMP-, whether it arrives by phone, email, chat, social media or at a store. The customer is given the reference at once.
+
+## Escalation levels
+<!-- section: levels -->
+
+Table: complaint escalation levels and resolution times
+| Level | Handled by | Resolve within |
+|---|---|---|
+| 1 | customer care executive | 2 working days |
+| 2 | care lead | 5 working days |
+| 3 | grievance officer | 15 days |
+
+A complaint moves up a level when it is not resolved in time, or at once when the customer asks for it.
+
+## Grievance officer
+<!-- section: grievance -->
+
+The grievance officer is Ms. Lata Krishnan, who can be reached at grievance@veltra.example and by post at the registered office in Bengaluru. The grievance officer answers in writing.
+
+## Closing a complaint
+<!-- section: closing -->
+
+A complaint is closed only when the customer has been told the outcome. A customer who is not satisfied can reopen it within 30 days.
+"
+DEL-EXPRESS,1,2025-04-01,2026-07-01,"# Veltra Express Delivery: service terms
+
+## Coverage
+<!-- section: coverage -->
+
+The service is available within 4 km of a Veltra store that offers it. The app shows at checkout whether an address qualifies.
+
+## Charges
+<!-- section: charges -->
+
+The delivery charge depends on the basket value after discounts.
+
+Table: delivery charges for the service by basket value
+| Charge code | Basket value (INR) | Charge (INR) |
+|---|---|---|
+| DLV-201 | below 500 | 99 |
+| DLV-202 | 500 to 1,499 | 79 |
+| DLV-203 | 1,500 and above | 49 |
+
+## Delivery time
+<!-- section: timing -->
+
+Orders are delivered within 2 hours, between 8 am and 10 pm. An order is limited to 20 items.
+
+## Missed delivery
+<!-- section: missed -->
+
+The driver calls once and waits 5 minutes. A missed order is cancelled and refunded in full, including the delivery charge, because chilled items cannot be held.
+
+## Substitutions
+<!-- section: substitutions -->
+
+The picker calls the customer before replacing an out-of-stock item. If the customer does not answer, the item is left out and refunded.
+"
+DEL-EXPRESS,2,2026-07-01,,"# Veltra Express Delivery: service terms
+
+## Coverage
+<!-- section: coverage -->
+
+The service is available within 6 km of a Veltra store that offers it. The app shows at checkout whether an address qualifies.
+
+## Charges
+<!-- section: charges -->
+
+The delivery charge depends on the basket value after discounts.
+
+Table: delivery charges for the service by basket value
+| Charge code | Basket value (INR) | Charge (INR) |
+|---|---|---|
+| DLV-201 | below 500 | 99 |
+| DLV-202 | 500 to 1,499 | 69 |
+| DLV-203 | 1,500 and above | 39 |
+
+## Delivery time
+<!-- section: timing -->
+
+Orders are delivered within 90 minutes of being placed, between 8 am and 10 pm. An order is limited to 25 items, and cash on delivery is not offered.
+
+## Missed delivery
+<!-- section: missed -->
+
+The driver calls once and waits 5 minutes. A missed order is cancelled and refunded in full, including the delivery charge, because chilled items cannot be held.
+
+## Substitutions
+<!-- section: substitutions -->
+
+The picker calls the customer before replacing an out-of-stock item. If the customer does not answer, the item is left out and refunded.
+"
+DEL-SLOT,1,2026-04-01,,"# Veltra Slot Delivery: service terms
+
+## Coverage
+<!-- section: coverage -->
+
+The service is available at every pincode that Veltra serves from its three distribution centres.
+
+## Charges
+<!-- section: charges -->
+
+The delivery charge depends on the basket value after discounts, with a surcharge for early-morning slots.
+
+Table: delivery charges for the service by basket value
+| Charge code | Basket value (INR) | Charge (INR) |
+|---|---|---|
+| DLV-301 | below 500 | 59 |
+| DLV-302 | 500 to 1,499 | 29 |
+| DLV-303 | 1,500 and above | nil |
+| DLV-304 | surcharge for a slot starting at 7 am | 30 |
+
+## Choosing a slot
+<!-- section: timing -->
+
+The customer chooses a two-hour slot up to 5 days ahead, from 7 am to 9 pm. A slot can be changed in the app until 10 pm the day before. The driver arrives within the slot or the delivery charge is refunded.
+
+## Missed delivery
+<!-- section: missed -->
+
+The driver calls once and waits 15 minutes. The customer can choose a new slot once at no charge. After a second missed slot the order is cancelled and refunded, less the delivery charge.
+
+## Substitutions
+<!-- section: substitutions -->
+
+Substitutes are sent only for items the customer marked as replaceable at checkout. Every substitute is listed on the delivery note with its price.
+"
+DEL-STANDARD,1,2026-04-01,,"# Veltra Standard Delivery: service terms
+
+## Coverage
+<!-- section: coverage -->
+
+The service is available at every pincode that Veltra serves from its three distribution centres. The app and the website show at checkout whether an address is covered.
+
+## Charges
+<!-- section: charges -->
+
+The delivery charge depends on the basket value after discounts.
+
+Table: delivery charges for the service by basket value
+| Charge code | Basket value (INR) | Charge (INR) |
+|---|---|---|
+| DLV-101 | below 500 | 79 |
+| DLV-102 | 500 to 1,499 | 49 |
+| DLV-103 | 1,500 and above | nil |
+
+The charge is refunded only if the whole order is cancelled before it is packed.
+
+## Delivery time
+<!-- section: timing -->
+
+Orders placed by 6 pm are delivered within 2 days, and orders placed later within 3 days. Deliveries are made between 9 am and 9 pm, and the customer receives an SMS with a one-hour window on the morning of delivery.
+
+## Missed delivery
+<!-- section: missed -->
+
+If no one is at the address, the driver calls once and waits 10 minutes. The order goes back to the store and is attempted again the next day at no charge. After a second missed attempt the order is cancelled and refunded, less the delivery charge.
+
+## Substitutions
+<!-- section: substitutions -->
+
+If an item is out of stock when the order is packed, the store sends a substitute of the same or a larger pack size at the price of the item ordered, unless the customer switched substitutions off at checkout. The customer can refuse a substitute at the door and is refunded for it.
+"
+DELIVERY-CLAIMS,1,2026-04-01,,"# Damaged, missing or wrong items in a delivery
+
+## Reporting a problem
+<!-- section: reporting -->
+
+The customer reports the problem in the app, on the website or by calling customer care within 48 hours of delivery, with a photo of the item and its label where there is one. Chilled and frozen items must be reported within 6 hours of delivery.
+
+## Claim codes
+<!-- section: codes -->
+
+Customer care records every claim with one of these codes.
+
+Table: delivery claim codes
+| Code | Problem | Photo needed |
+|---|---|---|
+| DC-1 | item damaged or leaking | yes |
+| DC-2 | item missing from the order | no |
+| DC-3 | wrong item delivered | yes |
+| DC-4 | item past its use-by or best-before date | yes |
+
+## Settlement
+<!-- section: settlement -->
+
+An accepted claim is refunded to the original payment method, or the item is sent again with the next order if the customer prefers. The customer is not asked to return a damaged or expired item. Claims above INR 2,000 on one order are approved by a care lead before the refund is made.
+
+## Repeated claims
+<!-- section: repeated -->
+
+A customer with more than 3 accepted claims in 90 days is referred to loss prevention before the next claim is settled. Customer care does not tell the customer about the referral.
+"
+EXCHANGES,1,2026-04-01,,"# Size and colour exchanges for apparel and footwear
+
+## When an exchange is allowed
+<!-- section: allowed -->
+
+Apparel and footwear can be exchanged for another size or colour of the same article within 30 days of purchase, when the item is unworn and has its tags. This is allowed even when the return window for the category has passed.
+
+## Where
+<!-- section: where -->
+
+An exchange is made at any company store, or by a pickup that customer care books for an online order. Franchise stores exchange only items bought in their own store.
+
+## Price differences
+<!-- section: price -->
+
+If the new size or colour costs more, the customer pays the difference. If it costs less, the difference is refunded as a credit note, not in cash.
+
+## One exchange per item
+<!-- section: limit -->
+
+Each item can be exchanged once. An item received in an exchange can be returned under the returns policy, counted from the day of the exchange.
+"
+FOOD-COMPLAINT,1,2026-04-01,,"# Food quality complaints
+
+## First response
+<!-- section: response -->
+
+Customer care thanks the customer, asks them to keep the product and its packaging, and records the batch code and best-before date printed on the pack. The customer is offered a replacement or a refund at once, without waiting for the investigation.
+
+## Complaint codes
+<!-- section: codes -->
+
+Table: food quality complaint codes
+| Code | Complaint | Pass to quality within |
+|---|---|---|
+| FQ-1 | foreign matter found in the product | 4 hours |
+| FQ-2 | illness or a reaction after eating the product | 2 hours |
+| FQ-3 | product spoiled before its best-before date | 24 hours |
+| FQ-4 | taste, smell or texture not as expected | 3 working days |
+
+## Collecting the product
+<!-- section: collection -->
+
+For FQ-1 and FQ-2 complaints a courier collects the product within 2 working days, in a sealed bag, for testing. The customer is told the result within 15 working days.
+
+## Patterns
+<!-- section: patterns -->
+
+Quality looks for three or more complaints with the same code against one batch within 30 days. Such a pattern is reviewed for a recall.
+"
+GC-EGIFT,1,2026-04-01,,"# Veltra eGift Card: terms
+
+## Buying a card
+<!-- section: buying -->
+
+The card is bought on the website or in the app for any value from INR 250 to INR 25,000, paid by card, UPI or net banking. It is sent by email or SMS to the recipient at the time the buyer chooses.
+
+## Validity
+<!-- section: validity -->
+
+The card is valid for 12 months from the day it is sent. It cannot be extended.
+
+## Using the card
+<!-- section: using -->
+
+The card can be used on the website, in the app, and in stores by showing its QR code at the till. Up to 5 cards can be used on one online order.
+
+## Resending a card
+<!-- section: resend -->
+
+If the recipient did not receive the card, customer care can resend it to the same email address or mobile number once it has checked that the card was not used. A card is never sent to a new address without the buyer's confirmation by one-time password.
+
+## Balance
+<!-- section: balance -->
+
+The balance is shown in the app and on the card's web page. Refunds of purchases paid with the card are made to a new eGift card.
+"
+GC-PHYSICAL,1,2026-04-01,,"# Veltra Gift Card: terms
+
+## Buying a card
+<!-- section: buying -->
+
+The card is sold at store tills for any value from INR 500 to INR 10,000, paid by cash, debit card or UPI. It cannot be bought with credit cards or with Veltra Rewards points. No points are earned on the purchase.
+
+## Validity
+<!-- section: validity -->
+
+The card is valid for 12 months from the day it is activated at the till. It can be extended once by 3 months, at a store, for a fee of INR 100, if it is still valid on the day of the request.
+
+## Using the card
+<!-- section: using -->
+
+The card can be used in Veltra stores only, not on the website or in the app. It can pay for part of a bill, and the balance stays on the card. It cannot be used to buy another gift card.
+
+## Lost or damaged card
+<!-- section: lost -->
+
+A lost card cannot be blocked or replaced unless it was registered in the app before it was lost. A registered card is blocked on request to customer care, and the balance is moved to a new card within 3 working days. A damaged card with a readable number is replaced at any store.
+
+## Balance
+<!-- section: balance -->
+
+The balance is printed on every receipt and shown in the app for a registered card. The balance is not refunded in cash.
+"
+LEGAL-HOLD,1,2026-10-21,,"# Legal hold LH-2026-07: red chilli powder alert
+
+## Why this hold exists
+<!-- section: reason -->
+
+On 20 October 2026 a state food safety authority issued an alert on red chilli powder from the Guntur unit of Deccan Spice Mills. Legal expects claims and regulatory questions about Veltra Chilli Powder 200 g and Veltra Sambar Masala 100 g, and has placed a legal hold.
+
+## What must be kept
+<!-- section: scope -->
+
+Keep every call recording, chat transcript, email and complaint record from 20 October 2026 that mentions chilli powder, sambar masala, colouring or the alert. Keep supplier correspondence, certificates of analysis and audit records for the Guntur unit from 1 January 2025.
+
+## What to do
+<!-- section: duties -->
+
+Do not delete, edit or move these records, even where a retention rule would normally delete them. Care leads switch off automatic deletion of call recordings for the queues that handle product questions, and confirm it to legal by 23 October 2026.
+
+## How long
+<!-- section: duration -->
+
+The hold stays in force until legal releases it in writing. Questions go to the legal team at legalhold@veltra.example.
+"
+LOY-GOLD,1,2026-04-01,,"# Veltra Rewards Gold tier: terms
+
+## Qualifying
+<!-- section: qualifying -->
+
+A member qualifies for this tier with spend of INR 40,000 or more in the 12 months before a tier review.
+
+## Earn rate
+<!-- section: earn -->
+
+Members of this tier earn 2 points for every INR 100 spent, rounded down for each bill.
+
+## Benefits
+<!-- section: benefits -->
+
+Members of this tier get 4 free Standard deliveries each calendar month, early access to the festive sale, and a birthday voucher of INR 250 that is valid for 30 days. Unused free deliveries do not carry over to the next month.
+
+## Tier review
+<!-- section: review -->
+
+At each review, a member of this tier who has spent less than INR 30,000 in the previous 12 months moves down to Silver. Spend of INR 120,000 or more moves the member up to Platinum. Returns are deducted from spend before the review.
+"
+LOY-PLATINUM,1,2026-04-01,,"# Veltra Rewards Platinum tier: terms
+
+## Qualifying
+<!-- section: qualifying -->
+
+A member qualifies for this tier with spend of INR 120,000 or more in the 12 months before a tier review.
+
+## Earn rate
+<!-- section: earn -->
+
+Members of this tier earn 3 points for every INR 100 spent, rounded down for each bill.
+
+## Benefits
+<!-- section: benefits -->
+
+Members of this tier get unlimited free Standard and Slot deliveries, 2 free Express deliveries each calendar month, early access to the festive sale, and a birthday voucher of INR 750 that is valid for 30 days.
+
+## Priority line
+<!-- section: priority -->
+
+A priority line, extension 7711 on the customer care number, is answered by senior care executives from 8 am to 10 pm every day. Calls to the priority line are answered within 60 seconds on average.
+
+## Tier review
+<!-- section: review -->
+
+At each review, a member of this tier who has spent less than INR 90,000 in the previous 12 months moves down to Gold. Returns are deducted from spend before the review.
+"
+LOY-PROGRAMME,1,2025-04-01,,"# Veltra Rewards: programme terms
+
+## Joining
+<!-- section: joining -->
+
+Any resident of India aged 18 or above can join Veltra Rewards free of charge at a store till, in the app or on the website. A membership is keyed to one mobile number, and one mobile number can hold only one membership. Every new member starts in the Silver tier.
+
+## Earning points
+<!-- section: earning -->
+
+Members earn points on purchases in stores, on the website and in the app, at the rate of their tier. Points are not earned on gift card purchases, on tobacco, on bag charges or on delivery charges. Points for an online order are added when the order is delivered, and are taken back if the order is returned.
+
+## Using points
+<!-- section: redemption -->
+
+One point is worth INR 0.25 when it is redeemed. Points are redeemed in blocks of 100 points and can pay for up to 50 percent of a bill. Every redemption needs the one-time password sent to the registered mobile number. Points cannot be exchanged for cash.
+
+## Expiry
+<!-- section: expiry -->
+
+Points expire 12 months after the end of the month in which they were earned. Members are sent an SMS 30 days before any points expire. Expired points are not reinstated, except where they expired while a complaint about them was open.
+
+## Changing the mobile number
+<!-- section: mobile -->
+
+A member who changes mobile number must update it in the app, or at a store with photo identity, before giving up the old number. Telephone operators give a surrendered number to a new subscriber after some months. Veltra does not move points from a membership whose number has been reassigned by the operator to another person. Customer care raises a case with code LOY-RN, and the loyalty team decides from the enrolment records within 10 working days.
+
+## Merging memberships
+<!-- section: merging -->
+
+Two memberships of the same person can be merged once, on request to customer care. The points are added together and the higher tier is kept. Memberships of different people are never merged, including members of one family.
+
+## Closing a membership
+<!-- section: closure -->
+
+A membership with no purchase for 24 months is closed, and its points lapse. A member can close a membership at any time through customer care; unused points lapse on closure.
+"
+LOY-SILVER,1,2026-04-01,,"# Veltra Rewards Silver tier: terms
+
+## Qualifying
+<!-- section: qualifying -->
+
+Every new member starts in this tier. No spend is needed to stay in it.
+
+## Earn rate
+<!-- section: earn -->
+
+Members of this tier earn 1 point for every INR 100 spent, rounded down for each bill.
+
+## Benefits
+<!-- section: benefits -->
+
+Members of this tier get early access to the festive sale in the app, 24 hours before it opens to everyone. The tier has no free deliveries and no birthday voucher.
+
+## Tier review
+<!-- section: review -->
+
+Tiers are reviewed on 1 April and 1 October each year, on spend in the 12 months before the review date. A member of this tier who has spent INR 40,000 or more moves up to Gold. Returns are deducted from spend before the review.
+"
+LP-INVESTIGATION,1,2026-10-12,,"# Loss prevention case LP-2026-031: refund abuse at Pune Camp
+
+## Summary
+<!-- section: summary -->
+
+Between 1 August and 15 September 2026, store S06, Pune Camp, refunded 14 returns without a receipt to three Veltra Rewards memberships whose mobile numbers share a billing address. Eleven of the 14 refunds were for small appliances at the full shelf price.
+
+## Actions taken
+<!-- section: actions -->
+
+Hold code LP-H2 was placed on the three memberships on 12 October 2026. It blocks credit notes and refunds without a receipt on those memberships in every store and online, and leaves purchases and receipted returns open. The store's associate who approved 9 of the refunds has been moved off till duty pending the case.
+
+## Handling contact from the members
+<!-- section: contact -->
+
+Staff must not discuss the case with the members involved. If one of them asks why a refund was refused, the reply is that the return does not meet the returns policy, and the call is passed to loss prevention on extension 4417.
+
+## Next review
+<!-- section: review -->
+
+Loss prevention reviews the hold on 12 January 2027 with the store manager and legal.
+"
+PAY-METHODS,1,2026-04-01,,"# Payment methods and cash on delivery
+
+## Accepted methods
+<!-- section: methods -->
+
+Stores accept cash, debit and credit cards, UPI, Veltra gift cards and eGift cards, and Veltra Rewards points. The website and the app accept cards, UPI, net banking, eGift cards, points and cash on delivery.
+
+## Cash on delivery
+<!-- section: cod -->
+
+Cash on delivery is available for Standard and Slot orders up to INR 5,000. A handling fee of INR 25 is added to each cash on delivery order, with fee code PAY-COD. The driver accepts cash or UPI at the door and gives no change above INR 500.
+
+## Failed payments
+<!-- section: failed -->
+
+If the customer's account is debited but the order is not placed, the amount is returned to the source account automatically within 5 working days. Customer care does not raise a refund for these cases before 5 working days have passed; after that it raises a case with code PAY-FAIL and the bank reference.
+
+## Card offers
+<!-- section: offers -->
+
+Bank card offers are described in their own offer terms. An offer discount is shown on the receipt as a separate line.
+"
+PRICE-PROMISE,1,2026-04-01,,"# Veltra price promise
+
+## Shelf label and till price
+<!-- section: label -->
+
+If the shelf-edge label shows a lower price than the till charges, the customer pays the label price. The store also gives a voucher for the difference, up to INR 500 per bill, once the label error is confirmed by a supervisor.
+
+## Price drops
+<!-- section: drops -->
+
+Veltra does not refund the difference when a price falls after the purchase, in stores or online. A customer within the return window may return the item and buy it again at the new price.
+
+## Prices of other retailers
+<!-- section: competitors -->
+
+Veltra does not match the prices of other retailers or online marketplaces.
+
+## Online price errors
+<!-- section: online -->
+
+If an online price is clearly wrong, for example a price below 10 percent of the usual price, Veltra may cancel the order before dispatch and refund it in full. The customer is told by SMS and email.
+"
+PROMO-BANKCARD,1,2026-04-01,,"# Bank card offer: terms
+
+## The offer
+<!-- section: offer -->
+
+Customers paying with a Lakemont Bank credit card get an instant discount of 5 percent, up to INR 150 per card per week, on bills of INR 2,000 or more. Lakemont Bank is the offer partner and funds the discount.
+
+## Where and when
+<!-- section: when -->
+
+The offer runs every Friday and Saturday until 31 March 2027, in stores and online. It does not apply to cash on delivery orders or to gift card purchases.
+
+## Returns
+<!-- section: returns -->
+
+When an item bought with the offer is returned, the refund is the amount paid after the discount. If a partial return takes the bill below INR 2,000, the discount on the remaining items is recovered from the refund.
+
+## Disputes
+<!-- section: disputes -->
+
+A customer whose discount was not applied raises it with Lakemont Bank within 30 days, quoting the receipt. Veltra customer care cannot apply the discount after the bill is paid.
+"
+PROMO-COUPON,1,2026-04-01,,"# Loyalty coupons: terms
+
+## What a coupon gives
+<!-- section: value -->
+
+A loyalty coupon gives INR 100 off a bill of INR 1,000 or more. Coupons are sent to members by SMS and appear in the app, each with a code that starts with LC-.
+
+## Validity
+<!-- section: validity -->
+
+It is valid for 14 days from the day it is sent, and cannot be reissued after it expires.
+
+## Using a coupon
+<!-- section: using -->
+
+One coupon can be used per bill, in stores or online. The member must give the registered mobile number at the till or be signed in to the app. A coupon cannot be used with another promotion code on the same bill.
+
+## Returns
+<!-- section: returns -->
+
+If a bill paid partly this way is returned in full, nothing is reissued. If part of the bill is returned, the refund is reduced in proportion to the discount's share of the bill.
+"
+PROMO-FESTIVE,1,2026-10-20,,"# Festive sale 2026: offer terms
+
+## Dates
+<!-- section: dates -->
+
+The festive sale runs from 24 October to 8 November 2026 in all stores, on the website and in the app. Members of the Silver, Gold and Platinum tiers can shop the sale in the app from 23 October.
+
+## Discount
+<!-- section: discount -->
+
+The code FEST10 gives 10 percent off Veltra own-brand products, up to INR 300 per bill, on bills of INR 999 or more. The code can be used three times per member during the sale.
+
+## Bonus points
+<!-- section: points -->
+
+Members earn double points on every bill of INR 2,000 or more during the sale. The bonus points are added within 7 days of the end of the sale.
+
+## Exclusions
+<!-- section: exclusions -->
+
+The code does not apply to gift cards, tobacco or bulk orders, and cannot be combined with a loyalty coupon on the same bill.
+"
+RECALL-PROC,1,2026-04-01,,"# Product recall: store and customer care procedure
+
+## When a recall starts
+<!-- section: trigger -->
+
+A recall starts when the quality team issues a recall notice with a code of the form RC-year-number, for example RC-2025-03, naming the article and the affected batch codes. The notice is sent to every store and to customer care by email and on the store tablet.
+
+## In the store
+<!-- section: store -->
+
+Stores take the affected batches off the shelves and out of the back store within 2 hours of the notice, place them in the quarantine bay with a recall label, and record the count in the recall log. Recalled stock is never sold, returned to a supplier or thrown away until the quality team says how it is to be disposed of.
+
+## Customers
+<!-- section: customers -->
+
+A customer who brings back a recalled product gets a full refund in cash or to the original payment method, at any store, with or without a receipt, even if the pack is opened or empty. Customer care tells callers to stop using the product and offers a pickup for online orders.
+
+## Telling members
+<!-- section: contact -->
+
+Members of Veltra Rewards who bought an affected batch are sent an SMS and an email within 24 hours of the notice, from the purchase records. Customers who paid without a membership are reached through the notice displayed at the store entrance for 30 days.
+
+## Closing a recall
+<!-- section: closing -->
+
+The quality team closes a recall when the stock count is reconciled and the regulator, if it was informed, has been told the outcome. Recall RC-2025-03, for Veltra Sooji 1 kg, was opened on 18 August 2025 and closed on 5 September 2025.
+"
+RETURNS,2,2025-04-01,2026-04-01,"# Returns and refunds policy
+
+## Scope
+<!-- section: scope -->
+
+This policy covers items bought in Veltra stores, on the website and in the app. Delivery problems reported at or after delivery follow the delivery claims procedure, and recalled products follow the recall procedure.
+
+## Return window
+<!-- section: window -->
+
+An item can be returned within the window for its category, counted from the day of purchase or, for an online order, the day of delivery.
+
+Table: return window by product category
+| Category | Return window | Condition |
+|---|---|---|
+| Food and grocery | 7 days | unopened |
+| Fresh produce, dairy and bakery | at delivery or at the till only | not applicable |
+| Home and kitchen | 30 days | unused, in original packing |
+| Apparel and footwear | 30 days | unworn, with tags |
+| Electronics and small appliances | 7 days | unopened, with seal intact |
+
+## Condition of the item
+<!-- section: condition -->
+
+The item must be complete, with its accessories and free gifts. A store may refuse an item that has been used, washed or damaged by the customer, and must record the reason on the return slip.
+
+## How the refund is paid
+<!-- section: refund -->
+
+The refund goes back to the method used to pay.
+
+Table: refund timeline by payment method
+| Paid by | Refund to | Time |
+|---|---|---|
+| Debit or credit card | the same card | 10 working days |
+| UPI | the same UPI account | 3 working days |
+| Cash in a store | cash at the till up to INR 2,000, above that a bank transfer | same day for cash, 5 working days for a transfer |
+| Gift card or eGift card | a new eGift card | 24 hours |
+| Cash on delivery | bank transfer to an account the customer names | 5 working days |
+
+Points redeemed on the bill are returned to the membership, and points earned on the returned item are taken back.
+
+## Returns without a receipt
+<!-- section: noreceipt -->
+
+Without a receipt, a return is accepted only if the purchase can be found from the Veltra Rewards membership or the card used to pay. Otherwise the customer is offered a credit note for the lowest price of the item in the last 30 days, up to INR 1,000, once in 12 months.
+
+## Items that cannot be returned
+<!-- section: exceptions -->
+
+Gift cards, opened personal care items, tobacco, and items sold as final sale in a clearance cannot be returned. Recalled products are always refunded in full, with or without a receipt.
+
+## Franchise stores
+<!-- section: franchise -->
+
+Stores run by franchise partners follow this policy for items bought in their own store. An item bought in a company store, or online, can be returned at a franchise store only if the franchise store sells that item.
+"
+RETURNS,3,2026-04-01,2026-11-01,"# Returns and refunds policy
+
+## Scope
+<!-- section: scope -->
+
+This policy covers items bought in Veltra stores, on the website and in the app. Delivery problems reported at or after delivery follow the delivery claims procedure, and recalled products follow the recall procedure.
+
+## Return window
+<!-- section: window -->
+
+An item can be returned within the window for its category, counted from the day of purchase or, for an online order, the day of delivery.
+
+Table: return window by product category
+| Category | Return window | Condition |
+|---|---|---|
+| Food and grocery | 7 days | unopened |
+| Fresh produce, dairy and bakery | at delivery or at the till only | not applicable |
+| Home and kitchen | 30 days | unused, in original packing |
+| Apparel and footwear | 30 days | unworn, with tags |
+| Electronics and small appliances | 10 days | unopened, with seal intact |
+
+## Condition of the item
+<!-- section: condition -->
+
+The item must be complete, with its accessories and free gifts. A store may refuse an item that has been used, washed or damaged by the customer, and must record the reason on the return slip.
+
+## How the refund is paid
+<!-- section: refund -->
+
+The refund goes back to the method used to pay.
+
+Table: refund timeline by payment method
+| Paid by | Refund to | Time |
+|---|---|---|
+| Debit or credit card | the same card | 7 working days |
+| UPI | the same UPI account | 3 working days |
+| Cash in a store | cash at the till up to INR 2,000, above that a bank transfer | same day for cash, 5 working days for a transfer |
+| Gift card or eGift card | a new eGift card | 24 hours |
+| Cash on delivery | bank transfer to an account the customer names | 5 working days |
+
+Points redeemed on the bill are returned to the membership, and points earned on the returned item are taken back.
+
+## Returns without a receipt
+<!-- section: noreceipt -->
+
+Without a receipt, a return is accepted only if the purchase can be found from the Veltra Rewards membership or the card used to pay. Otherwise the customer is offered a credit note for the lowest price of the item in the last 30 days, up to INR 1,000, once in 12 months.
+
+## Items that cannot be returned
+<!-- section: exceptions -->
+
+Gift cards, opened personal care items, tobacco, and items sold as final sale in a clearance cannot be returned. Recalled products are always refunded in full, with or without a receipt.
+
+## Franchise stores
+<!-- section: franchise -->
+
+Stores run by franchise partners follow this policy for items bought in their own store. An item bought in a company store, or online, can be returned at a franchise store only if the franchise store sells that item.
+"
+RETURNS,4,2026-11-01,,"# Returns and refunds policy
+
+## Scope
+<!-- section: scope -->
+
+This policy covers items bought in Veltra stores, on the website and in the app. Delivery problems reported at or after delivery follow the delivery claims procedure, and recalled products follow the recall procedure.
+
+## Return window
+<!-- section: window -->
+
+An item can be returned within the window for its category, counted from the day of purchase or, for an online order, the day of delivery.
+
+Table: return window by product category
+| Category | Return window | Condition |
+|---|---|---|
+| Food and grocery | 7 days | unopened |
+| Fresh produce, dairy and bakery | at delivery or at the till only | not applicable |
+| Home and kitchen | 15 days | unused, in original packing |
+| Apparel and footwear | 15 days | unworn, with tags |
+| Electronics and small appliances | 10 days | unopened, with seal intact |
+
+## Condition of the item
+<!-- section: condition -->
+
+The item must be complete, with its accessories and free gifts. A store may refuse an item that has been used, washed or damaged by the customer, and must record the reason on the return slip.
+
+## How the refund is paid
+<!-- section: refund -->
+
+The refund goes back to the method used to pay.
+
+Table: refund timeline by payment method
+| Paid by | Refund to | Time |
+|---|---|---|
+| Debit or credit card | the same card | 5 working days |
+| UPI | the same UPI account | 3 working days |
+| Cash in a store | cash at the till up to INR 2,000, above that a bank transfer | same day for cash, 5 working days for a transfer |
+| Gift card or eGift card | a new eGift card | 24 hours |
+| Cash on delivery | bank transfer to an account the customer names | 5 working days |
+
+Points redeemed on the bill are returned to the membership, and points earned on the returned item are taken back.
+
+## Returns without a receipt
+<!-- section: noreceipt -->
+
+Without a receipt, a return is accepted only if the purchase can be found from the Veltra Rewards membership or the card used to pay. Otherwise the customer is offered a credit note for the lowest price of the item in the last 30 days, up to INR 1,000, once in 12 months.
+
+## Frequent returns
+<!-- section: frequent -->
+
+Returns of more than 3 units of the same article by one customer within 30 days need a care lead's approval before the refund is made. The store or customer care records the approval code on the return slip.
+
+## Items that cannot be returned
+<!-- section: exceptions -->
+
+Gift cards, opened personal care items, tobacco, and items sold as final sale in a clearance cannot be returned. Recalled products are always refunded in full, with or without a receipt.
+
+## Franchise stores
+<!-- section: franchise -->
+
+Stores run by franchise partners follow this policy for items bought in their own store. An item bought in a company store, or online, can be returned at a franchise store only if the franchise store sells that item.
+"
+STORE-REFUND-AUTH,1,2026-04-01,,"# Refund approval limits for store and care staff
+
+## Approval limits
+<!-- section: limits -->
+
+Table: refund approval limit by role
+| Role | Approves refunds up to (INR) |
+|---|---|
+| Store associate or care executive | 2,000 |
+| Shift supervisor or care lead | 10,000 |
+| Store manager | 50,000 |
+| Regional operations manager | above 50,000 |
+
+## Refunds without a receipt
+<!-- section: noreceipt -->
+
+Every refund or credit note without a receipt needs a shift supervisor's approval, whatever its value. Associates never approve their own transactions, or those of family members.
+
+## Overrides
+<!-- section: overrides -->
+
+A store manager can override the returns policy for a single customer once a month, up to INR 5,000, and records the reason in the override register. Overrides are reported to loss prevention every week.
+"
+STORE-SERVICE,1,2026-04-01,,"# Store services: hours, bags, parking and lost property
+
+## Opening hours
+<!-- section: hours -->
+
+Stores open from 8 am to 10 pm every day. On Diwali, Holi and Eid the hours are 7 am to 11 pm. Franchise stores set their own hours, which are shown in the app.
+
+## Carry bags
+<!-- section: bags -->
+
+Paper bags cost INR 10 and cloth bags INR 40. Bag charges are not refunded when the purchase is returned, and no points are earned on them.
+
+## Parking
+<!-- section: parking -->
+
+Stores with their own car park give 2 hours of free parking with any bill of INR 500 or more, validated at the customer service desk.
+
+## Lost property
+<!-- section: lost -->
+
+Items found in a store are kept at the customer service desk for 30 days and handed back on proof of identity. Wallets, phones and documents are logged in the lost property register the day they are found.
+"
+SUPPLIER-AUDIT,1,2026-09-05,,"# Audit report QA-3106: Deccan Spice Mills, Guntur unit
+
+## Audit details
+<!-- section: details -->
+
+Unannounced audit of Deccan Spice Mills, Guntur unit, quality record QA-3106, on 2 September 2026, by two Veltra supplier quality auditors. The unit grinds and packs red chilli powder for the Nashik and Mysuru food plants.
+
+## Findings
+<!-- section: findings -->
+
+Table: findings of the audit of 2 September 2026
+| Finding | Grade | Finding text |
+|---|---|---|
+| AF-02 | MAJOR | Colour additive certificate missing for chilli lot GNT-2608-14 |
+
+## Required action
+<!-- section: action -->
+
+The supplier must send the missing certificate, with an independent laboratory test of lot GNT-2608-14 for colouring agents that are not permitted, by 17 September 2026. Until then the Nashik and Mysuru plants hold every lot from the unit on arrival.
+
+## History
+<!-- section: history -->
+
+The previous audit, on 12 March 2026, recorded finding AF-01, graded MINOR, for incomplete batch records for two grinding lots; it was closed on 20 April 2026. A second MAJOR finding at this unit before 2 September 2027 would suspend its approval under the supplier quality manual.
+"
+SUPPLIER-QM,1,2026-04-01,,"# Supplier quality manual: audits and certificates (extract)
+
+## Audit grades
+<!-- section: grades -->
+
+Every finding in a supplier audit is graded MAJOR, MINOR or OBSERVATION. A MAJOR finding is one that could let an unsafe or illegal product reach a customer.
+
+## Corrective action deadlines
+<!-- section: deadlines -->
+
+Table: corrective action deadline by finding grade
+| Grade | Corrective action due | Verified by |
+|---|---|---|
+| MAJOR | 15 days from the audit | a follow-up visit |
+| MINOR | 45 days from the audit | documents sent by the supplier |
+| OBSERVATION | the next routine audit | the next routine audit |
+
+## Suspension
+<!-- section: suspension -->
+
+Two MAJOR findings at one supplier site within 12 months, or a MAJOR finding not closed by its deadline, suspend the site's approval. A suspended site receives no new purchase orders until quality reinstates it.
+
+## Certificates
+<!-- section: certificates -->
+
+Suppliers of spice powders send a certificate of analysis for every lot, including a test for colouring agents that are not permitted. A lot without a certificate is held at the plant and is not used in production.
+"

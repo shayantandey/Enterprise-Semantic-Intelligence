@@ -13,14 +13,14 @@ def decide(entitlements, step):
     entitlements  the role's entry in entitlements.json: {"metrics": [domains], "graph": [areas], "documents": [audiences]}
     step          a Step. The resource it touches is:
                     metrics    the domain of the metric: metrics.MODEL["metrics"][step.metric.metric]["domain"] (finance or procurement)
-                    graph      the area of the query:    graph_tool.TEMPLATES[step.graph.template]["area"] (network, quality or contracts)
+                    graph      the area of the query:    graph_tool.TEMPLATES[step.graph.template]["area"] (network or quality)
                     documents  the audience the step asks for: step.doc.audience (all_staff or procurement_legal)
     Allow only when the resource is in the role's list for that source. A metric or query that does not exist is denied
     with resource "unknown": deny by default. The reason is one sentence a user and an auditor can both read."""
     # TODO: work out the resource for the step's source (use .get so that an unknown metric or query gives "unknown"), then test membership
     raise NotImplementedError("see the TODO comment")
 
-QUESTION = "What was net revenue in Europe last quarter, and what notice period does the Baltic Synthesis contract require?"
+QUESTION = "What was net revenue in the South region last quarter, and what notice period does the Deccan Spice Mills contract require?"
 
 def main():
     import assistant, labkit

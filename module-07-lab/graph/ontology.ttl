@@ -1,41 +1,51 @@
-# The part of the Module 4 ontology that Module 6 uses, with two property chains.
+# The part of the Module 4 ontology that Modules 6 and 7 use, with two property chains.
 # A property chain lets the reasoner state a direct relationship that the data holds only through an intermediate node.
-@prefix ph: <https://example.org/pharma#> .
+@prefix vr: <https://example.org/veltra#> .
 @prefix owl: <http://www.w3.org/2002/07/owl#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
 
-<https://example.org/pharma> a owl:Ontology ; rdfs:label "Corvane supply ontology, Module 6 extract" .
+<https://example.org/veltra> a owl:Ontology ; rdfs:label "Veltra supply ontology, Module 7 extract" .
 
-ph:Supplier a owl:Class ; rdfs:label "Supplier" .
-ph:Plant a owl:Class ; rdfs:label "Plant" .
-ph:Component a owl:Class ; rdfs:label "Component" .
-ph:Product a owl:Class ; rdfs:label "Product" .
-ph:SupplyAgreement a owl:Class ; rdfs:label "Supply agreement" .
-ph:AuditFinding a owl:Class ; rdfs:label "Audit finding" .
-ph:GmpCertificate a owl:Class ; rdfs:label "GMP certificate" .
-ph:Contract a owl:Class ; rdfs:label "Contract" .
+vr:Supplier a owl:Class ; rdfs:label "Supplier" .
+vr:Plant a owl:Class ; rdfs:label "Contract food plant" .
+vr:Ingredient a owl:Class ; rdfs:label "Ingredient" .
+vr:Product a owl:Class ; rdfs:label "Private-label product" .
+vr:SupplyAgreement a owl:Class ; rdfs:label "Supply agreement" .
+vr:AuditFinding a owl:Class ; rdfs:label "Audit finding" .
+vr:QualityApproval a owl:Class ; rdfs:label "Quality approval" .
+vr:RegulatoryAlert a owl:Class ; rdfs:label "Regulator's alert" .
+vr:Contract a owl:Class ; rdfs:label "Contract" .
 
-ph:supplier a owl:ObjectProperty ; rdfs:domain ph:SupplyAgreement ; rdfs:range ph:Supplier .
-ph:component a owl:ObjectProperty ; rdfs:domain ph:SupplyAgreement ; rdfs:range ph:Component .
-ph:toPlant a owl:ObjectProperty ; rdfs:domain ph:SupplyAgreement ; rdfs:range ph:Plant .
-ph:hasActiveAgreement a owl:ObjectProperty ; rdfs:domain ph:Supplier ; rdfs:range ph:SupplyAgreement ;
+vr:supplier a owl:ObjectProperty ; rdfs:domain vr:SupplyAgreement ; rdfs:range vr:Supplier .
+vr:ingredient a owl:ObjectProperty ; rdfs:domain vr:SupplyAgreement ; rdfs:range vr:Ingredient .
+vr:toPlant a owl:ObjectProperty ; rdfs:domain vr:SupplyAgreement ; rdfs:range vr:Plant .
+vr:hasActiveAgreement a owl:ObjectProperty ; rdfs:domain vr:Supplier ; rdfs:range vr:SupplyAgreement ;
     rdfs:comment "Stated by the loader for every agreement in force on the load date." .
-ph:madeAt a owl:ObjectProperty ; rdfs:domain ph:Product ; rdfs:range ph:Plant .
-ph:hasComponent a owl:ObjectProperty ; rdfs:domain ph:Product ; rdfs:range ph:Component .
+vr:madeAt a owl:ObjectProperty ; rdfs:domain vr:Product ; rdfs:range vr:Plant .
+vr:contains a owl:ObjectProperty ; rdfs:domain vr:Product ; rdfs:range vr:Ingredient .
+vr:aboutSupplier a owl:ObjectProperty ; rdfs:range vr:Supplier .
+vr:approvalOf a owl:ObjectProperty ; rdfs:domain vr:QualityApproval ; rdfs:range vr:Supplier .
 
 # Inferred: a supplier supplies a plant when it has an agreement in force that delivers to that plant.
-ph:suppliesPlant a owl:ObjectProperty ; rdfs:label "supplies plant" ;
-    owl:propertyChainAxiom ( ph:hasActiveAgreement ph:toPlant ) .
-# Inferred: a supplier supplies a component when it has an agreement in force for that component.
-ph:suppliesComponent a owl:ObjectProperty ; rdfs:label "supplies component" ;
-    owl:propertyChainAxiom ( ph:hasActiveAgreement ph:component ) .
+vr:suppliesPlant a owl:ObjectProperty ; rdfs:label "supplies plant" ;
+    owl:propertyChainAxiom ( vr:hasActiveAgreement vr:toPlant ) .
+# Inferred: a supplier supplies an ingredient when it has an agreement in force for that ingredient.
+vr:suppliesIngredient a owl:ObjectProperty ; rdfs:label "supplies ingredient" ;
+    owl:propertyChainAxiom ( vr:hasActiveAgreement vr:ingredient ) .
 
-# Module 7: customers and their status. The status is copied from the warehouse model analytics.customer_status by
+# Module 7: the commercial terms of three supplier contracts, in the named graph contracts. Only the procurement counsel's
+# role may read that graph. The same terms are in the contract summaries CON-0001, CON-0002 and CON-0006.
+vr:withSupplier a owl:ObjectProperty ; rdfs:domain vr:Contract ; rdfs:range vr:Supplier .
+vr:noticeDays a owl:DatatypeProperty ; rdfs:domain vr:Contract ; rdfs:label "notice period in days" .
+vr:exitFeeInr a owl:DatatypeProperty ; rdfs:domain vr:Contract ; rdfs:label "exit fee in rupees" .
+vr:runsTo a owl:DatatypeProperty ; rdfs:domain vr:Contract ; rdfs:label "runs to" .
+
+# Module 7: customers and their status. The status is copied from the warehouse model m07.customer_status by
 # export_customers.py, with the version of the definition it was computed under.
-ph:Customer a owl:Class ; rdfs:label "Customer" .
-ph:customerStatus a owl:DatatypeProperty ; rdfs:domain ph:Customer ; rdfs:label "customer status" ;
-    rdfs:comment "active or dormant, under the approved definition of an active customer (glossary term GT-ACTIVECUST)." .
-ph:definitionVersion a owl:DatatypeProperty ; rdfs:label "definition version" ;
+vr:Customer a owl:Class ; rdfs:label "Customer account" .
+vr:customerStatus a owl:DatatypeProperty ; rdfs:domain vr:Customer ; rdfs:label "customer status" ;
+    rdfs:comment "active or dormant, under the approved definition of an active customer (glossary term GT-0130)." .
+vr:definitionVersion a owl:DatatypeProperty ; rdfs:label "definition version" ;
     rdfs:comment "The version of the glossary definition under which a status was computed." .
-ph:region a owl:DatatypeProperty ; rdfs:label "region" .
+vr:region a owl:DatatypeProperty ; rdfs:label "region" .

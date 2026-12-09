@@ -1,5 +1,7 @@
 # A skeleton of the same pipeline as a GitHub Actions workflow. It has NOT been run on GitHub: it shows where the stages
-# of lab04_pipeline.py go when the repository is on GitHub. The three services are the containers of docker-compose.yml.
+# of lab04_pipeline.py go when the repository is on GitHub. GraphDB and Open Policy Agent are the containers of this lab's
+# docker-compose.yml; the course warehouse is the container of the repository's warehouse folder. The paths assume this
+# lab's folder is the root of the repository; in the course repository they need the prefix module-07-lab/.
 name: semantic-ci
 on:
   pull_request:
@@ -12,7 +14,9 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
-      - name: Start GraphDB, PostgreSQL and Open Policy Agent
+      - name: Start the course warehouse (PostgreSQL with pgvector)
+        run: docker compose -f ../warehouse/docker-compose.yml up -d --build --wait
+      - name: Start GraphDB and Open Policy Agent
         run: docker compose up -d --wait
       - name: Install packages
         run: pip install -r requirements.txt

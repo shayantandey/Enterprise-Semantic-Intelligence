@@ -15,23 +15,28 @@ import data, enforce, graph_tool, labkit, metrics, planner
 from model import Answer, Claim, GraphRequest
 
 HERE = Path(__file__).resolve().parent
-NUMBER = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "eight": 8}
-LOST = ("withdrawn", "revoked", "suspended", "lapsed", "expired", "lost", "lose", "loss of")       # words that assert a certificate is no longer held
-HELD = ("renewed", "regained", "reinstated", "restored", "still valid", "holds a valid")             # words that assert it is held
+NUMBER = {"one": 1, "two": 2, "three": 3, "four": 4, "five": 5, "six": 6, "nine": 9, "twelve": 12, "eighteen": 18, "twenty-four": 24}
+LOST = ("suspended", "withdrawn", "revoked", "lost", "lose", "inactive", "deactivated", "removed from the approved list")   # words that assert an approval is no longer held
+HELD = ("reinstated", "restored", "approved again", "re-approved", "regained", "active again", "back on the approved list")  # words that assert it is held
 
 def glossary():
     return json.loads((HERE / "glossary.json").read_text(encoding="utf-8"))
 
 def plant_groups():
-    """{'injectables plant': ['Ahmedabad injectables plant', 'Visakhapatnam injectables plant'], ...}: a description that fits several plants."""
+    """{'food plant': ['Hosur food plant', 'Ludhiana food plant', ...]}: a description that fits several plants."""
     groups = {}
-    for name, _alias in data.PLANTS.values():
+    for name, _city, _operator in data.plants().values():
         groups.setdefault(name.split(" ", 1)[1].lower(), []).append(name)
-    return {k: v for k, v in groups.items() if len(v) > 1}
+    return {k: sorted(v) for k, v in groups.items() if len(v) > 1}
+
+def _number(word):
+    return int(word) if word.isdigit() else NUMBER.get(word)
 
 def _graph_rows(template, params, user):
     try:
-        return graph_tool.query_graph(GraphRequest(template=template, params=params), user, point="premise check")
+        res = graph_tool.query_graph(GraphRequest(template=template, params=params), user, point="premise check")
+        res.update(template=template, params=params)
+        return res
     except (enforce.Denied, ValueError):
         return None                       # not entitled, or not a valid request: no correction is offered and the normal path decides
 
@@ -39,52 +44,57 @@ def _fact(text, res, row):
     return Claim(text=text, label="retrieved fact", verified=True,
                  citations=[{"source": "graph", "template": res["template"], "params": res["params"], "sparql": res["sparql"], "area": res["area"], "row": row}])
 
+def _region_names(question):
+    """Places the question treats as sales regions: 'in the Central region', 'in South India'."""
+    found = re.findall(r"\bin the ([A-Z][a-z]+(?:[ -][A-Za-z]+)*) region\b", question)
+    found += re.findall(r"\bin ((?:[A-Z][a-z]+ )?India)\b", question)
+    return found
+
 def premise(question, user):
     """Return (claim, go_on) for the first false premise found, or None. go_on says whether the question can still be answered."""
     q = question.lower(); notes = []
     ents = planner._entities(q, notes, question)
     sup = ents["supplier"][0] if ents["supplier"] else None
-    sname = data.SUPPLIERS[sup][0] if sup else None
-    # 1. a definition quoted with the wrong window
-    term = glossary()["terms"]["GT-ACTIVECUST"]
-    m = re.search(r"(?:last|past) (\w+) (?:complete )?quarters", q)
-    if "active customer" in q and m and NUMBER.get(m.group(1), None) not in (None, term["window_quarters"]):
-        word = next(k for k, v in NUMBER.items() if v == term["window_quarters"])
-        return Claim(text=f"The question states the definition wrongly. An active customer is one invoiced at least once in the last {word} complete quarters (glossary term GT-ACTIVECUST, version {term['version']}).",
-                     label="retrieved fact", verified=True, citations=[{"source": "glossary", "term": "GT-ACTIVECUST", "version": term["version"]}]), True
+    sname = data.supplier_name(sup) if sup else None
+    # 1. the definition of an active customer quoted with the wrong window
+    term = glossary()["terms"]["GT-0130"]
+    m = re.search(r"(?:last|past) ([\w-]+) months", q)
+    if "active customer" in q and m and _number(m.group(1)) not in (None, term["window_months"]):
+        return Claim(text=f"The question states the definition wrongly. An active customer is an ERP billing account with at least one paid order in the last {term['window_months']} months (glossary term GT-0130, version {term['version']}).",
+                     label="retrieved fact", verified=True, citations=[{"source": "glossary", "term": "GT-0130", "version": term["version"]}]), True
     # 2. a sales region that does not exist
     if "metrics" in planner.select_sources(question, planner.terms()):
         regions = metrics.model()["dimensions"]["region"]["values"]
-        for name in re.findall(r"\bin ((?:[A-Z][a-z]+)(?: [A-Z][a-z]+)*)", question):
-            if name.lower() not in [r.lower() for r in regions] and not any(name.lower() in e or e in name.lower() for e in graph_tool.entity_index()):
+        for name in _region_names(question):
+            if name.lower() not in [r.lower() for r in regions]:
                 return Claim(text=f"'{name}' is not a sales region. Management reporting uses {len(regions)}: {', '.join(regions[:-1])} and {regions[-1]}.",
                              label="retrieved fact", verified=True, citations=[{"source": "semantic model", "dimension": "region"}]), False
-    # 3. a certificate said to be lost that is held, or said to be held that is not
-    if sup and "certificate" in q and (any(w in q for w in LOST) or any(w in q for w in HELD)):
-        res = _graph_rows("certificates", {}, user)
+    # 3. a quality approval said to be lost that is held, or said to be held that is not
+    if sup and "approv" in q and (any(w in q for w in LOST) or any(w in q for w in HELD)):
+        res = _graph_rows("approvals", {}, user)
         if res:
-            res.update(template="certificates", params={})
             row = next((r for r in res["rows"] if r["name"] == sname), None)
-            fix = row and labkit.use("cap3_robust", "certificate_correction")(sname, "held" if any(w in q for w in HELD) else "lost", row["status"], row["validUntil"])
+            fix = row and labkit.use("cap3_robust", "approval_correction")(sname, "held" if any(w in q for w in HELD) else "lost", row["status"])
             if fix: return _fact(fix, res, row), False
-    # 4. an audit finding said to be open that is not, or the reverse
-    if sup and "finding" in q and "open" in q:
-        res = _graph_rows("open_findings", {}, user)
+    # 4. an audit finding said to exist that does not, or said not to exist that does
+    if sup and "finding" in q:
+        res = _graph_rows("audit_findings", {}, user)
         if res:
-            res.update(template="open_findings", params={})
             mine = [r for r in res["rows"] if r["name"] == sname]
-            says_none = bool(re.search(r"\bno (?:open|outstanding)\b", q))
-            if says_none and mine:
-                r = mine[0]; return _fact(f"The premise is wrong: {sname} has an open {r['severity']} audit finding, {r['finding'].rsplit('/', 1)[-1]}, opened on {r['openedOn']}.", res, r), False
-            if not says_none and not mine:
-                return Claim(text=f"The premise is wrong: {sname} has no open audit finding. The query for open findings returns none for it.", label="retrieved fact", verified=True,
-                             citations=[{"source": "graph", "template": "open_findings", "params": {}, "sparql": res["sparql"], "area": res["area"], "row": None}]), False
+            major = "major" in q
+            says_none = bool(re.search(r"\bno (?:audit |major |recent )*findings?\b", q))
+            hits = [r for r in mine if r["grade"] == "MAJOR"] if major else mine
+            if says_none and hits:
+                r = max(hits, key=lambda x: x["findingDate"])
+                return _fact(f"The premise is wrong: {sname} has an audit finding, {r['finding'].rsplit('/', 1)[-1]}, graded {r['grade']}, recorded on {r['findingDate']}.", res, r), False
+            if not says_none and major and not hits:
+                rest = "" if not mine else " Its findings are graded " + ", ".join(sorted({r["grade"] for r in mine})) + "."
+                return _fact(f"The premise is wrong: {sname} has no MAJOR audit finding.{rest}", res, mine[0] if mine else None), False
     # 5. a supplier said to supply a plant it does not supply
     if sup and ents["plant"] and re.search(r"\b(suppl|deliver|ship)", q):
         res = _graph_rows("plants_of_supplier", {"supplier": sup}, user)
         if res:
-            res.update(template="plants_of_supplier", params={"supplier": sup})
-            actual = [r["name"] for r in res["rows"]]; asked = data.PLANTS[ents["plant"][0]][0]
+            actual = [r["name"] for r in res["rows"]]; asked = data.plant_name(ents["plant"][0])
             if actual and asked not in actual:
                 return _fact(f"The premise is wrong: {sname} does not supply the {asked}. It supplies the {' and the '.join(actual)}.", res, res["rows"][0]), False
     return None

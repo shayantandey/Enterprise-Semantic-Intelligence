@@ -1,0 +1,6 @@
+# Alerts from regulators that name a supplier, with the date issued.
+# area: quality    parameters: none
+SELECT ?alert ?supplier ?name ?issuer ?issuedOn ?summary WHERE {
+  GRAPH g:quality { ?alert a vr:RegulatoryAlert ; vr:aboutSupplier ?supplier ; vr:issuer ?issuer ; vr:issuedOn ?issuedOn ; rdfs:comment ?summary . }
+  ?supplier rdfs:label ?name .
+} ORDER BY ?issuedOn

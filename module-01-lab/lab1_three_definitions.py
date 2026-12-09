@@ -3,58 +3,54 @@
 Run:  python lab1_three_definitions.py
 Each function returns one SQL query. The marketing and customer service queries are written for you.
 Write the other two, run the script, and compare the four numbers.
+The queries run in the course warehouse (PostgreSQL). Today is 1 November 2026.
 """
-import sqlite3
-from pathlib import Path
-
-REPORT_DATE = "2026-10-31"
-DB = Path(__file__).with_name("retail.db")
+from warehouse import WarehouseError, query, TODAY
 
 
 def marketing_sql():
-    """Marketing: a CRM profile seen in the last 90 days."""
+    """Marketing: a CRM profile seen (a login, an app open or an email click) in the last 90 days."""
     return f"""
-        SELECT COUNT(*) FROM crm_customers
-        WHERE last_seen_date >= date('{REPORT_DATE}', '-90 day')
+        SELECT COUNT(DISTINCT profile_id) FROM crm.engagement_event
+        WHERE event_ts >= DATE '{TODAY}' - 90 AND event_ts < DATE '{TODAY}'
     """
 
 
 def finance_sql():
     """Finance: an ERP billing account with at least one PAID order in the last 12 months."""
-    # TODO: count distinct erp_id in orders where payment_status is 'PAID' and order_date is within 12 months of REPORT_DATE
+    # TODO: return an f-string, as marketing_sql() does, that counts DISTINCT erp_account_id in sales.order_header JOIN sales.payment USING (order_id), where payment_status = 'PAID' and order_date >= DATE '{TODAY}' - INTERVAL '12 months'.
+    # Finance also excludes fully refunded orders. Every account with a fully refunded order in this window has another paid order, so the PAID test gives the same count.
     raise NotImplementedError("see the TODO comment")
 
 
 def service_sql():
-    """Customer service: a CRM account row whose status flag is ACTIVE."""
-    return "SELECT COUNT(*) FROM crm_customers WHERE status = 'ACTIVE'"
+    """Customer service: a CRM profile whose status flag is ACTIVE."""
+    return "SELECT COUNT(*) FROM crm.customer_profile WHERE status = 'ACTIVE'"
 
 
 def marketing_people_sql():
     """Marketing's definition again, counted per person as far as the crosswalk allows.
 
-    The crosswalk maps a CRM id to a golden key for about 60 percent of customers.
-    Count distinct golden keys, and fall back to the crm_id where there is no golden key.
+    mdm.customer_crosswalk maps a CRM profile to a golden key for about 60 percent of customers.
+    Count distinct golden keys, and fall back to the profile_id where there is no golden key.
     """
-    # TODO: LEFT JOIN crm_customers to crosswalk (source_system = 'CRM') and count DISTINCT COALESCE(golden_key, crm_id)
+    # TODO: return an f-string that takes the profiles in marketing_sql(), LEFT JOIN mdm.customer_crosswalk x ON x.source_system = 'CRM' AND x.source_id = profile_id, and count DISTINCT COALESCE(x.golden_key, profile_id)
     raise NotImplementedError("see the TODO comment")
 
 
 def main():
-    if not DB.exists():
-        raise SystemExit("retail.db not found. Run: python setup_warehouse.py")
-    con = sqlite3.connect(DB)
     rows = [("Marketing: seen in 90 days, per CRM profile", marketing_sql),
             ("Finance: paid order in 12 months, per ERP account", finance_sql),
-            ("Service: status flag ACTIVE, per account row", service_sql),
+            ("Service: status flag ACTIVE, per CRM profile", service_sql),
             ("Marketing's definition, counted per person", marketing_people_sql)]
     for label, fn in rows:
         try:
-            value = con.execute(fn()).fetchone()[0]
+            value = query(fn())[0][0]
         except NotImplementedError:
             value = f"not written yet: {fn.__name__}()"
+        except WarehouseError as e:
+            raise SystemExit(f"{fn.__name__}(): {e}")
         print(f"{label:52} {value}")
-    con.close()
 
 
 if __name__ == "__main__":

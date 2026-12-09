@@ -306,7 +306,7 @@ details.note summary{list-style-position:inside}
   <p class="sub">A metrics semantic layer defines how approved business terms become numbers. It records grain, measures, dimensions, join paths and time logic, then compiles requests from dashboards, notebooks, APIs and the assistant into queries. Consistent results also require the same data snapshot, filters and access context.</p>
   <div class="pills">
     <span class="pill">Case study: finance revenue reconciliation across three reports</span>
-    <span class="pill">Lab tools: Python 3.13 and VS Code</span>
+    <span class="pill">Lab tools: Python, VS Code and the course warehouse in Docker</span>
     <span class="pill">Hands-on: six exercises in section 3.9</span>
   </div>
   <figure class="fig" style="margin-top:30px">
@@ -346,7 +346,7 @@ details.note summary{list-style-position:inside}
     </div>
     <figcaption><b>Figure 3.1.</b> The metrics semantic layer sits between the warehouse and every consumer of a number. Table names are those of the lab warehouse in section 3.9.</figcaption>
   </figure>
-</section><details class="revision-note"><summary>Revised copy: evidence and lab status</summary><p>Editorial and technical review: 6 December 2026. Fictional cases and authored exercises are teaching material. Terminal transcripts, package versions and statements of prior testing are retained from the original author; external lab folders, datasets and sealed sets were not attached and have not been rerun for this revision. Browser checks and their limits are documented in the <a href="change-validation-report.html">change and validation report</a>.</p><p>Primary sources used for targeted checks: <a href="https://docs.getdbt.com/docs/build/latest-metrics-spec">dbt semantic YAML migration specification</a>; <a href="https://docs.getdbt.com/docs/build/join-logic">dbt join logic</a>.</p></details>
+</section><details class="revision-note"><summary>Revised copy: evidence and lab status</summary><p>Editorial and technical review: 6 December 2026. Fictional cases and authored exercises are teaching material. On 8 December 2026 the lab was moved to the shared course warehouse (data version 1.0.1, Veltra Retail, fictional), every script in section 3.9 and the MetricFlow demonstration were rerun, and every figure on this page that comes from the lab data was replaced with the result of that run. Figures marked as illustrative are unchanged. Other terminal transcripts, package versions and statements of prior testing are retained from the original author; external lab folders, datasets and sealed sets were not attached and have not been rerun for this revision. Browser checks and their limits are documented in the <a href="change-validation-report.html">change and validation report</a>.</p><p>Primary sources used for targeted checks: <a href="https://docs.getdbt.com/docs/build/latest-metrics-spec">dbt semantic YAML migration specification</a>; <a href="https://docs.getdbt.com/docs/build/join-logic">dbt join logic</a>.</p></details>
 
 <section class="sec" id="intro" aria-labelledby="intro-h">
   <div class="sec-head"><span class="sec-num">3.0</span><h2 id="intro-h">From glossary terms to metric definitions</h2></div>
@@ -354,7 +354,7 @@ details.note summary{list-style-position:inside}
   <div class="prose">
     <p>The illustrative query in Module 1 joined orders to returns at different grains and overstated net revenue. Valid SQL did not protect against counting an order more than once. The <button class="kw" data-k="semlayer">metrics semantic layer</button> uses modelled entity roles and aggregation before joining to prevent that failure.</p>
     <p>A semantic layer stores the calculation as data. A metric is declared once, with the table it comes from, the level of detail of that table, the columns it can be grouped by and the way it behaves over time. A request names a metric, some dimensions, a filter and a period, and the layer writes the SQL. The person or program asking does not write a join.</p>
-    <p>The reference architecture gives this component technical authority for interpretation and computation. It has no authority over whether the source data is right, which is the job of data quality assurance, and no authority over what the business means by a term, which belongs to the term's owner. Section 3.5 returns to that boundary, because the lab warehouse contains a source fault that the layer computes faithfully.</p>
+    <p>The reference architecture gives this component technical authority for interpretation and computation. It has no authority over whether the source data is right, which is the job of data quality assurance, and no authority over what the business means by a term, which belongs to the term's owner. Section 3.5 returns to that boundary, because the lab's data contains a source fault that the layer computes faithfully.</p>
   </div>
   <h3>Learning outcomes</h3>
   <div class="prose">
@@ -464,7 +464,7 @@ details.note summary{list-style-position:inside}
   <div class="prose">
     <p>MetricFlow has a fifth type, the conversion metric, which counts how often one event is followed by another for the same entity within a time window. It is not used in this module.</p>
     <p>Each metric in the lab also records an owner and the glossary identifier of the term it implements, so that a change to GT-0120 can be traced to the metric <code>net_revenue</code> and from there to every consumer. That link continues the one Module 2 set up between terms and columns.</p>
-    <p>The course design gives master data one golden key each for customer, product and supplier, and has the knowledge graph and the semantic layer join on that key for cross-system questions. The lab warehouse is a cut-down version of the Module 1 retailer, with six stores and 400 customers, and its <code>customer_id</code> stands for that golden key. In a full build the customer entity of each semantic model would be the crosswalk's golden key and not a CRM or ERP identifier.</p>
+    <p>The course design gives master data one golden key each for customer, product and supplier, and has the knowledge graph and the semantic layer join on that key for cross-system questions. The lab's star schema is a set of views over the course warehouse of Veltra Retail, the Module 1 retailer, with 24 stores and 3,064 ERP billing accounts. Its <code>customer_id</code> is the ERP billing account, or GUEST for a store order with no account. In a full build the customer entity of each semantic model would be the crosswalk's golden key and not a CRM or ERP identifier.</p>
   </div>
   <div class="sim" id="sim-parts">
     <div class="sim-h"><span class="try">Try it</span><h4>Which part of the semantic model is it?</h4></div>
@@ -482,8 +482,8 @@ details.note summary{list-style-position:inside}
     <thead><tr><th>Kind</th><th>Can be summed across</th><th>Lab measure</th><th>What goes wrong if it is summed anyway</th></tr></thead>
     <tbody>
       <tr><td>Additive</td><td style="font-weight:400">Every dimension</td><td style="font-weight:400">Gross amount, refund amount, order count</td><td style="font-weight:400">Nothing, provided each fact row appears once</td></tr>
-      <tr><td>Semi-additive</td><td style="font-weight:400">Some dimensions, usually every one except time</td><td style="font-weight:400">Units on hand, from a daily stock snapshot</td><td style="font-weight:400">Adding the 30 daily snapshots for June gives 146,624 units. The stock at the end of June was 4,826.</td></tr>
-      <tr><td>Non-additive</td><td style="font-weight:400">No dimension</td><td style="font-weight:400">Distinct customers; any ratio, such as average order value</td><td style="font-weight:400">Monthly active customers of 88, 73 and 98 sum to 259. The quarter had 209 distinct customers.</td></tr>
+      <tr><td>Semi-additive</td><td style="font-weight:400">Some dimensions, usually every one except time</td><td style="font-weight:400">Units on hand, from a month-end stock snapshot</td><td style="font-weight:400">Adding the three month-end snapshots of fiscal Q1 gives 259,965 units. The stock at the end of June was 87,198.</td></tr>
+      <tr><td>Non-additive</td><td style="font-weight:400">No dimension</td><td style="font-weight:400">Distinct customers; any ratio, such as average order value</td><td style="font-weight:400">Monthly active customers of 1,365, 1,331 and 1,343 sum to 4,039. The quarter had 2,181 distinct customers.</td></tr>
     </tbody>
   </table></div>
   <figure class="fig">
@@ -514,12 +514,12 @@ details.note summary{list-style-position:inside}
   <div class="prose">
     <p>An additive measure needs no special treatment. A <button class="kw" data-k="semi">semi-additive measure</button> needs the layer to be told which dimension it must not be summed over and which row to take in its place. In MetricFlow this is the <code>non_additive_dimension</code> setting: it names the time dimension and says whether to take the first or the last value in each period. The layer then filters each period to that one day before it sums across the other dimensions.</p>
     <p>A <button class="kw" data-k="nonadd">non-additive measure</button> must be recomputed from sufficient underlying information. A quarterly distinct count cannot generally be obtained by adding monthly distinct counts because customers may appear in several months. A quarterly ratio uses the summed numerator divided by the summed denominator. Averaging stored ratios works only with appropriate weights and compatible denominators.</p>
-    <p>A monthly aggregate can serve quarterly gross sales by summing three months. Monthly distinct-customer counts cannot generally serve a quarterly distinct count without mergeable state or access to identifiers. Pre-aggregation systems must therefore match the metric’s roll-up semantics, not just its grouping columns.</p>
+    <p>A monthly aggregate can serve quarterly gross sales by summing three months. Monthly distinct-customer counts cannot generally serve a quarterly distinct count without mergeable state or access to identifiers. Pre-aggregation systems must therefore match the metric's roll-up semantics, not just its grouping columns.</p>
   </div>
   <div class="sim" id="sim-add">
     <div class="sim-h"><span class="try">Try it</span><h4>Roll three months up to a quarter</h4></div>
     <div class="sim-b">
-      <p style="margin-top:0">Each measure has a monthly value for April, May and June 2026 in the lab warehouse. Choose a measure, then choose how to produce the figure for the quarter.</p>
+      <p style="margin-top:0">Each measure has a monthly value for April, May and June 2026 in the course warehouse. Choose a measure, then choose how to produce the figure for the quarter.</p>
       <div class="ctrls" id="add-m" role="group" aria-label="Choose a measure"></div>
       <div class="ctrls" id="add-r" role="group" aria-label="Choose a roll-up"></div>
       <div class="g2" style="align-items:start">
@@ -536,7 +536,7 @@ details.note summary{list-style-position:inside}
   <p class="lede">Four situations make a correct-looking query return a wrong total: a join that repeats rows, a relationship that is many-to-many, a dimension whose values change, and a period whose edges are drawn differently by different people.</p>
   <h3>Fan-out and double counting</h3>
   <div class="prose">
-    <p>A <button class="kw" data-k="fanout">fan-out</button> happens when a table is joined to another table that has several matching rows for each of its own. The first table's rows are repeated, and any sum over its columns is inflated. The lab reproduces the case from Module 1. In fiscal Q2 of FY26-27 the warehouse has 276 completed orders. Joined to returns, they become 303 rows, and gross sales rise from 779,900.00 to 878,550.00.</p>
+    <p>A <button class="kw" data-k="fanout">fan-out</button> happens when a table is joined to another table that has several matching rows for each of its own. The first table's rows are repeated, and any sum over its columns is inflated. The lab reproduces the case from Module 1. In fiscal Q2 of FY26-27 the warehouse has 6,255 completed orders. Joined to returns, they become 6,445 rows, and gross sales rise from 22,354,870.00 to 23,054,576.00.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
@@ -581,7 +581,7 @@ FROM fct_orders o
 LEFT JOIN (SELECT order_id, SUM(refund_amount) AS refund_amount
            FROM fct_returns GROUP BY order_id) r ON r.order_id = o.order_id;</pre></div>
   <div class="prose">
-    <p>MetricFlow avoids the illustrated fact-to-fact fan-out by aggregating the measures independently before combining results at a common grain. Looker symmetric aggregates and Cube’s fan-trap handling provide other approaches for supported models. All depend on correct keys and relationships; test uniqueness and inspect the compiled query rather than assuming any join is protected.</p>
+    <p>MetricFlow avoids the illustrated fact-to-fact fan-out by aggregating the measures independently before combining results at a common grain. Looker symmetric aggregates and Cube's fan-trap handling provide other approaches for supported models. All depend on correct keys and relationships; test uniqueness and inspect the compiled query rather than assuming any join is protected.</p>
   </div>
   <div class="sim" id="sim-fan">
     <div class="sim-h"><span class="try">Try it</span><h4>How many returns does it take to inflate an order?</h4></div>
@@ -597,7 +597,7 @@ LEFT JOIN (SELECT order_id, SUM(refund_amount) AS refund_amount
   </div>
   <h3>Many-to-many relationships</h3>
   <div class="prose">
-    <p>An order in the lab can carry more than one promotion, and a promotion applies to many orders. A <button class="kw" data-k="bridge">bridge table</button> holds one row per order and promotion. Sales by promotion, computed through the bridge, count an order with two promotions under both. In the first half of FY26-27 the three promotion lines sum to 1,207,450.00, while the orders that had a promotion were worth 944,800.00.</p>
+    <p>An order in the lab can carry more than one promotion, and a promotion applies to many orders. A <button class="kw" data-k="bridge">bridge table</button> holds one row per order and promotion. Sales by promotion, computed through the bridge, count an order with two promotions under both. In the first half of FY26-27 the three promotion lines sum to 12,700,562.00, while the orders that had a promotion were worth 10,904,116.00.</p>
     <p>Neither figure is wrong by itself. "Sales of orders on which the bank card offer was used" is a legitimate measure, and its lines are not meant to add up. The error is to present them as a breakdown of a total.</p>
     <p>If a breakdown is wanted, the metric needs an allocation rule, such as an equal split between the promotions on an order or a split in proportion to each discount. The rule is a business decision that belongs to the metric's owner. The layer's job is to hold the rule and apply it, and to refuse a grand total across a dimension where no rule has been given. Exercise 3 implements the equal split.</p>
     <p>In MetricFlow the bridge table holds the order as a foreign entity, and a join from the orders model to it would be the primary-to-foreign combination that MetricFlow refuses. To report sales by promotion, the allocation therefore has to be done in a dbt model with one row per order and promotion, and that model becomes a semantic model with its own allocated measure. This follows from the join table in dbt's documentation and was not built in the demonstration.</p>
@@ -609,14 +609,14 @@ LEFT JOIN (SELECT order_id, SUM(refund_amount) AS refund_amount
   <div class="tbl"><table>
     <thead><tr><th>Gross sales, FY26-27 Q1</th><th>Region as it was on the order date</th><th>Region as it is today</th></tr></thead>
     <tbody>
-      <tr><td>South</td><td>372,950.00</td><td>165,750.00</td></tr>
-      <tr><td>West</td><td>179,950.00</td><td>387,150.00</td></tr>
-      <tr><td>North and East together</td><td>519,400.00</td><td>519,400.00</td></tr>
-      <tr><td>All regions</td><td>1,072,300.00</td><td>1,072,300.00</td></tr>
+      <tr><td>South</td><td>5,736,784.00</td><td>5,107,333.00</td></tr>
+      <tr><td>West</td><td>6,092,004.00</td><td>6,721,455.00</td></tr>
+      <tr><td>North and East together</td><td>9,867,102.00</td><td>9,867,102.00</td></tr>
+      <tr><td>All regions</td><td>21,695,890.00</td><td>21,695,890.00</td></tr>
     </tbody>
   </table></div>
   <div class="prose">
-    <p>Both columns add up to the same total and both are right for some purpose. A bonus for the manager who ran the South region in Q1 should use the first. A plan that sets next year's targets for the regions as they now stand should use the second. A metric request therefore has to say which is meant, and a dimension simply called "region" hides the choice. In exercise 4 an analyst's notebook uses the current region where the semantic layer uses the region on the order date, and the two disagree by 207,200.00.</p>
+    <p>Both columns add up to the same total and both are right for some purpose. A bonus for the manager who ran the South region in Q1 should use the first. A plan that sets next year's targets for the regions as they now stand should use the second. A metric request therefore has to say which is meant, and a dimension simply called "region" hides the choice. In exercise 4 an analyst's notebook uses the current region where the semantic layer uses the region on the order date, and the two disagree by 629,451.00.</p>
     <p>The join to a history table is a range join, on the order date falling between the row's start and end dates. If two history rows for one store overlap, the join returns two rows for each order in the overlap and the result is a fan-out. A test that validity periods do not overlap belongs with the source tests in section 3.5.</p>
     <p>MetricFlow supports this kind of dimension directly. Its documentation describes a semantic model built on a history table in which the key is declared as a natural entity and the start and end columns are time dimensions marked with <code>validity_params</code>, <code>is_start</code> and <code>is_end</code>. A metric grouped by a dimension from that model is then joined on the validity period.</p>
     <p>The documentation states two limits: a semantic model built on a history table cannot hold simple metrics of its own, and a request at a coarser grain than the validity dates uses the value that was valid at the start of each period. The demonstration project does the range join in the dbt model instead, as the lab does, and exposes the result as the dimension <code>order__region_on_order_date</code>.</p>
@@ -624,14 +624,14 @@ LEFT JOIN (SELECT order_id, SUM(refund_amount) AS refund_amount
   <h3>Time intelligence</h3>
   <div class="prose">
     <p>Every measure has one time dimension that decides which period a row belongs to. For orders it is the order date and for returns it is the return date. MetricFlow maps each measure's own time dimension to a common one called <code>metric_time</code>, so that a request for net revenue by month puts each order in the month it was placed and each refund in the month it was made. </p>
-    <p>Whether a refund should count against the month of the return or the month of the original order is a definition, and the lab's finance controller has chosen the return date. The sales dashboard in the case study uses the order date, which moves 23,061.25 between quarters.</p>
+    <p>Whether a refund should count against the month of the return or the month of the original order is a definition, and the lab's finance controller has chosen the return date. The sales dashboard in the case study uses the order date, which changes its figure for fiscal Q2 by 80,851.90.</p>
     <p>A layer also needs a calendar. The lab's <code>dim_date</code> table has one row per day with its month, fiscal quarter and fiscal year, and the fiscal year starts on 1 April. MetricFlow calls this table the time spine and lets it carry custom granularities such as a fiscal quarter. Cumulative metrics, period-over-period comparisons and the filling of days with no activity all depend on it.</p>
     <p>Use an explicit interval convention. For timestamps, a quarter ending on 30 September is naturally expressed as start &lt;= timestamp &lt; 1 October, with a stated timezone. The Python lab uses exclusive end boundaries. The source module reports inclusive <code>--end-time</code> behaviour for its MetricFlow version; verify that contract before translating a request between the two.</p>
   </div>
   <div class="sim" id="sim-bound">
     <div class="sim-h"><span class="try">Try it</span><h4>Four ways to write "the quarter that ends on 30 September"</h4></div>
     <div class="sim-b">
-      <p style="margin-top:0">The column <code>order_ts</code> holds a date and time, such as 2026-09-30 14:25:00. The column <code>order_date</code> holds the date only. Choose a filter and see whether the orders placed on 30 September are counted. The figures are gross sales for fiscal Q2 in the lab warehouse.</p>
+      <p style="margin-top:0">The column <code>order_ts</code> holds a date and time, such as 2026-09-30 14:25:00. The column <code>order_date</code> holds the date only. Choose a filter and see whether the orders placed on 30 September are counted. The figures are gross sales for fiscal Q2 in the course warehouse.</p>
       <div class="ctrls" id="bound-f" role="group" aria-label="Choose a filter"></div>
       <div class="out" id="bound-out" aria-live="polite">Choose a filter.</div>
     </div>
@@ -716,17 +716,18 @@ metrics:
   <div class="prose">
     <p>A simple metric is listed under the model whose column it aggregates. Ratio, derived and cumulative metrics are built from other metrics, and one that draws on more than one model, such as <code>net_revenue</code>, which takes gross sales and discounts from orders and refunds from returns, has to go in the top-level <code>metrics</code> list. The demonstration puts all of its ratio, derived and cumulative metrics there. A request is made with the <code>mf</code> command line tool during development, and through the dbt platform's Semantic Layer interfaces in a hosted deployment.</p>
   </div>
-  <div class="code"><div class="hd"><span>Terminal: a MetricFlow query on the lab data, run for this page</span></div><pre>$ mf query --metrics orders,gross_sales,refunds,net_revenue --decimals 2 \
+  <div class="code"><div class="hd"><span>Terminal: a MetricFlow query on the course warehouse data, run for this page</span></div><pre>$ mf query --metrics orders,gross_sales,refunds,net_revenue --decimals 2 \
            --group-by metric_time__fiscal_quarter --order metric_time__fiscal_quarter
 
 metric_time__fiscal_quarter      orders    gross_sales    refunds    net_revenue
 -----------------------------  --------  -------------  ---------  -------------
-FY25-26 Q1                          297         937250   36732.91      859044.59
-FY25-26 Q2                          268         812000   51219.59      724367.91
-FY25-26 Q3                          324         934350   88134.58      805312.92
-FY25-26 Q4                          273         838400   68324.17      721943.33
-FY26-27 Q1                          303        1072300   95054.37      914763.13
-FY26-27 Q2                          276         779900   98809.38      643813.12</pre></div>
+FY25-26 Q1                         6894       26119184  738312.15    24758705.65
+FY25-26 Q2                         6773       25169985  824819.40    23737750.10
+FY25-26 Q3                         6336       24112950  974449.50    22516494.90
+FY25-26 Q4                         5991       22143666  774058.65    20805603.65
+FY26-27 Q1                         6095       21695890  898853.40    20256384.00
+FY26-27 Q2                         6255       22354870  770460.35    21034650.65
+FY26-27 Q3                         2092        7412053  234268.20     6985785.90</pre></div>
   <div class="prose">
     <p>Orders, gross sales and refunds are the figures the Python lab returns in section 3.9. The demonstration holds one definition of net revenue, which is the lab's version 2 applied to every quarter. Its column therefore equals the "version 2 restated" series in section 3.6 to the cent, and differs from the lab's first output, which uses version 1. The two engines were written independently and read two copies of the same data. Adding <code>--explain</code> to the command prints the SQL in place of the result.</p>
   </div>
@@ -799,11 +800,11 @@ FROM (
     <p>A metric can carry a filter, written as a template that names a dimension through its entity. The filter becomes part of the definition, so every consumer gets it. A request can also add its own filter with <code>--where</code>. A derived metric can take an input shifted in time with <code>offset_window</code>, which is how period-over-period comparisons are declared. Both are in the demonstration project.</p>
   </div>
   <div class="code"><div class="hd"><span>A filtered metric and an offset metric in the demonstration project</span><button class="copy">Copy</button></div><pre><span class="c-c"># in the metrics list of sem_orders</span>
-      - name: business_gross_sales
+      - name: loyalty_gross_sales
         type: simple
         agg: sum
         expr: gross_amount
-        filter: "{{ Dimension('order__segment') }} = 'Business'"
+        filter: "{{ Dimension('order__segment') }} = 'Loyalty'"
 
 <span class="c-c"># in the top-level metrics list</span>
   - name: gross_sales_change_on_prior_month
@@ -814,24 +815,24 @@ FROM (
       - name: gross_sales
         offset_window: 1 month
         alias: prior_month</pre></div>
-  <div class="code"><div class="hd"><span>Terminal: both metrics for April to June 2026, run for this page (column headings shortened)</span></div><pre>$ mf query --metrics gross_sales,business_gross_sales,gross_sales_change_on_prior_month \
+  <div class="code"><div class="hd"><span>Terminal: both metrics for April to June 2026, run for this page (column headings shortened)</span></div><pre>$ mf query --metrics gross_sales,loyalty_gross_sales,gross_sales_change_on_prior_month \
            --group-by metric_time__month --start-time 2026-04-01 --end-time 2026-06-30 --order metric_time__month
 
-metric_time__month | gross_sales | business_gross_sales | change_on_prior_month
-2026-04-01 | 326600 | 27500 | 21750
-2026-05-01 | 317850 | 80700 | -8750
-2026-06-01 | 427850 | 103600 | 110000</pre></div>
+metric_time__month | gross_sales | loyalty_gross_sales | change_on_prior_month
+2026-04-01 | 7271741 | 5219913 | 12743
+2026-05-01 | 7111400 | 5192688 | -160341
+2026-06-01 | 7312749 | 5234755 | 201349</pre></div>
   <div class="prose">
     <p>Four subjects are left out of this module. Conversion metrics and saved queries are not used by the programme. The hosted interfaces of the dbt platform, through which BI tools query the Semantic Layer, are listed in the course design as demonstrated and not required. And MetricFlow's validation of a semantic model, run with <code>mf validate-configs</code>, is shown in the demonstration and not discussed further.</p>
   </div>
   <div class="note">
     <h5><span class="ic">i</span>Four things met while building the demonstration</h5>
-    <p>The source module reports four observations with dbt Core 1.12.7 and MetricFlow 0.213.0: custom <code>fiscal_year</code> was rejected for <code>grain_to_date</code>; a cumulative metric over derived <code>net_revenue</code> failed at query time; <code>period_agg: last</code> was needed for month-end running totals; and <code>--end-time</code> was inclusive. These are reported observations, not rerun results from this revision. Confirm them with the supplied demonstration project before teaching the commands.</p>
+    <p>The source module reports four observations with dbt Core 1.12.7 and MetricFlow 0.213.0: custom <code>fiscal_year</code> was rejected for <code>grain_to_date</code>; a cumulative metric over derived <code>net_revenue</code> failed at query time; <code>period_agg: last</code> was needed for month-end running totals; and <code>--end-time</code> was inclusive. The first, the second and the fourth were confirmed again on 8 December 2026 with the same versions, on the course warehouse data. The third was not retested. Confirm them with the supplied demonstration project before teaching the commands.</p>
   </div>
   <div class="note">
     <h5><span class="ic">i</span>An interchange format for semantic models</h5>
     <p>After a build, dbt Core 1.12.7 wrote a file named <code>osi_document.json</code> beside its semantic manifest. Open Semantic Interchange is a vendor-neutral format for exchanging metric and dimension definitions between tools. It was announced in September 2025 by a group that included Snowflake, Salesforce and dbt Labs, and in mid-2026 it entered the Apache Incubator under the name Apache Ossie. </p>
-    <p>Treat interchange as an interface to test. The source module reports that the cumulative window was omitted from its exported document. Compare identifiers, formulas, filters, joins, time logic and access rules after an export and import; a successful parse does not establish equivalent results. Check the specification’s release status directly before relying on a particular version.</p>
+    <p>Treat interchange as an interface to test. The source module reports that the cumulative window was omitted from its exported document. Compare identifiers, formulas, filters, joins, time logic and access rules after an export and import; a successful parse does not establish equivalent results. Check the specification's release status directly before relying on a particular version.</p>
   </div>
   <h3>Cube</h3>
   <div class="prose">
@@ -891,7 +892,7 @@ metric_time__month | gross_sales | business_gross_sales | change_on_prior_month
   <div class="sec-head"><span class="sec-num">3.5</span><h2 id="governs-h">What a semantic layer governs and what it cannot guarantee</h2></div>
   <p class="lede">A correctly configured semantic layer applies declared metric logic consistently. It does not establish that the source rows are complete, unique, current or accurate.</p>
   <div class="prose">
-    <p>The lab warehouse has a planted fault. The return file for 17 to 21 August 2026 was loaded twice, so five returns exist as two identical rows each. The semantic layer reports refunds of 98,809.38 for fiscal Q2. With each return counted once the figure is 86,701.88. The layer did what its definition says: it summed the refund amounts dated in the quarter. Every consumer gets the same wrong number, and it carries a certified label.</p>
+    <p>The lab has a planted fault. The return file for 17 to 21 August 2026 was loaded twice, so 29 returns exist as two identical rows each. The semantic layer reports refunds of 770,460.35 for fiscal Q2. With each return counted once the figure is 757,244.05. The layer did what its definition says: it summed the refund amounts dated in the quarter. Every consumer gets the same wrong number, and it carries a certified label.</p>
     <p>This is the boundary the reference architecture draws between technical authority and data quality assurance. The layer governs interpretation, meaning which rows and columns a metric refers to, and computation, meaning how they are aggregated, joined and placed in time. Source-data correctness needs a separate control that runs before the layer is queried.</p>
   </div>
   <figure class="fig">
@@ -928,9 +929,9 @@ metric_time__month | gross_sales | business_gross_sales | change_on_prior_month
   <div class="tbl"><table>
     <thead><tr><th>Test</th><th>What it asserts</th><th>What it catches in the lab</th></tr></thead>
     <tbody>
-      <tr><td>Uniqueness and presence</td><td style="font-weight:400">The key that defines the grain is never repeated and never empty.</td><td style="font-weight:400"><code>return_id</code> is repeated for five returns, which reveals the double load.</td></tr>
+      <tr><td>Uniqueness and presence</td><td style="font-weight:400">The key that defines the grain is never repeated and never empty.</td><td style="font-weight:400"><code>return_id</code> is repeated for 29 returns, which reveals the double load.</td></tr>
       <tr><td>Relationships</td><td style="font-weight:400">Every foreign key points to a row that exists.</td><td style="font-weight:400">A return for an order that is not in <code>fct_orders</code>. The lab has none.</td></tr>
-      <tr><td>Ranges and business rules</td><td style="font-weight:400">Values fall within what the business allows.</td><td style="font-weight:400">Three orders whose refunds exceed what the customer paid, a side effect of the double load.</td></tr>
+      <tr><td>Ranges and business rules</td><td style="font-weight:400">Values fall within what the business allows.</td><td style="font-weight:400">Nine orders whose refunds exceed what the customer paid, a side effect of the double load.</td></tr>
       <tr><td>Reconciliation</td><td style="font-weight:400">A total in the warehouse equals the same total in the source system or in a control report.</td><td style="font-weight:400">Refunds in the warehouse against refunds in the ERP for the same days.</td></tr>
       <tr><td>Freshness</td><td style="font-weight:400">The table was loaded when it was expected to be.</td><td style="font-weight:400">A month-end figure computed before the last day's returns arrived.</td></tr>
     </tbody>
@@ -941,7 +942,7 @@ metric_time__month | gross_sales | business_gross_sales | change_on_prior_month
   </div>
   <div class="note warn">
     <h5><span class="ic">!</span>A consistent wrong number is harder to notice</h5>
-    <p>Agreement between consumers confirms that they are using compatible requests and definitions. It does not validate their shared inputs. In this case every consumer repeats 12,107.50 of duplicate refunds, so the source uniqueness test must run independently and affect the metric’s certification status.</p>
+    <p>Agreement between consumers confirms that they are using compatible requests and definitions. It does not validate their shared inputs. In this case every consumer repeats 13,216.30 of duplicate refunds, so the source uniqueness test must run independently and affect the metric's certification status.</p>
   </div>
   <div class="sim" id="sim-catch">
     <div class="sim-h"><span class="try">Try it</span><h4>Which control deals with it?</h4></div>
@@ -987,22 +988,22 @@ metric_time__month | gross_sales | business_gross_sales | change_on_prior_month
   <h3>Effective-dated definitions and restatement</h3>
   <div class="prose">
     <p>Module 1 showed finance's month-end workbook deducting returns, discounts and tax, and Module 2 recorded that definition as GT-0120. The metric that was first built in the layer implemented only part of it: gross sales less refunds, with the discount adjustment still made in the workbook. Dashboards, the board pack and bonus reports took the layer's figure, and only the statutory accounts took the workbook's.</p>
-    <p>From 1 July 2026, the lab’s controller requires discounts to be deducted in the layer. Version 1 is gross sales less refunds; version 2 is gross sales less discounts less refunds. Keep version 1 available and record version 2 with an <button class="kw" data-k="effdate">effective date</button>. The lab assumes these gross amounts exclude tax; the broader month-end workbook also handles tax and currency conversion. Version 2 therefore demonstrates the discount change, not the whole statutory-accounting process.</p>
+    <p>From 1 July 2026, the lab's controller requires discounts to be deducted in the layer. Version 1 is gross sales less refunds; version 2 is gross sales less discounts less refunds. Keep version 1 available and record version 2 with an <button class="kw" data-k="effdate">effective date</button>. The lab assumes these gross amounts exclude tax; the broader month-end workbook also handles tax and currency conversion. Version 2 therefore demonstrates the discount change, not the whole statutory-accounting process.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>Fiscal quarter</th><th>Version 1 throughout</th><th>Effective-dated</th><th>Version 2 restated</th></tr></thead>
     <tbody>
-      <tr><td>FY25-26 Q3</td><td>846,215.42</td><td>846,215.42</td><td>805,312.92</td></tr>
-      <tr><td>FY25-26 Q4</td><td>770,075.83</td><td>770,075.83</td><td>721,943.33</td></tr>
-      <tr><td>FY26-27 Q1</td><td>977,245.63</td><td>977,245.63</td><td>914,763.13</td></tr>
-      <tr><td>FY26-27 Q2</td><td>681,090.62</td><td>643,813.12</td><td>643,813.12</td></tr>
-      <tr><td>Change from Q1 to Q2</td><td>-30.3%</td><td>-34.1%</td><td>-29.6%</td></tr>
+      <tr><td>FY25-26 Q3</td><td>23,138,500.50</td><td>23,138,500.50</td><td>22,516,494.90</td></tr>
+      <tr><td>FY25-26 Q4</td><td>21,369,607.35</td><td>21,369,607.35</td><td>20,805,603.65</td></tr>
+      <tr><td>FY26-27 Q1</td><td>20,797,036.60</td><td>20,797,036.60</td><td>20,256,384.00</td></tr>
+      <tr><td>FY26-27 Q2</td><td>21,584,409.65</td><td>21,034,650.65</td><td>21,034,650.65</td></tr>
+      <tr><td>Change from Q1 to Q2</td><td>+3.8%</td><td>+1.1%</td><td>+3.8%</td></tr>
     </tbody>
   </table></div>
   <div class="prose">
-    <p>The effective-dated series uses version 1 through June and version 2 from July. It represents the lab’s definition policy over time, but reproduces a published report only if its data snapshot and other settings are also retained. Its Q1-to-Q2 fall of 34.1 percent includes the definition change. Restating both quarters under version 2 gives a comparable fall of 29.6 percent.</p>
-    <p><button class="kw" data-k="restate">Restatement</button> has a cost. Every figure for an earlier quarter now exists in two versions, and someone who compares a new chart with an old slide will see a difference of about 48,000 for Q4 and ask which is right. A restatement note answers that in advance. It states what changed, from when, why, how far back history was restated, how large the effect is and how long the old version remains available. Exercise 5 produces one.</p>
-    <p>MetricFlow defines a metric by name in the project configuration. A safe breaking change publishes a new name, such as <code>net_revenue_v2</code>, and deprecates the old one. Replacing the definition under one name requires a change log and a way to deploy historical code and data for replay. The Python lab’s in-metric version list is a teaching implementation; it is not a native MetricFlow or Cube version-selection interface.</p>
+    <p>The effective-dated series uses version 1 through June and version 2 from July. It represents the lab's definition policy over time, but reproduces a published report only if its data snapshot and other settings are also retained. Its Q1-to-Q2 rise of 1.1 percent includes the definition change. Restating both quarters under version 2 gives a comparable rise of 3.8 percent.</p>
+    <p><button class="kw" data-k="restate">Restatement</button> has a cost. Every figure for an earlier quarter now exists in two versions, and someone who compares a new chart with an old slide will see a difference of about 564,000 for Q4 and ask which is right. A restatement note answers that in advance. It states what changed, from when, why, how far back history was restated, how large the effect is and how long the old version remains available. Exercise 5 produces one.</p>
+    <p>MetricFlow defines a metric by name in the project configuration. A safe breaking change publishes a new name, such as <code>net_revenue_v2</code>, and deprecates the old one. Replacing the definition under one name requires a change log and a way to deploy historical code and data for replay. The Python lab's in-metric version list is a teaching implementation; it is not a native MetricFlow or Cube version-selection interface.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
@@ -1026,7 +1027,7 @@ metric_time__month | gross_sales | business_gross_sales | change_on_prior_month
   <div class="sim" id="sim-ver">
     <div class="sim-h"><span class="try">Try it</span><h4>Which series does each audience need?</h4></div>
     <div class="sim-b">
-      <p style="margin-top:0">Choose a request. The figures are net revenue from the lab warehouse.</p>
+      <p style="margin-top:0">Choose a request. The figures are net revenue from the course warehouse.</p>
       <div class="ctrls" id="ver-q" role="group" aria-label="Choose a request"></div>
       <div class="out" id="ver-out" aria-live="polite">Choose a request.</div>
     </div>
@@ -1042,10 +1043,10 @@ metric_time__month | gross_sales | business_gross_sales | change_on_prior_month
   <div class="tbl"><table>
     <thead><tr><th>Held constant</th><th>What it means</th><th>How a consumer drifts</th><th>Size of the difference in exercise 4</th></tr></thead>
     <tbody>
-      <tr><td>Filter</td><td style="font-weight:400">The same rows are in scope: the same statuses, regions and segments, with the same meaning.</td><td style="font-weight:400">The notebook filters on the store's current region where the layer uses the region on the order date.</td><td>-207,200.00</td></tr>
-      <tr><td>Time boundary</td><td style="font-weight:400">The same start and end, the same calendar, the same time zone and the same rule for the last day.</td><td style="font-weight:400">The BI report compares a timestamp with the text '2026-09-30' and loses the last day of the quarter.</td><td>-7,800.00</td></tr>
-      <tr><td>Security context</td><td style="font-weight:400">The request runs as the same user, with that user's entitlements.</td><td style="font-weight:400">The notebook reads every store for a user who is entitled to one.</td><td>+906,550.00</td></tr>
-      <tr><td>Aggregation</td><td style="font-weight:400">The same roll-up from detail to the requested grain.</td><td style="font-weight:400">The BI report averages six store averages to get average order value.</td><td>+23.42</td></tr>
+      <tr><td>Filter</td><td style="font-weight:400">The same rows are in scope: the same statuses, regions and segments, with the same meaning.</td><td style="font-weight:400">The notebook filters on the store's current region where the layer uses the region on the order date.</td><td>-629,451.00</td></tr>
+      <tr><td>Time boundary</td><td style="font-weight:400">The same start and end, the same calendar, the same time zone and the same rule for the last day.</td><td style="font-weight:400">The BI report compares a timestamp with the text '2026-09-30' and loses the last day of the quarter.</td><td>-205,895.00</td></tr>
+      <tr><td>Security context</td><td style="font-weight:400">The request runs as the same user, with that user's entitlements.</td><td style="font-weight:400">The notebook reads every store for a user who is entitled to one.</td><td>+21,040,797.00</td></tr>
+      <tr><td>Aggregation</td><td style="font-weight:400">The same roll-up from detail to the requested grain.</td><td style="font-weight:400">The BI report averages 24 store averages to get average order value.</td><td>+3.95</td></tr>
     </tbody>
   </table></div>
   <figure class="fig">
@@ -1065,12 +1066,12 @@ metric_time__month | gross_sales | business_gross_sales | change_on_prior_month
       <path d="M610 80 L676 122" class="ln" marker-end="url(#ah)"/><path d="M610 135 H676" class="ln" marker-end="url(#ah)"/><path d="M610 190 L676 148" class="ln" marker-end="url(#ah)"/>
       <rect x="680" y="70" width="400" height="130" rx="16" class="drv"/>
       <text x="698" y="102" class="t">Compare</text>
-      <text x="698" y="130" class="tm">372,950.00 / 165,750.00 / 372,950.00</text>
+      <text x="698" y="130" class="tm">5,615,695.00 / 5,107,333.00 / 5,736,784.00</text>
       <text x="698" y="156" class="tm">tolerance zero for a deterministic metric</text>
-      <text x="698" y="184" class="lab ink-pol">FAIL: the notebook differs</text>
+      <text x="698" y="184" class="lab ink-pol">FAIL: the BI report and the notebook differ</text>
     </svg>
     </div>
-    <figcaption><b>Figure 3.8.</b> One test case sent through three consumers. The figures are case D of exercise 4 before the notebook is fixed.</figcaption>
+    <figcaption><b>Figure 3.8.</b> One test case sent through three consumers. The figures are case D of exercise 4 before the BI report and the notebook are fixed.</figcaption>
   </figure>
   <h3>Designing the test</h3>
   <div class="prose">
@@ -1087,47 +1088,47 @@ metric_time__month | gross_sales | business_gross_sales | change_on_prior_month
 
 <section class="sec" id="case" aria-labelledby="case-h">
   <div class="sec-head"><span class="sec-num">3.8</span><h2 id="case-h">Case study: finance revenue reconciliation across three reports</h2></div>
-  <p class="lede">The retailer from Module 1 closes fiscal Q2 of FY26-27. Three reports show net revenue for the quarter and no two agree. The company and its figures are fictional and were written for this course. Every figure can be reproduced from the lab warehouse with <code>python case_reconciliation.py</code>.</p>
+  <p class="lede">Veltra Retail, the retailer from Module 1, closes fiscal Q2 of FY26-27. Three reports show net revenue for the quarter and no two agree. The company and its figures are fictional and were written for this course. Every figure can be reproduced from the course warehouse with <code>python case_reconciliation.py</code>.</p>
   <div class="prose">
     <p>The finance controller has four days before she signs the investor presentation. The head of sales operations has already quoted the dashboard figure to the regional managers. The e-commerce lead sends a weekly export to the leadership team, and this week's export gives a third figure.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>Report</th><th>Owner</th><th>Net revenue, FY26-27 Q2</th><th>How it is built</th></tr></thead>
     <tbody>
-      <tr><td>Finance month-end pack</td><td style="font-weight:400">Finance controller</td><td>643,813.12</td><td style="font-weight:400">The semantic layer's <code>net_revenue</code>, version 2: gross sales less discounts less refunds, with refunds dated by return date</td></tr>
-      <tr><td>Sales dashboard</td><td style="font-weight:400">Head of sales operations</td><td>802,801.87</td><td style="font-weight:400">SQL saved in the BI tool two years ago, older than the Metabase measure in Module 1: orders joined to returns, refunds dated by order date, discounts not deducted</td></tr>
-      <tr><td>E-commerce weekly export</td><td style="font-weight:400">E-commerce lead</td><td>769,213.37</td><td style="font-weight:400">A scheduled query: the amount charged to the customer including tax, less refunds, filtered on the order timestamp up to '2026-09-30'</td></tr>
+      <tr><td>Finance month-end pack</td><td style="font-weight:400">Finance controller</td><td>21,034,650.65</td><td style="font-weight:400">The semantic layer's <code>net_revenue</code>, version 2: gross sales less discounts less refunds, with refunds dated by return date</td></tr>
+      <tr><td>Sales dashboard</td><td style="font-weight:400">Head of sales operations</td><td>22,364,967.55</td><td style="font-weight:400">SQL saved in the BI tool two years ago: orders joined to returns, refunds dated by order date, discounts not deducted</td></tr>
+      <tr><td>E-commerce weekly export</td><td style="font-weight:400">E-commerce lead</td><td>21,914,742.87</td><td style="font-weight:400">A scheduled query: the amount charged to the customer including tax, less refunds, filtered on the order timestamp up to '2026-09-30'</td></tr>
     </tbody>
   </table></div>
   <div class="prose">
-    <p>The spread between the highest and the lowest figure is 158,988.75, about a quarter of the governed figure. A data engineer is asked to explain it, and works from each report towards the governed definition one difference at a time.</p>
+    <p>The spread between the highest and the lowest figure is 1,330,316.90, about 6 percent of the governed figure. A data engineer is asked to explain it, and works from each report towards the governed definition one difference at a time.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
-    <svg viewBox="0 0 1100 380" role="img" aria-label="Two reconciliations to the governed figure of 643,813.12. From the sales dashboard at 802,801.87: remove 98,650.00 of repeated order rows, move 23,061.25 of refunds to the quarter of the return, and deduct 37,277.50 of discounts. From the e-commerce export at 769,213.37: add back 8,271.80 for 30 September and remove 133,672.05 of tax.">
+    <svg viewBox="0 0 1100 380" role="img" aria-label="Two reconciliations to the governed figure of 21,034,650.65. From the sales dashboard at 22,364,967.55: remove 699,706.00 of repeated order rows, move 80,851.90 of refunds to the quarter of the return, and deduct 549,759.00 of discounts. From the e-commerce export at 21,914,742.87: add back 210,166.89 for 30 September and remove 1,090,259.11 of tax.">
       <rect x="20" y="20" width="300" height="70" rx="14" class="bx2"/>
-      <text x="38" y="48" class="lab">Sales dashboard</text><text x="38" y="74" class="t">802,801.87</text>
-      <rect x="20" y="110" width="300" height="56" rx="12" class="pol"/><text x="38" y="134" class="tm">order rows repeated by the join</text><text x="38" y="156" class="lab ink-pol">-98,650.00 (granularity)</text>
-      <rect x="20" y="176" width="300" height="56" rx="12" class="pol"/><text x="38" y="200" class="tm">refunds dated by order date</text><text x="38" y="222" class="lab ink-pol">-23,061.25 (temporal)</text>
-      <rect x="20" y="242" width="300" height="56" rx="12" class="pol"/><text x="38" y="266" class="tm">discounts not deducted</text><text x="38" y="288" class="lab ink-pol">-37,277.50 (terminological)</text>
+      <text x="38" y="48" class="lab">Sales dashboard</text><text x="38" y="74" class="t">22,364,967.55</text>
+      <rect x="20" y="110" width="300" height="56" rx="12" class="pol"/><text x="38" y="134" class="tm">order rows repeated by the join</text><text x="38" y="156" class="lab ink-pol">-699,706.00 (granularity)</text>
+      <rect x="20" y="176" width="300" height="56" rx="12" class="pol"/><text x="38" y="200" class="tm">refunds dated by order date</text><text x="38" y="222" class="lab ink-pol">-80,851.90 (temporal)</text>
+      <rect x="20" y="242" width="300" height="56" rx="12" class="pol"/><text x="38" y="266" class="tm">discounts not deducted</text><text x="38" y="288" class="lab ink-pol">-549,759.00 (terminological)</text>
       <path d="M320 55 H366" class="ln"/><path d="M366 55 V338" class="ln"/><path d="M366 338 H396" class="ln" marker-end="url(#ah)"/>
       <rect x="400" y="300" width="300" height="70" rx="14" class="tech"/>
-      <text x="418" y="328" class="lab ink-tech">Governed figure</text><text x="418" y="354" class="t">643,813.12</text>
+      <text x="418" y="328" class="lab ink-tech">Governed figure</text><text x="418" y="354" class="t">21,034,650.65</text>
       <rect x="780" y="20" width="300" height="70" rx="14" class="bx2"/>
-      <text x="798" y="48" class="lab">E-commerce weekly export</text><text x="798" y="74" class="t">769,213.37</text>
-      <rect x="780" y="110" width="300" height="56" rx="12" class="pol"/><text x="798" y="134" class="tm">30 September dropped by the filter</text><text x="798" y="156" class="lab ink-pol">+8,271.80 (temporal)</text>
-      <rect x="780" y="176" width="300" height="56" rx="12" class="pol"/><text x="798" y="200" class="tm">tax counted as revenue</text><text x="798" y="222" class="lab ink-pol">-133,672.05 (terminological)</text>
+      <text x="798" y="48" class="lab">E-commerce weekly export</text><text x="798" y="74" class="t">21,914,742.87</text>
+      <rect x="780" y="110" width="300" height="56" rx="12" class="pol"/><text x="798" y="134" class="tm">30 September dropped by the filter</text><text x="798" y="156" class="lab ink-pol">+210,166.89 (temporal)</text>
+      <rect x="780" y="176" width="300" height="56" rx="12" class="pol"/><text x="798" y="200" class="tm">tax counted as revenue</text><text x="798" y="222" class="lab ink-pol">-1,090,259.11 (terminological)</text>
       <path d="M780 55 H734" class="ln"/><path d="M734 55 V338" class="ln"/><path d="M734 338 H704" class="ln" marker-end="url(#ah)"/>
       <text x="550" y="150" text-anchor="middle" class="ts">Finance month-end pack</text>
-      <text x="550" y="174" text-anchor="middle" class="ts">already shows 643,813.12</text>
+      <text x="550" y="174" text-anchor="middle" class="ts">already shows 21,034,650.65</text>
       <path d="M550 186 V296" class="ln-tech dash" marker-end="url(#ah-tech)"/>
     </svg>
     </div>
     <figcaption><b>Figure 3.9.</b> The two reconciliations. Each step is labelled with the kind of inconsistency from Module 1 that it corrects.</figcaption>
   </figure>
   <div class="prose">
-    <p>Five differences account for the whole gap. The largest in the sales dashboard is the fan-out of section 3.3: 27 extra order rows worth 98,650.00. Five of those rows, worth 24,750.00, exist only because of the duplicate load described below. The largest in the export is a difference of definition: it reports the amount charged, which includes 133,672.05 of tax that the company collects and passes on. None of the three queries failed, and each owner had a reason for the way their report was written.</p>
-    <p>The engineer then runs the source tests, and the reconciliation gains a sixth line. The uniqueness test on the returns table fails: the return file for 17 to 21 August was loaded twice. Refunds for the quarter are overstated by 12,107.50, so the governed figure on the data as loaded is too low, and the figure with each return counted once is 655,920.62. The finance pack, the only report built on the semantic layer, was wrong too. It applied the governed definition to a table that had been loaded twice.</p>
+    <p>Five differences account for the whole gap. The largest in the sales dashboard is the fan-out of section 3.3: 190 extra order rows worth 699,706.00. Twenty-nine of those rows, worth 45,539.00, exist only because of the duplicate load described below. The largest in the export is a difference of definition: it reports the amount charged, which includes 1,090,259.11 of tax that the company collects and passes on. None of the three queries failed, and each owner had a reason for the way their report was written.</p>
+    <p>The engineer then runs the source tests, and the reconciliation gains a sixth line. The uniqueness test on the returns table fails: the return file for 17 to 21 August was loaded twice. Refunds for the quarter are overstated by 13,216.30, so the governed figure on the data as loaded is too low, and the figure with each return counted once is 21,047,866.95. The finance pack, the only report built on the semantic layer, was wrong too. It applied the governed definition to a table that had been loaded twice.</p>
   </div>
   <h3>Questions for discussion</h3>
   <div class="prose">
@@ -1144,21 +1145,21 @@ metric_time__month | gross_sales | business_gross_sales | change_on_prior_month
     <summary style="font-weight:700;cursor:pointer">Points to draw out</summary>
     <p>The controller needs the corrected load and a rerun of the source tests first, then the governed figure, then a short statement of why the other two reports differ, since the dashboard figure is already in circulation. The sales figure combines one error, the fan-out, with two choices that differ from finance's definition. </p>
     <p>After the fan-out is fixed it could survive as a separately named metric, such as gross sales less refunds by order date, if sales operations has a use for it and will own it. It cannot keep the name net revenue. </p>
-    <p>Using the configured layer would prevent the case’s modelled join, date-boundary and definition differences, provided every consumer submits the same request and access context. It would still sum the duplicate return rows. Run uniqueness checks after each load and flag or withhold dependent metrics when a check fails; reconcile with source totals on a separate schedule.</p>
+    <p>Using the configured layer would prevent the case's modelled join, date-boundary and definition differences, provided every consumer submits the same request and access context. It would still sum the duplicate return rows. Run uniqueness checks after each load and flag or withhold dependent metrics when a check fails; reconcile with source totals on a separate schedule.</p>
   </details>
 </section>
 
 <section class="sec" id="handson" aria-labelledby="handson-h">
   <div class="sec-head"><span class="sec-num">3.9</span><h2 id="handson-h">Hands-on</h2></div>
-  <p class="lede">Six exercises in Python, done in pairs, and an optional seventh in dbt and MetricFlow. You need Python 3.13 and VS Code and nothing else. The lab uses only the Python standard library, and its warehouse is a SQLite file that Python creates on your machine. For the six exercises there is no dbt, MetricFlow, Cube, BI tool, database server, package to install or API key. Exercise 7 is the only one that installs anything.</p>
+  <p class="lede">Six exercises in Python, done in pairs, and an optional seventh in dbt and MetricFlow. You need Python 3.11 or later, VS Code and Docker Desktop with the course warehouse running. The lab uses only the Python standard library and sends its SQL to the warehouse through Docker. For the six exercises there is no dbt, MetricFlow, Cube, BI tool, package to install or API key. Exercise 7 is the only one that installs anything.</p>
   <div class="prose">
-    <p>The course design builds this lab on MetricFlow, Metabase and a notebook. This version replaces them with a small semantic layer, <code>semantic_layer.py</code>, of about 200 lines. It reads metric definitions from <code>semantic_model.json</code>, compiles one SQL query per measure at that measure's own grain, and combines the results, which is the approach Figure 3.5 shows for MetricFlow. You read it and do not change it. The BI report, the notebook and the API in exercise 4 are three Python files that stand in for those tools. The facilitator's MetricFlow project returns the same figures from the same data, as section 3.4 shows.</p>
+    <p>The course design builds this lab on MetricFlow, Metabase and a notebook. This version replaces them with a small semantic layer, <code>semantic_layer.py</code>, of about 300 lines. It reads metric definitions from <code>semantic_model.json</code>, compiles one SQL query per measure at that measure's own grain, and combines the results, which is the approach Figure 3.5 shows for MetricFlow. You read it and do not change it. The BI report, the notebook and the API in exercise 4 are three Python files that stand in for those tools. The facilitator's MetricFlow project returns the same figures from the same data, as section 3.4 shows.</p>
     <p>Three other things differ from the course design. The fan-out is fixed in SQL, because the lab's layer cannot produce it in the first place. You write the fan-out test, and the three source tests are written for you. And you define three of the ten metrics, where the course design has participants define all ten.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>Exercise</th><th>File</th><th>What you write</th><th>What you produce</th><th>Time</th></tr></thead>
     <tbody>
-      <tr><td>Setup</td><td style="font-weight:400"><code>setup_warehouse.py</code></td><td style="font-weight:400">Nothing</td><td style="font-weight:400">The lab warehouse <code>metrics.db</code></td><td>5 min</td></tr>
+      <tr><td>Setup</td><td style="font-weight:400"><code>setup_warehouse.py</code></td><td style="font-weight:400">Nothing</td><td style="font-weight:400">The schema <code>m03</code> in the course warehouse</td><td>5 min</td></tr>
       <tr><td>1. Reproduce and fix the fan-out</td><td style="font-weight:400"><code>lab1_fanout.py</code></td><td style="font-weight:400">One SQL query and one test</td><td style="font-weight:400">The inflated figure, the fixed figure and tests that catch the join and a source fault</td><td>12 min</td></tr>
       <tr><td>2. Define three metrics</td><td style="font-weight:400"><code>semantic_model.json</code></td><td style="font-weight:400">A ratio, a cumulative metric and a semi-additive balance</td><td style="font-weight:400">Ten metrics, three of them new, that return the expected values</td><td>14 min</td></tr>
       <tr><td>3. Changing regions and promotions</td><td style="font-weight:400"><code>lab3_scd_bridge.py</code></td><td style="font-weight:400">One SQL query</td><td style="font-weight:400">Sales by region two ways, and sales by promotion without double counting</td><td>10 min, self-study</td></tr>
@@ -1173,57 +1174,59 @@ metric_time__month | gross_sales | business_gross_sales | change_on_prior_month
   </div>
   <h3>Setup</h3>
   <ol class="steps">
-    <li><span class="k">1</span><div><h4>Open the folder</h4><p>The facilitator gives you the folder <code>module-03-lab</code>. In VS Code choose File, then Open Folder, and select it.</p></div></li>
-    <li><span class="k">2</span><div><h4>Open a terminal and check Python</h4><p>Choose Terminal, then New Terminal. Run <code>python --version</code> and confirm that it prints 3.13. On macOS or Linux use <code>python3</code> if <code>python</code> is not found. On Windows <code>py</code> also works.</p></div></li>
-    <li><span class="k">3</span><div><h4>Build the warehouse</h4><p>Run <code>python setup_warehouse.py</code>. The data is generated from a fixed seed, so every pair gets the same rows. It covers 1 April 2025 to 30 September 2026, and the fiscal year starts on 1 April.</p></div></li>
-    <li><span class="k">4</span><div><h4>Ask the layer a question</h4><p>Run <code>python semantic_layer.py</code>. It requests five metrics by fiscal quarter and prints the result.</p></div></li>
+    <li><span class="k">1</span><div><h4>Open the folder</h4><p>The lab is the folder <code>module-03-lab</code> in the course repository, and the warehouse is the folder <code>warehouse</code> next to it. In VS Code choose File, then Open Folder, and select <code>module-03-lab</code>.</p></div></li>
+    <li><span class="k">2</span><div><h4>Open a terminal and check Python</h4><p>Choose Terminal, then New Terminal. Run <code>python --version</code> and confirm that it prints 3.11 or later. On macOS or Linux use <code>python3</code> if <code>python</code> is not found. On Windows <code>py</code> also works.</p></div></li>
+    <li><span class="k">3</span><div><h4>Start the warehouse</h4><p>Start Docker Desktop and wait until it reports that it is running. If the warehouse is not running yet, open a second terminal in the repository's <code>warehouse</code> folder and run <code>docker compose up -d --build</code>, then <code>python check_warehouse.py</code>, which should end with <code>70 of 70 checks pass.</code> (63 of 63 before version 1.1.0) If you started a version older than 1.0.1, run <code>python reset_warehouse.py</code> there once instead.</p></div></li>
+    <li><span class="k">4</span><div><h4>Create this module's views</h4><p>Back in the lab folder, run <code>python setup_warehouse.py</code>. It creates the schema <code>m03</code> in the warehouse with the star schema this module uses, as views over the warehouse tables, and prints their row counts. The data covers 1 April 2025 to 31 October 2026, the fiscal year starts on 1 April, and today in every lab is 1 November 2026.</p></div></li>
+    <li><span class="k">5</span><div><h4>Ask the layer a question</h4><p>Run <code>python semantic_layer.py</code>. It requests five metrics by fiscal quarter and prints the result.</p></div></li>
   </ol>
-  <div class="code"><div class="hd"><span>Terminal: expected output of setup_warehouse.py</span></div><pre>dim_date 548 rows
-dim_store 6 rows
-dim_store_history 7 rows
-dim_customer 400 rows
-fct_orders 1800 rows
-fct_returns 486 rows
-bridge_order_promotion 1239 rows
-fct_inventory_snapshot 8784 rows
-user_store_access 9 rows
-Created metrics.db. Fiscal year starts on 1 April. Store S03 moved from South to West on 2026-07-01.</pre></div>
+  <div class="code"><div class="hd"><span>Terminal: expected output of setup_warehouse.py</span></div><pre>m03.dim_date                     579 rows
+m03.dim_store                     24 rows
+m03.dim_store_history             25 rows
+m03.dim_customer               3,065 rows
+m03.dim_promotion                  3 rows
+m03.fct_orders                42,555 rows
+m03.fct_returns                3,846 rows
+m03.bridge_order_promotion    12,093 rows
+m03.fct_inventory_snapshot    18,240 rows
+m03.user_store_access             27 rows
+Created schema m03 in the course warehouse (data version 1.0.1). Data runs from 2025-04-01 to 2026-10-31.</pre></div>
   <div class="code"><div class="hd"><span>Terminal: expected output of semantic_layer.py</span></div><pre>All stores, by fiscal quarter
- fiscal_quarter orders gross_sales refunds net_revenue return_rate
- FY25-26 Q1 297 937,250.00 36,732.91 900,517.09 0.0392
- FY25-26 Q2 268 812,000.00 51,219.59 760,780.41 0.0631
- FY25-26 Q3 324 934,350.00 88,134.58 846,215.42 0.0943
- FY25-26 Q4 273 838,400.00 68,324.17 770,075.83 0.0815
- FY26-27 Q1 303 1,072,300.00 95,054.37 977,245.63 0.0886
- FY26-27 Q2 276 779,900.00 98,809.38 681,090.62 0.1267</pre></div>
+  fiscal_quarter  orders  gross_sales    refunds     net_revenue    return_rate
+  FY25-26 Q1       6,894  26,119,184.00  738,312.15  25,380,871.85       0.0283
+  FY25-26 Q2       6,773  25,169,985.00  824,819.40  24,345,165.60       0.0328
+  FY25-26 Q3       6,336  24,112,950.00  974,449.50  23,138,500.50       0.0404
+  FY25-26 Q4       5,991  22,143,666.00  774,058.65  21,369,607.35       0.0350
+  FY26-27 Q1       6,095  21,695,890.00  898,853.40  20,797,036.60       0.0414
+  FY26-27 Q2       6,255  22,354,870.00  770,460.35  21,584,409.65       0.0345</pre></div>
   <div class="prose">
     <p>Net revenue here is version 1, gross sales less refunds, because version 2 does not exist until exercise 5. Open <code>semantic_model.json</code> beside the output and find the three semantic models and the seven metrics. Each script marks the code you write with a <code>TODO</code> comment and prints what is still missing. Worked answers are in the <code>solutions</code> folder, and adding <code>--answers</code> to a command runs it against the worked semantic model.</p>
     <p>Two exercises ask you to edit <code>semantic_model.json</code> by hand. JSON needs a comma between entries and none after the last. If the file does not parse, the script names the line. To start again, copy <code>baseline_model.json</code> over it.</p>
   </div>
   <div class="prose">
-    <p>To do the lab again from the start, run <code>python reset.py</code>. It copies the files you changed to a new folder named <code>my_work</code> with the date and time, deletes the files that the scripts generated, and puts every lab file back as it was when you received it. Your earlier work stays in the <code>my_work</code> folder.</p>
+    <p>To do the lab again from the start, run <code>python reset.py</code>. It copies the files you changed to a new folder named <code>my_work</code> with the date and time, deletes the files that the scripts generated, drops the schema <code>m03</code> from the warehouse, and puts every lab file back as it was when you received it. Your earlier work stays in the <code>my_work</code> folder. Run <code>python setup_warehouse.py</code> again before you start. The warehouse tables are not changed by the lab or by the reset.</p>
   </div>
   <h3>Exercise 1: reproduce and fix the fan-out</h3>
   <div class="prose">
     <p>Open <code>lab1_fanout.py</code>. The function <code>wrong_sql()</code> computes net revenue for fiscal Q2 the way the sales dashboard in the case study does, by joining orders to returns and then summing. Write <code>fixed_sql()</code>, which brings returns to one row per order before the join. Then write <code>test_no_fanout()</code>, which runs a query and checks that it counts each completed order in the quarter once. The three source tests on the returns table are written for you.</p>
   </div>
-  <div class="code"><div class="hd"><span>Terminal: expected output of lab1_fanout.py when both functions are written</span></div><pre>Joined, then summed: order rows 303 gross sales 878,550.00 refunds 75,748.13 net revenue 802,801.87
-Fixed join: order rows 276 gross sales 779,900.00 refunds 75,748.13 net revenue 704,151.87
-The wrong join overstates gross sales by 98,650.00 and net revenue by 98,650.00.
+  <div class="code"><div class="hd"><span>Terminal: expected output of lab1_fanout.py when both functions are written</span></div><pre>Joined, then summed:   order rows  6445   gross sales 23,054,576.00   refunds  689,608.45   net revenue 22,364,967.55
+Fixed join:            order rows  6255   gross sales 22,354,870.00   refunds  689,608.45   net revenue 21,665,261.55
+The wrong join overstates gross sales by 699,706.00 and net revenue by 699,706.00.
 
 test_no_fanout on the wrong query: FAIL
 test_no_fanout on the fixed query: pass
 
 Source tests on fct_returns:
- FAIL return_id is unique in fct_returns (5 failing)
- pass every return points to an order that exists
- FAIL refunds for an order do not exceed what the customer paid (3 failing)
+  FAIL  return_id is unique in fct_returns (29 failing)
+  pass  every return points to an order that exists
+  FAIL  refunds for an order do not exceed what the customer paid (9 failing)
 
-The semantic layer reports refunds of 98,809.38 for the quarter, dated by return date.
-With each return counted once the figure is 86,701.88. The layer computed its definition correctly on data that was loaded twice.</pre></div>
+The semantic layer reports refunds of 770,460.35 for the quarter, dated by return date.
+With each return counted once the figure is 757,244.05. The layer computed its definition correctly on data that was loaded twice.</pre></div>
   <div class="prose">
     <p>Three things to note. The refunds column is the same in both queries, so checking it would not have revealed the fan-out. The fixed query still dates refunds by the order's date, which is why its refunds differ from the layer's. And two source tests fail for a reason that has nothing to do with the join.</p>
-    <p>After the session, find the duplicated rows with <code>python -m sqlite3 metrics.db</code> and a query that groups <code>fct_returns</code> by <code>return_id</code>, and write one line on which control should have caught them and when.</p>
+    <p>After the session, find the duplicated rows with <code>docker exec -it esi-warehouse psql -U lab -d retail</code>, then <code>SET search_path = m03;</code> and a query that groups <code>fct_returns</code> by <code>return_id</code>, and write one line on which control should have caught them and when. In Git Bash on Windows, put <code>winpty</code> in front of <code>docker exec -it</code>.</p>
   </div>
   <h3>Exercise 2: define a ratio, a cumulative metric and a semi-additive balance</h3>
   <div class="prose">
@@ -1240,71 +1243,76 @@ With each return counted once the figure is 86,701.88. The layer computed its de
   <div class="prose">
     <p>If a name is mistyped, the layer stops before it runs any query and says which metric or measure it could not find.</p>
   </div>
-  <div class="code"><div class="hd"><span>Terminal: expected output of lab2_metrics.py when all three are defined (abridged)</span></div><pre>1. Ratio: average order value, fiscal Q1 of FY26-27
- month gross_sales orders average_order_value
- 2026-04 326,600.00 102 3,201.96
- 2026-05 317,850.00 87 3,653.45
- 2026-06 427,850.00 114 3,753.07
- ok average order value for the quarter: 3,538.94
- The average of the three monthly values is 3,536.16.
+  <div class="code"><div class="hd"><span>Terminal: expected output of lab2_metrics.py when all three are defined</span></div><pre>
+1. Ratio: average order value, fiscal Q1 of FY26-27
+  month    gross_sales   orders  average_order_value
+  2026-04  7,271,741.00   2,059             3,531.69
+  2026-05  7,111,400.00   2,010             3,538.01
+  2026-06  7,312,749.00   2,026             3,609.45
+  ok   average order value for the quarter: 3,559.62
+  The average of the three monthly values is 3,559.72. The layer divides the summed numerator by the summed denominator.
 
 2. Cumulative: net revenue, fiscal year to date (definition version 1)
- month net_revenue net_revenue_fytd
- 2026-02 217,762.50 2,995,793.75
- 2026-03 281,795.00 3,277,588.75
- 2026-04 302,788.54 302,788.54
- 2026-05 277,382.50 580,171.04
- ok fiscal year to date at September 2026: 1,658,336.25
+  month    net_revenue   net_revenue_fytd
+  2026-02  6,845,623.45     87,237,678.25
+  2026-03  6,996,467.05     94,234,145.30
+  2026-04  7,039,490.30      7,039,490.30
+  2026-05  6,738,416.25     13,777,906.55
+  2026-06  7,019,130.05     20,797,036.60
+  2026-07  7,637,162.80     28,434,199.40
+  2026-08  7,043,205.15     35,477,404.55
+  2026-09  6,904,041.70     42,381,446.25
+  ok   fiscal year to date at September 2026: 42,381,446.25
+  The running total starts again in April, because the fiscal year does.
 
-3. Semi-additive: units on hand
- month inventory_units
- 2026-04 4,592
- 2026-05 4,983
- 2026-06 4,826
- ok units on hand at the end of June 2026: 4,826.00
- Adding all 30 daily snapshots in June gives 146,624, which is not a quantity of stock.
- Across stores the measure does add up: East 933, North 1,505, South 1,498, West 890 = 4,826
+3. Semi-additive: units on hand (the warehouse keeps one stock snapshot per store and product at each month end)
+  fiscal_quarter  inventory_units
+  FY26-27 Q1               87,198
+  FY26-27 Q2               87,642
+  ok   units on hand at the end of FY26-27 Q1 (30 June 2026): 87,198.00
+  Adding the three month-end snapshots in the quarter gives 259,965, which is not a quantity of stock.
+  Across stores the measure does add up: East 17,695, North 22,834, South 25,372, West 21,297 = 87,198
 
 4. Non-additive: active customers (already defined)
- By month: 2026-04 88, 2026-05 73, 2026-06 98. Sum of months: 259. Distinct customers in the quarter: 209.
+  By month: 2026-04 1365, 2026-05 1331, 2026-06 1343. Sum of months: 4039. Distinct customers in the quarter: 2181.
 
 3 of 3 new metrics return the expected value.</pre></div>
   <div class="prose">
-    <p>Define <code>inventory_units</code> before you add <code>non_additive_dimension</code> and run the script in between. It prints 146,624 for June and tells you why. The facilitator's MetricFlow project returns 4,592, 4,983 and 4,826 for the same three months from its own <code>non_additive_dimension</code> setting.</p>
+    <p>Define <code>inventory_units</code> before you add <code>non_additive_dimension</code> and run the script in between. It prints 259,965 for fiscal Q1 and tells you why. The average of the monthly ratios misses by only 0.10 here, because the three months have similar numbers of orders. With 500 orders in one month and 2,500 in the next, the same mistake would be far larger. The facilitator's MetricFlow project returns 87,198 for the end of June from its own <code>non_additive_dimension</code> setting.</p>
   </div>
   <h3>Exercise 3: changing regions and promotions</h3>
   <div class="prose">
-    <p>Part A of <code>lab3_scd_bridge.py</code> needs no code. It prints gross sales by region for the first half of FY26-27 twice, once with the region each store was in on the order date and once with the region it is in today, and asks which column a bonus report and a planning report should each use. Part B prints sales by promotion through the bridge table, which sum to 1,207,450.00 against 944,800.00 of orders that had a promotion. Write <code>allocated_sql()</code>, which splits each order's amount equally between its promotions, and check that the three lines now sum to the total.</p>
+    <p>Part A of <code>lab3_scd_bridge.py</code> needs no code. It prints gross sales by region for the first half of FY26-27 twice, once with the region each store was in on the order date and once with the region it is in today, and asks which column a bonus report and a planning report should each use. Part B prints sales by promotion through the bridge table, which sum to 12,700,562.00 against 10,904,116.00 of orders that had a promotion. Write <code>allocated_sql()</code>, which splits each order's amount equally between its promotions, and check that the three lines now sum to the total.</p>
   </div>
-  <div class="code"><div class="hd"><span>Terminal: expected output of part B when allocated_sql() is written (abridged)</span></div><pre> With each order split between its promotions:
- Bank card offer 126 orders 313,475.00
- Festive sale 144 orders 319,350.00
- Loyalty coupon 121 orders 311,975.00
- Sum of the three lines: 944,800.00. It now equals the total.</pre></div>
+  <div class="code"><div class="hd"><span>Terminal: the end of part B when allocated_sql() is written (abridged)</span></div><pre>  With each order split between its promotions:
+  Bank card offer  1162 orders  3,758,784.00
+  Festive sale     1135 orders  3,632,768.00
+  Loyalty coupon   1166 orders  3,512,564.00
+  Sum of the three lines: 10,904,116.00. It now equals the total.</pre></div>
   <h3>Exercise 4: run the interoperability test</h3>
   <div class="prose">
     <p>Run <code>python lab4_interop.py</code>. It sends five cases through three consumers. <code>consumers/api.py</code> passes each request to the semantic layer. <code>consumers/bi_report.py</code> holds SQL that a report writer saved in a BI tool, and <code>consumers/notebook.py</code> is an analyst's code that reads rows and computes in Python. Four cases fail.</p>
   </div>
-  <div class="code"><div class="hd"><span>Terminal: expected output of lab4_interop.py before any fix</span></div><pre>A orders, FY25-26 Q4, all stores, finance
- PASS BI report: 273.00 notebook: 273.00 API: 273.00
-B gross sales, FY26-27 Q2, all stores, finance
- FAIL BI report: 772,100.00 (-7,800.00) notebook: 779,900.00 API: 779,900.00
-C gross sales, FY26-27 Q1, all stores, asha
- FAIL BI report: 165,750.00 notebook: 1,072,300.00 (+906,550.00) API: 165,750.00
-D gross sales, FY26-27 Q1, region South, finance
- FAIL BI report: 372,950.00 notebook: 165,750.00 (-207,200.00) API: 372,950.00
-E average order value, FY26-27 Q1, finance
- FAIL BI report: 3,562.36 (+23.42) notebook: 3,538.94 API: 3,538.94
+  <div class="code"><div class="hd"><span>Terminal: expected output of lab4_interop.py after exercise 2 and before any fix</span></div><pre>A  orders, FY25-26 Q4, all stores, finance
+   PASS  BI report: 5,991.00   notebook: 5,991.00   API: 5,991.00
+B  gross sales, FY26-27 Q2, all stores, finance
+   FAIL  BI report: 22,148,975.00 (-205,895.00)   notebook: 22,354,870.00   API: 22,354,870.00
+C  gross sales, FY26-27 Q1, all stores, asha
+   FAIL  BI report: 653,644.00 (-1,449.00)   notebook: 21,695,890.00 (+21,040,797.00)   API: 655,093.00
+D  gross sales, FY26-27 Q1, region South, finance
+   FAIL  BI report: 5,615,695.00 (-121,089.00)   notebook: 5,107,333.00 (-629,451.00)   API: 5,736,784.00
+E  average order value, FY26-27 Q1, finance
+   FAIL  BI report: 3,563.57 (+3.95)   notebook: 3,559.62   API: 3,559.62
 
 1 of 5 cases pass.</pre></div>
   <div class="prose">
     <p>For each failing case, open the consumer that differs, find the line that causes the difference and fix it. Each consumer has two faults. For the case with a restricted user, the stores a user may see are in the table <code>user_store_access</code>, and the notebook file carries a hint. Record in <code>interop_notes.md</code> which of the four things from section 3.7 each failure breaks: filter, time boundary, security context or aggregation. Run the test again until five cases pass. Case E is skipped until <code>average_order_value</code> exists, so do exercise 2 first.</p>
-    <p>Then answer the question at the bottom of the notes file: which of your four fixes would not have been needed if the consumer had called the API?</p>
+    <p>Case E fails by only 3.95, because the 24 stores have between 211 and 329 orders each in the quarter; a store mix with very different volumes would widen the gap. Then answer the question at the bottom of the notes file: which of your four fixes would not have been needed if the consumer had called the API?</p>
   </div>
   <details class="note">
     <summary style="font-weight:700;cursor:pointer">Causes of the four failures</summary>
-    <p>Case B is a time boundary. The BI report filters the timestamp column with <code>order_ts &lt;= '2026-09-30'</code>, and every timestamp on 30 September is later than that text value, so three orders worth 7,800.00 are dropped. Case C is the security context. The notebook reads every store and never applies the user's store access, so asha, who is entitled to one store, sees six. </p>
-    <p>Case D is a filter. The notebook filters on the store's current region, and store S03 was in the South region in Q1. Case E is an aggregation. The BI report averages the six store averages, which gives a store with few orders the same weight as a store with many.</p>
+    <p>Case B is a time boundary. The BI report filters the timestamp column with <code>order_ts &lt;= '2026-09-30'</code>, and every timestamp on 30 September sorts after that text value, so 72 orders worth 205,895.00 are dropped. The same fault makes the BI report short in cases C and D, because fiscal Q1 ends on 30 June. Case C is also the security context. The notebook reads every store and never applies the user's store access, so asha, who is entitled to one store, sees 24.</p>
+    <p>Case D is a filter. The notebook filters on the store's current region, and store S03 was in the South region in Q1. Case E is an aggregation. The BI report averages the 24 store averages, which gives a store with few orders the same weight as a store with many.</p>
     <p>None of the four fixes would have been needed if the consumer had called the API.</p>
   </details>
   <h3>Exercise 5: publish version 2 of net revenue</h3>
@@ -1313,21 +1321,25 @@ E average order value, FY26-27 Q1, finance
   </div>
   <div class="code"><div class="hd"><span>semantic_model.json: the entry to add after version 1</span><button class="copy">Copy</button></div><pre>{"version": 2, "effective_from": "2026-07-01", "expr": "gross_sales - discounts - refunds",
  "note": "Discounts are deducted from 1 July 2026, to match the statutory accounts."}</pre></div>
-  <div class="code"><div class="hd"><span>Terminal: expected output of lab5_versioning.py (abridged)</span></div><pre>Changes since baseline_model.json:
- MANAGED net_revenue version 2 added, effective from 2026-07-01: gross_sales - discounts - refunds.
- non-breaking average_order_value was added. No existing consumer depends on it.
+  <div class="code"><div class="hd"><span>Terminal: expected output of lab5_versioning.py with exercises 2 and 5 done</span></div><pre>Changes since baseline_model.json:
+  MANAGED      net_revenue version 2 added, effective from 2026-07-01: gross_sales - discounts - refunds. Needs the owner's approval, a notice to consumers and a restatement decision.
+  non-breaking average_order_value was added. No existing consumer depends on it.
+  non-breaking net_revenue_fytd was added. No existing consumer depends on it.
+  non-breaking inventory_units was added. No existing consumer depends on it.
 
 Net revenue by fiscal quarter
- quarter version 1 throughout effective-dated version 2 restated
- FY25-26 Q3 846,215.42 846,215.42 805,312.92
- FY25-26 Q4 770,075.83 770,075.83 721,943.33
- FY26-27 Q1 977,245.63 977,245.63 914,763.13
- FY26-27 Q2 681,090.62 643,813.12 643,813.12
+  quarter        version 1 throughout    effective-dated   version 2 restated
+  FY25-26 Q3            23,138,500.50      23,138,500.50        22,516,494.90
+  FY25-26 Q4            21,369,607.35      21,369,607.35        20,805,603.65
+  FY26-27 Q1            20,797,036.60      20,797,036.60        20,256,384.00
+  FY26-27 Q2            21,584,409.65      21,034,650.65        21,034,650.65
 
 Change from FY26-27 Q1 to FY26-27 Q2:
- effective-dated series -34.1% (mixes the business change with the definition change)
- version 1 throughout -30.3%
- version 2 restated -29.6%</pre></div>
+  effective-dated series    1.1%   (mixes the business change with the definition change)
+  version 1 throughout      3.8%
+  version 2 restated        3.8%
+
+After the session, fill in restatement_note.md: which series each audience gets, and from when.</pre></div>
   <div class="prose">
     <p>After the session, edit the expression of version 1 in place, run the script and read how the change is classified, then put version 1 back. Also after the session, fill in <code>restatement_note.md</code>: what changed, from when, why, how far back history is restated, the size of the effect for the latest quarter, who was told and how long version 1 stays available. A sample is in the <code>solutions</code> folder.</p>
   </div>
@@ -1342,8 +1354,8 @@ Change from FY26-27 Q1 to FY26-27 Q2:
   </div>
   <h3>Exercise 7 (optional): the same metrics in dbt and MetricFlow</h3>
   <div class="prose">
-    <p>This exercise runs the real tool on the lab data. It is the facilitator's demonstration for section 3.4, and a participant can also do it if their machine has internet access and they are allowed to install Python packages, or if it has Docker. It is not part of the standard setup, because it needs more than Python 3.13 and VS Code. It takes about 20 minutes, most of it the installation.</p>
-    <p>The folder <code>module-03-demo-metricflow</code> is a dbt project. The CSV files in <code>seeds</code> were exported from the lab warehouse, <code>models</code> holds four SQL models and the file <code>semantic.yml</code> shown in section 3.4, and the database is DuckDB, which is a single file. <code>requirements.txt</code> pins the versions the project was written and run with: dbt Core 1.12.7, dbt-duckdb 1.11.1, dbt-metricflow 0.15.0, MetricFlow 0.213.0 and DuckDB 2.0.0.</p>
+    <p>This exercise runs the real tool on the lab data. It is the facilitator's demonstration for section 3.4, and a participant can also do it if their machine has internet access and they are allowed to install Python packages, or if it has Docker. It is not part of the standard setup, because it needs packages from the internet or a Docker build. It takes about 20 minutes, most of it the installation.</p>
+    <p>The folder <code>module-03-demo-metricflow</code> is a dbt project. The CSV files in <code>seeds</code> were exported from the course warehouse through the schema <code>m03</code>, <code>models</code> holds five SQL models and the file <code>semantic.yml</code> shown in section 3.4, and the database is DuckDB, which is a single file. <code>requirements.txt</code> pins the versions the project was written and run with: dbt Core 1.12.7, dbt-duckdb 1.11.1, dbt-metricflow 0.15.0, MetricFlow 0.213.0 and DuckDB 2.0.0.</p>
   </div>
   <h4>Step 1: install, with a virtual environment or with Docker</h4>
   <div class="prose">
@@ -1367,7 +1379,7 @@ docker run -it --rm esi-metricflow-demo</pre></div>
   <div class="code"><div class="hd"><span>Terminal</span><button class="copy">Copy</button></div><pre>dbt build
 mf validate-configs</pre></div>
   <div class="prose">
-    <p><code>dbt build</code> loads the seven seed files and builds five models. Its last line should read <code>Done. PASS=12 WARN=0 ERROR=0 SKIP=0</code>. It also prints a warning that the cumulative metric cannot be represented in the interchange document, which is expected. <code>mf validate-configs</code> checks the semantic model against the database and should report no errors.</p>
+    <p><code>dbt build</code> loads the seven seed files and builds five models. Its last line should begin with <code>Done. PASS=12 WARN=0 ERROR=0 SKIP=0</code>. It also prints a warning that the cumulative metric cannot be represented in the interchange document, which is expected. <code>mf validate-configs</code> checks the semantic model against the database and should report no errors.</p>
   </div>
   <h4>Step 3: list the metrics</h4>
   <div class="code"><div class="hd"><span>Terminal</span><button class="copy">Copy</button></div><pre>mf list metrics</pre></div>
@@ -1377,7 +1389,7 @@ mf validate-configs</pre></div>
   <h4>Step 4: ask for four metrics by fiscal quarter</h4>
   <div class="code"><div class="hd"><span>Terminal</span><button class="copy">Copy</button></div><pre>mf query --metrics orders,gross_sales,refunds,net_revenue --decimals 2 --group-by metric_time__fiscal_quarter --order metric_time__fiscal_quarter</pre></div>
   <div class="prose">
-    <p>The result is the table shown in section 3.4. Compare it with the output of <code>python semantic_layer.py</code> in the Python lab. Orders, gross sales and refunds are the same in both. Net revenue differs, because this project holds version 2 of the definition and the lab's first output uses version 1. After exercise 5, the lab's "version 2 restated" column equals this one: 643,813.12 for FY26-27 Q2.</p>
+    <p>The result is the table shown in section 3.4. Compare it with the output of <code>python semantic_layer.py</code> in the Python lab. Orders, gross sales and refunds are the same in both. Net revenue differs, because this project holds version 2 of the definition and the lab's first output uses version 1. After exercise 5, the lab's "version 2 restated" column equals this one: 21,034,650.65 for FY26-27 Q2. MetricFlow also returns FY26-27 Q3, which holds October 2026 only, because the data ends on 31 October.</p>
   </div>
   <h4>Step 5: read the SQL</h4>
   <div class="code"><div class="hd"><span>Terminal</span><button class="copy">Copy</button></div><pre>mf query --metrics net_revenue --group-by metric_time__fiscal_quarter --explain</pre></div>
@@ -1386,47 +1398,43 @@ mf validate-configs</pre></div>
   </div>
   <h4>Step 6: a ratio, a semi-additive balance and a cumulative metric</h4>
   <div class="code"><div class="hd"><span>Terminal</span><button class="copy">Copy</button></div><pre>mf query --metrics average_order_value --start-time 2026-04-01 --end-time 2026-06-30 --decimals 2
-mf query --metrics inventory_units --group-by metric_time__month --order metric_time__month
+mf query --metrics inventory_units --group-by metric_time__fiscal_quarter --order metric_time__fiscal_quarter --start-time 2026-04-01 --end-time 2026-09-30
 mf query --metrics gross_sales,gross_sales_ytd --group-by metric_time__month --start-time 2026-01-01 --end-time 2026-06-30 --order metric_time__month</pre></div>
-  <div class="code"><div class="hd"><span>Expected results (column headings shortened)</span></div><pre>average_order_value: 3538.94
+  <div class="code"><div class="hd"><span>Expected results (column headings shortened)</span></div><pre>average_order_value: 3559.62
 
-month | inventory_units
-2026-04 | 4592
-2026-05 | 4983
-2026-06 | 4826
-2026-07 | 4991
-2026-08 | 5061
-2026-09 | 5210
+fiscal_quarter | inventory_units
+FY26-27 Q1 | 87198
+FY26-27 Q2 | 87642
 
 month | gross_sales | gross_sales_ytd
-2026-01 | 293700 | 293700
-2026-02 | 239850 | 533550
-2026-03 | 304850 | 838400
-2026-04 | 326600 | 1165000
-2026-05 | 317850 | 1482850
-2026-06 | 427850 | 1910700</pre></div>
+2026-01 | 7761600 | 7761600
+2026-02 | 7123068 | 14884668
+2026-03 | 7258998 | 22143666
+2026-04 | 7271741 | 29415407
+2026-05 | 7111400 | 36526807
+2026-06 | 7312749 | 43839556</pre></div>
   <div class="prose">
-    <p>The first two results are the ones exercise 2 produces in Python: 3,538.94, and 4,592, 4,983 and 4,826 for April to June. The third differs from the lab on purpose. This metric accumulates over the calendar year, so the running total does not start again in April, where the lab's <code>net_revenue_fytd</code> does. Note also that <code>--end-time 2026-06-30</code> includes 30 June, while the lab's <code>end</code> is exclusive.</p>
+    <p>The first two results match exercise 2 in Python: 3,559.62, and 87,198 at the end of fiscal Q1. Each quarter shows the stock of its last month end, where adding the three snapshots would give 259,965. The third differs from the lab on purpose. This metric accumulates over the calendar year, so the running total does not start again in April, where the lab's <code>net_revenue_fytd</code> does. Note also that <code>--end-time 2026-06-30</code> includes 30 June, while the lab's <code>end</code> is exclusive.</p>
   </div>
   <h4>Step 7: a dimension from another model, and a filtered metric</h4>
   <div class="code"><div class="hd"><span>Terminal</span><button class="copy">Copy</button></div><pre>mf query --metrics net_revenue --group-by store__region --start-time 2026-07-01 --end-time 2026-09-30 --order store__region --decimals 2
-mf query --metrics gross_sales,business_gross_sales,gross_sales_change_on_prior_month --group-by metric_time__month --start-time 2026-04-01 --end-time 2026-06-30 --order metric_time__month</pre></div>
+mf query --metrics gross_sales,loyalty_gross_sales,gross_sales_change_on_prior_month --group-by metric_time__month --start-time 2026-04-01 --end-time 2026-06-30 --order metric_time__month</pre></div>
   <div class="code"><div class="hd"><span>Expected results (column headings shortened)</span></div><pre>store__region | net_revenue
-East | 104111.87
-North | 203242.50
-South | 65350.00
-West | 271108.75
+East | 4423575.85
+North | 5353765.30
+South | 5240359.50
+West | 6016950.00
 
-month | gross_sales | business_gross_sales | change_on_prior_month
-2026-04 | 326600 | 27500 | 21750
-2026-05 | 317850 | 80700 | -8750
-2026-06 | 427850 | 103600 | 110000</pre></div>
+month | gross_sales | loyalty_gross_sales | change_on_prior_month
+2026-04 | 7271741 | 5219913 | 12743
+2026-05 | 7111400 | 5192688 | -160341
+2026-06 | 7312749 | 5234755 | 201349</pre></div>
   <div class="prose">
-    <p>In the first query, region comes from the stores model and is joined to orders and to returns through the <code>store</code> entity. It is the store's current region, so store S03 counts under West. The four regions sum to 643,813.12. In the second, <code>business_gross_sales</code> carries a filter in its definition, and the last column is a derived metric that subtracts the previous month with <code>offset_window</code>. April's 21,750 is April's gross sales less March's.</p>
+    <p>In the first query, region comes from the stores model and is joined to orders and to returns through the <code>store</code> entity. It is the store's current region, so store S03 counts under West. The four regions sum to 21,034,650.65. In the second, <code>loyalty_gross_sales</code> carries a filter on the customer segment in its definition, and the last column is a derived metric that subtracts the previous month with <code>offset_window</code>. April's 12,743 is April's gross sales less March's.</p>
   </div>
   <h4>Step 8: change a definition and see every query follow</h4>
   <div class="prose">
-    <p>Open <code>models/semantic.yml</code> and find the metric <code>net_revenue</code> in the top-level <code>metrics</code> list. Change its expression to <code>gross_sales - refunds</code>, which is version 1 of the lab's definition, and save. Run <code>dbt parse</code> so that MetricFlow reads the change. It warns that the input metric <code>discounts</code> is no longer used in the expression, which is expected. Then repeat the query from step 4. Net revenue for FY26-27 Q2 should now be 681,090.62, the lab's version 1 figure. Put the expression back and run <code>dbt parse</code> again.</p>
+    <p>Open <code>models/semantic.yml</code> and find the metric <code>net_revenue</code> in the top-level <code>metrics</code> list. Change its expression to <code>gross_sales - refunds</code>, which is version 1 of the lab's definition, and save. Run <code>dbt parse</code> so that MetricFlow reads the change. It warns that the input metric <code>discounts</code> is no longer used in the expression, which is expected. Then repeat the query from step 4. Net revenue for FY26-27 Q2 should now be 21,584,409.65, the lab's version 1 figure. Put the expression back and run <code>dbt parse</code> again.</p>
     <p>One edit changed the result of every request for that metric, and the earlier figure can no longer be asked for. That is the behaviour section 3.6 describes: MetricFlow holds one definition per metric name, and its history is the Git history of this file.</p>
   </div>
   <div class="tbl"><table>
@@ -1471,12 +1479,12 @@ month | gross_sales | business_gross_sales | change_on_prior_month
 
 <section class="sec" id="refs" aria-labelledby="refs-h">
   <div class="sec-head"><span class="sec-num">Ref</span><h2 id="refs-h">References</h2></div>
-  <p class="lede">Original source list (author’s November 2026 checks); targeted revision checks are linked above.</p>
+  <p class="lede">Original source list (author's November 2026 checks); targeted revision checks are linked above.</p>
   <ol class="refs">
     <li>dbt Labs. "Semantic models" and "Migrate to the latest YAML spec". dbt documentation, accessed November 2026. <a href="https://docs.getdbt.com/docs/build/semantic-models">docs.getdbt.com/docs/build/semantic-models</a> and <a href="https://docs.getdbt.com/docs/build/latest-metrics-spec">docs.getdbt.com/docs/build/latest-metrics-spec</a>. The source for the latest specification, the versions that support it and the migration command.</li>
     <li>dbt Labs. "Creating metrics". dbt documentation, accessed November 2026. <a href="https://docs.getdbt.com/docs/build/metrics-overview">docs.getdbt.com/docs/build/metrics-overview</a>. Metric types and their parameters, including <code>non_additive_dimension</code>, <code>grain_to_date</code> and <code>period_agg</code>.</li>
     <li>dbt Labs. "Joins". dbt documentation, accessed November 2026. <a href="https://docs.getdbt.com/docs/build/join-logic">docs.getdbt.com/docs/build/join-logic</a>. The table of entity-type combinations that MetricFlow allows and refuses, and the two-hop limit on multi-hop joins.</li>
-    <li>Demonstration project for this module, run in November 2026 with dbt Core 1.12.7, dbt-duckdb 1.11.1, dbt-metricflow 0.15.0 and MetricFlow 0.213.0 on Python 3.13. The source for the query output, the compiled SQL and the four observations in section 3.4.</li>
+    <li>Demonstration project for this module, written and run in November 2026 and run again on 8 December 2026 on seeds exported from the course warehouse, with dbt Core 1.12.7, dbt-duckdb 1.11.1, dbt-metricflow 0.15.0 and MetricFlow 0.213.0 on Python 3.13. The source for the query output, the compiled SQL and the four observations in section 3.4.</li>
     <li>Cube. "Joins" reference and "Data modeling concepts". Cube documentation, accessed November 2026. <a href="https://docs.cube.dev/reference/data-modeling/joins">docs.cube.dev/reference/data-modeling/joins</a>. All joins are generated as left joins, and a primary key is required when a join is defined.</li>
     <li>Google Cloud. "Understanding symmetric aggregates". Looker documentation, accessed November 2026. <a href="https://docs.cloud.google.com/looker/docs/best-practices/understanding-symmetric-aggregates">docs.cloud.google.com/looker/docs/best-practices/understanding-symmetric-aggregates</a>.</li>
     <li>Microsoft. "Datasets renamed to semantic models". Microsoft Learn, accessed November 2026. <a href="https://learn.microsoft.com/en-us/power-bi/connect-data/service-datasets-rename">learn.microsoft.com/en-us/power-bi/connect-data/service-datasets-rename</a>.</li>
@@ -1595,7 +1603,7 @@ document.addEventListener("click",e=>{const b=e.target.closest(".copy");if(!b)re
 drill("dr-parts",["Grain","Entity","Dimension","Measure","Metric"],[
  ["\"One row per return\" in the description of the returns table.",0,"That sentence states what a row represents, which is the grain. Every measure in the table is correct only at that grain."],
  ["<code>store_id</code> in the orders table, which points to one row of the stores table.",1,"A key column is an entity. Here it is a foreign entity, and the engine uses it to join orders to stores without repeating rows."],
- ["<code>segment</code>, with the values Retail, Business and Loyalty.",2,"A column to group or filter by is a dimension. This one is categorical."],
+ ["<code>segment</code>, with the values Retail, Loyalty and Guest.",2,"A column to group or filter by is a dimension. This one is categorical."],
  ["The sum of <code>refund_amount</code>.",3,"A column with an aggregation is a measure. In the latest dbt specification it is written as a metric of type simple."],
  ["Refunds divided by gross sales, published as <code>return_rate</code> with an owner.",4,"A named, owned quantity built from measures is a metric. This one is a ratio, so the two parts are aggregated before the division."],
  ["<code>date_day</code> on the returns table, holding the date of the return.",2,"It is a time dimension. It decides which period each refund belongs to."],
@@ -1606,10 +1614,10 @@ drill("dr-parts",["Grain","Entity","Dimension","Measure","Metric"],[
 (function(){
   const fmt=(n,d)=>n.toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
   const M=[
-   {name:"Gross sales",kind:"additive",d:2,months:[326600,317850,427850],right:1072300,ok:"sum",why:"Gross sales are additive, so the quarter is the sum of the months. This holds only while each order is counted once."},
-   {name:"Average order value",kind:"non-additive",d:2,months:[3201.96,3653.45,3753.07],right:3538.94,ok:"recompute",why:"A ratio is recomputed from its parts: 1,072,300.00 of gross sales divided by 303 orders. Averaging the three monthly values gives 3,536.16, because it weights May's 87 orders the same as June's 114."},
-   {name:"Active customers",kind:"non-additive",d:0,months:[88,73,98],right:209,ok:"recompute",why:"A distinct count is recomputed over the quarter's rows. A customer who ordered in April and in June is one customer, and adding the months counts them twice."},
-   {name:"Units on hand",kind:"semi-additive",d:0,months:[4592,4983,4826],right:4826,ok:"last",why:"Stock adds up across stores and does not add up across time. The figure for the quarter is the figure at the end of its last month."}
+   {name:"Gross sales",kind:"additive",d:2,months:[7271741,7111400,7312749],right:21695890,ok:"sum",why:"Gross sales are additive, so the quarter is the sum of the months. This holds only while each order is counted once."},
+   {name:"Average order value",kind:"non-additive",d:2,months:[3531.69,3538.01,3609.45],right:3559.62,ok:"recompute",why:"A ratio is recomputed from its parts: 21,695,890.00 of gross sales divided by 6,095 orders. Averaging the three monthly values gives 3,559.72, because it gives each month the same weight whatever its number of orders."},
+   {name:"Active customers",kind:"non-additive",d:0,months:[1365,1331,1343],right:2181,ok:"recompute",why:"A distinct count is recomputed over the quarter's rows. A customer who ordered in April and in June is one customer, and adding the months counts them twice."},
+   {name:"Units on hand",kind:"semi-additive",d:0,months:[87433,85334,87198],right:87198,ok:"last",why:"Stock adds up across stores and does not add up across time. The figure for the quarter is the figure at the end of its last month."}
   ];
   const R=[["sum","Add the three months"],["avg","Average the three months"],["last","Take the last month"],["recompute","Recompute from the detail rows"]];
   let m=-1,r=-1;
@@ -1647,10 +1655,10 @@ drill("dr-parts",["Grain","Entity","Dimension","Measure","Metric"],[
 /* ---------- sim: time boundary ---------- */
 (function(){
   const F=[
-   ["order_ts <= '2026-09-30'","no","772,100.00","A timestamp such as 2026-09-30 14:25:00 is later than the text '2026-09-30', which the database reads as the start of that day. Three orders worth 7,800.00 on the last day are dropped. This is the filter in the BI report of exercise 4."],
-   ["order_ts < '2026-10-01'","ok","779,900.00","An exclusive end at the start of the next day includes every moment of 30 September, whatever the precision of the column. The lab's semantic layer uses this convention."],
-   ["order_date <= '2026-09-30'","ok","779,900.00","The column holds a date with no time, so an inclusive end works. The result depends on the column type, and the same text on a timestamp column drops the day."],
-   ["order_ts BETWEEN '2026-07-01' AND '2026-09-30'","no","772,100.00","BETWEEN is inclusive at both ends, and on a timestamp column its upper end is still the start of 30 September. The last day is dropped, as in the first filter."]
+   ["order_ts <= '2026-09-30'","no","22,148,975.00","A timestamp such as 2026-09-30 14:25:00 sorts after the text '2026-09-30', whether the column is text, as in the lab, or a timestamp, which reads '2026-09-30' as the start of that day. The 72 orders on the last day, worth 205,895.00, are dropped. This is the filter in the BI report of exercise 4."],
+   ["order_ts < '2026-10-01'","ok","22,354,870.00","An exclusive end at the start of the next day includes every moment of 30 September, whatever the precision of the column. The lab's semantic layer uses this convention."],
+   ["order_date <= '2026-09-30'","ok","22,354,870.00","The column holds a date with no time, so an inclusive end works. The result depends on the column type, and the same text on a timestamp column drops the day."],
+   ["order_ts BETWEEN '2026-07-01' AND '2026-09-30'","no","22,148,975.00","BETWEEN is inclusive at both ends, and on a timestamp column its upper end is still the start of 30 September. The last day is dropped, as in the first filter."]
   ];
   chips($("#bound-f"),F.map(f=>f[0]),i=>{const f=F[i];
     $("#bound-out").innerHTML='<p class="verdict '+f[1]+'">'+(f[1]==="ok"?"30 September is counted":"30 September is dropped")+"</p><p>Gross sales for the quarter: <b>"+f[2]+"</b></p><p>"+esc(f[3])+"</p>";},-1);
@@ -1658,7 +1666,7 @@ drill("dr-parts",["Grain","Entity","Dimension","Measure","Metric"],[
 
 /* ---------- drill: which control ---------- */
 drill("dr-catch",["Semantic layer","Source validation test","The owner's decision"],[
- ["An analyst joins orders to returns and reports gross sales that are 98,650.00 too high.",0,"This is a computation fault. A layer that aggregates each fact table before combining them cannot produce it, provided the analyst asks the layer."],
+ ["An analyst joins orders to returns and reports gross sales that are 699,706.00 too high.",0,"This is a computation fault. A layer that aggregates each fact table before combining them cannot produce it, provided the analyst asks the layer."],
  ["The return file for five days is loaded twice.",1,"The layer sums whatever rows are present. A uniqueness test on return_id after each load reports the duplicates."],
  ["Marketing wants net revenue to exclude orders paid for with loyalty points.",2,"That is a change to what the term means. The finance controller owns GT-0120 and decides. The layer implements the decision once it is made."],
  ["Two dashboards show different average order values because one averages store averages.",0,"A ratio defined once in the layer is computed from the summed numerator and denominator for every consumer."],
@@ -1681,10 +1689,10 @@ drill("dr-break",["Breaking","Not breaking"],[
 /* ---------- sim: versions ---------- */
 (function(){
   const V=[
-   ["Reproduce the Q1 figure in last quarter's board pack","Effective-dated, or version 1","977,245.63","The board pack was published under version 1. A request for net revenue with the definition in force at the time returns the same figure, so the old report can be explained line by line."],
-   ["Chart the trend over the last four quarters","Version 2 restated","805,312.92, 721,943.33, 914,763.13, 643,813.12","A trend compares like with like only if one definition covers the whole period. The restated series shows a fall of 29.6 percent from Q1 to Q2. The effective-dated series shows 34.1 percent, of which the change of definition accounts for the difference."],
-   ["State net revenue for Q2 in the investor presentation","Version 2","643,813.12","Version 2 is in force for Q2, so the effective-dated and restated series give the same figure. Any comparison with Q1 printed beside it should use the restated Q1 of 914,763.13 and say so."],
-   ["Check a regional manager's bonus that was calculated in May","Version 1","770,075.83 for FY25-26 Q4","The bonus was calculated under the definition in force when it was earned. Restating it would change a payment that has already been agreed. Version 1 has to stay available for as long as such questions can be asked."]
+   ["Reproduce the Q1 figure in last quarter's board pack","Effective-dated, or version 1","20,797,036.60","The board pack was published under version 1. A request for net revenue with the definition in force at the time returns the same figure, so the old report can be explained line by line."],
+   ["Chart the trend over the last four quarters","Version 2 restated","22,516,494.90, 20,805,603.65, 20,256,384.00, 21,034,650.65","A trend compares like with like only if one definition covers the whole period. The restated series shows a rise of 3.8 percent from Q1 to Q2. The effective-dated series shows 1.1 percent, because the change of definition takes the discounts out of Q2 only."],
+   ["State net revenue for Q2 in the investor presentation","Version 2","21,034,650.65","Version 2 is in force for Q2, so the effective-dated and restated series give the same figure. Any comparison with Q1 printed beside it should use the restated Q1 of 20,256,384.00 and say so."],
+   ["Check a regional manager's bonus that was calculated in May","Version 1","21,369,607.35 for FY25-26 Q4","The bonus was calculated under the definition in force when it was earned. Restating it would change a payment that has already been agreed. Version 1 has to stay available for as long as such questions can be asked."]
   ];
   chips($("#ver-q"),V.map(v=>v[0]),i=>{const v=V[i];
     $("#ver-out").innerHTML="<p class='lbl'>Series to use</p><p><b>"+esc(v[1])+"</b></p><p>Figure: "+esc(v[2])+"</p><p>"+esc(v[3])+"</p>";},-1);
@@ -1707,10 +1715,10 @@ drill("dr-interop",["Filter","Time boundary","Security context","Aggregation"],[
    ["A bank's dashboard shows \"total deposits for the year\" as the sum of twelve month-end balances. What kind of measure is a balance, and what should the yearly figure be?",["Additive; the sum is right","Semi-additive; the balance at the end of the last month","Non-additive; it cannot be reported for a year","Additive across time and non-additive across accounts"],1,"A balance adds up across accounts and does not add up across time. The figure for a period is the value at one point in it, usually the end."],
    ["Average order value is stored as a column on a monthly summary table. A request asks for it by quarter. What should the semantic layer do?",["Average the three monthly values","Sum the three monthly values","Divide the quarter's gross sales by the quarter's orders","Return the latest month's value"],2,"A ratio is recomputed from its numerator and denominator at the requested grain. An average of monthly ratios gives a month with few orders the same weight as a month with many."],
    ["In MetricFlow, an orders model has store_id as a foreign entity and a stores model has it as a primary entity. A returns model has order_id as a foreign entity. Which join will MetricFlow refuse?",["Orders to stores, to fetch the region","Returns to orders, to fetch the order's segment","Orders to returns, row to row, to fetch each refund","None; it joins whatever is requested"],2,"A join from a primary entity to a foreign entity can match many rows and would repeat each order. MetricFlow's documentation lists that combination as a fan-out that is not allowed. It combines the two models after aggregating each."],
-   ["Every dashboard, notebook and API in a company now takes net revenue from the semantic layer, and all agree. A week later finance finds the figure is 12,000 too low because a refund file was loaded twice. What does this show?",["The semantic layer has a bug","The metric was not certified","Agreement between consumers says the definition is shared and says nothing about the source data","The interoperability test was skipped"],2,"The layer computed its definition faithfully on wrong input. Source-data correctness needs validation tests after each load, linked to the metrics that depend on the table."],
+   ["Every dashboard, notebook and API in a company now takes net revenue from the semantic layer, and all agree. A week later finance finds the figure is 13,000 too low because a refund file was loaded twice. What does this show?",["The semantic layer has a bug","The metric was not certified","Agreement between consumers says the definition is shared and says nothing about the source data","The interoperability test was skipped"],2,"The layer computed its definition faithfully on wrong input. Source-data correctness needs validation tests after each load, linked to the metrics that depend on the table."],
    ["Finance changes net revenue to deduct discounts from 1 July. A chart of the last eight quarters is drawn from the effective-dated series. What will a reader conclude, and why is it misleading?",["Nothing unusual; the series is continuous","That revenue fell sharply in the first quarter under the new definition, partly because the definition changed","That revenue rose, because discounts were added","That the earlier quarters were wrong"],1,"The effective-dated series switches definition part way through, so the step at the switch mixes a real change with a change of definition. A trend needs the restated series, with a note saying that history was restated."],
    ["A team wants to change a certified metric so that it excludes test orders. They estimate the effect at 0.1 percent and propose editing the definition in place. What is wrong with that?",["Nothing; small changes do not need a version","A filter inside the definition changes the numbers consumers get, so it is breaking and needs a version, an effective date and the owner's approval","Test orders should be removed by the BI tool","Only the layer team needs to approve it"],1,"Size does not decide whether a change is breaking. A consumer who does nothing gets a different number, and a figure published last month can no longer be reproduced unless the old version is kept."],
-   ["An interoperability test for gross sales passes for a finance user and fails for a regional manager, where the notebook returns six times the API's figure. Which of the four things was not held constant?",["Filter","Time boundary","Security context","Aggregation"],2,"The notebook does not apply the manager's entitlements, so she sees every region. The case passes for a user who is entitled to everything, which is why a test suite needs a case with a restricted user."],
+   ["An interoperability test for gross sales passes for a finance user and fails for a regional manager, where the notebook returns 33 times the API's figure. Which of the four things was not held constant?",["Filter","Time boundary","Security context","Aggregation"],2,"The notebook does not apply the manager's entitlements, so she sees every region. The case passes for a user who is entitled to everything, which is why a test suite needs a case with a restricted user."],
    ["A company uses Power BI for finance and a second BI tool for operations, and wants one definition of each metric for both and for an AI assistant. Which property of a semantic layer matters most for that goal?",["That it is written in YAML","That it is independent of any one BI product and of any one consumer","That it has the most metric types","That it stores pre-aggregations"],1,"A definition held inside one BI product serves that product. A layer that sits outside the BI tools, or inside the data platform they all query, can serve each of them and the assistant from one definition."]
   ];
   const root=$("#quiz");let answered=0,right=0;

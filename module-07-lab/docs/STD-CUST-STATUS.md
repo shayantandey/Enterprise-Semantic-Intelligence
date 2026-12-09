@@ -2,7 +2,7 @@
 doc_id: STD-CUST-STATUS
 title: Customer status standard
 version: 1
-effective_date: 2025-03-01
+effective_date: 2025-04-01
 audience: all_staff
 status: current
 ---
@@ -12,14 +12,14 @@ status: current
 ## Active customer
 <!-- section: active -->
 
-An active customer is a customer that has been invoiced at least once in the last four complete quarters. The count of active customers is taken from the customer status model in the warehouse and is reported by region. A customer on the customer master that is not active is a dormant customer.
+An active customer is an ERP billing account with at least one paid order in the last 12 months. The count of active customers is taken from the customer status model in the warehouse and is reported by region. An ERP billing account that is not active is a dormant customer.
 
 ## Use of the figure
 <!-- section: use -->
 
-The number of active customers is reported in the quarterly commercial review and is the denominator of the account coverage ratio. A figure quoted outside Commercial Operations carries the version of this standard under which it was computed.
+The number of active customers sizes the quarterly loyalty campaign plan, and the share of accounts that are active is shown in the customer retention dashboard. Finance reports quote paying customers (glossary term GT-0107), which this standard does not change. A figure quoted outside customer analytics carries the version of this standard under which it was computed.
 
 ## Ownership
 <!-- section: ownership -->
 
-Commercial Operations owns this definition. The data steward for the customer domain proposes changes, and the head of Commercial Operations approves them after Group Finance has reviewed the effect on reported figures.
+Customer analytics owns this definition. The data steward for the customer domain proposes changes, and the head of customer analytics approves them after the finance controller has reviewed the effect on reported figures.

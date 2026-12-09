@@ -1,5 +1,5 @@
-# Rebate agreements in force, with the customer segment, the region and the tier.
+# Funding agreements in force that end before the next fiscal year, with the supplier and the basis.
 # area: rebates    parameters: none
-# words: rebate agreement, rebate agreements, rebate tier
-# sentence: {segment} customers in {region} have a rebate agreement at {tier} percent of gross, valid until {validUntil}.
-# TODO: write the SELECT. every ph:RebateAgreement in GRAPH g:rebates whose ph:validUntil is on or after "2026-11-01"^^xsd:date (the lab's today), with ph:customerSegment, ph:region, ph:tierPercent (as ?tier) and ph:validUntil, ordered by ?region and ?segment.
+# words: funding agreement, funding agreements
+# sentence: {supplierName} has a {basis} funding agreement that ends on {validTo}.
+# TODO: write the SELECT. every vr:FundingAgreement in GRAPH g:rebates that is in force on the lab's today and ends before 1 April 2027: vr:validFrom on or before "2026-11-01"^^xsd:date and vr:validTo before "2027-04-01"^^xsd:date. Return ?agreement, vr:supplierName (as ?supplierName), vr:basis (as ?basis) and vr:validTo (as ?validTo), ordered by ?validTo.

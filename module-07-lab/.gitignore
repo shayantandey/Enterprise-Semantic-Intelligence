@@ -1,0 +1,11 @@
+# Written by the lab scripts on your machine; not part of the repository.
+.models/
+.venv/
+__pycache__/
+results/
+entity_index.json
+graph/export/
+dbt/target/
+dbt/logs/
+dbt/.user.yml
+my_work_*/

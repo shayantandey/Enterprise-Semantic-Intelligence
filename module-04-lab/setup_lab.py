@@ -1,171 +1,148 @@
-"""Set up the Module 4 lab: build the warehouse extract and check that Docker and the lab files are in place.
+"""Set up the Module 4 lab: write the warehouse extract from the course warehouse, and check Docker and the lab files.
 
-Run once:  python setup_lab.py
-Writes one CSV file per warehouse table to the warehouse folder. Needs only the Python standard library.
-The company, its suppliers, customers, products and identifiers are all fictional. Data is generated from a
-fixed seed, so every participant gets the same rows. The lab's "today" is 1 November 2026.
+Run once:  python setup_lab.py         (run it again at any time; it writes the extract again)
+The data comes from the shared course warehouse (Veltra Retail, fictional), started in the repository's warehouse
+folder with docker compose up -d --build. This script creates a schema named m04 in the warehouse, with one view per
+extract table, and writes each view to a CSV file in the warehouse folder of this lab. The physical graph is loaded
+from those files. The virtual graph of exercise 10 reads the same views directly. Nothing outside m04 is changed.
+The lab's "today" is 1 November 2026. Needs only the Python standard library.
 """
 import csv
-import random
 import shutil
-import sqlite3
 import subprocess
-from datetime import date, timedelta
+from datetime import date
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 WAREHOUSE = HERE / "warehouse"
 TODAY = date(2026, 11, 1)
 OPEN = "9999-12-31"          # a validity period with no end date carries this value
-rnd = random.Random(4)
+CONTAINER = "esi-warehouse"
+SEP = "\x1f"
 
-SUPPLIERS = [  # golden key, name, country, ERP vendor ids, quality system id
-    ("G-SUP-0001", "Kaveri Fine Chemicals", "IN", ["V-1001"], "Q-301"),
-    ("G-SUP-0002", "Northfield Actives", "GB", ["V-1002"], "Q-302"),
-    ("G-SUP-0003", "Lumen Excipients", "DE", ["V-1003"], "Q-303"),
-    ("G-SUP-0004", "Sagar Pharma Ingredients", "IN", ["V-1004", "V-1044"], "Q-304"),
-    ("G-SUP-0005", "Orchid Lactose", "NL", ["V-1005"], None),
-    ("G-SUP-0006", "Baltic Synthesis", "LV", ["V-1006"], "Q-306"),
-    ("G-SUP-0007", "Meridian Glass", "IT", ["V-1007"], "Q-307"),
-    ("G-SUP-0008", "Delta Solvents", "IN", ["V-1008"], None),
-    ("G-SUP-0009", "Zenith Actives", "IN", ["V-1009"], "Q-309"),
-    ("G-SUP-0010", "Harbor Elastomers", "US", ["V-1010"], "Q-310"),
-]
-COMPONENTS = [("C-AMOX", "Amoxicillin trihydrate", "ActiveIngredient"), ("C-PARA", "Paracetamol", "ActiveIngredient"),
-              ("C-METF", "Metformin hydrochloride", "ActiveIngredient"), ("C-HEPA", "Heparin sodium", "ActiveIngredient"),
-              ("C-INSU", "Insulin glargine", "ActiveIngredient"), ("C-LACT", "Lactose monohydrate", "Excipient"),
-              ("C-MCC", "Microcrystalline cellulose", "Excipient"), ("C-VIAL", "Glass vial 10 ml", "PackagingComponent"),
-              ("C-STOP", "Rubber stopper 20 mm", "PackagingComponent")]
-PLANTS = [("PL-HYD", "Hyderabad oral solids plant"), ("PL-GOA", "Goa oral solids plant"),
-          ("PL-AHM", "Ahmedabad injectables plant"), ("PL-VIZ", "Visakhapatnam injectables plant")]
-PRODUCTS = [  # id, GTIN (made up), name, plant, components, critical
-    ("P-AMX500", "09990000000017", "Amoxicillin 500 mg capsules", "PL-HYD", ["C-AMOX", "C-LACT"], 0),
-    ("P-AMXSUS", "09990000000024", "Amoxicillin oral suspension", "PL-GOA", ["C-AMOX"], 0),
-    ("P-PAR500", "09990000000031", "Paracetamol 500 mg tablets", "PL-HYD", ["C-PARA", "C-MCC"], 0),
-    ("P-PARIV", "09990000000048", "Paracetamol infusion 10 mg/ml", "PL-AHM", ["C-PARA", "C-VIAL", "C-STOP"], 0),
-    ("P-MET500", "09990000000055", "Metformin 500 mg tablets", "PL-GOA", ["C-METF", "C-MCC", "C-LACT"], 0),
-    ("P-METXR", "09990000000062", "Metformin 1000 mg prolonged-release tablets", "PL-HYD", ["C-METF", "C-MCC"], 0),
-    ("P-HEP5K", "09990000000079", "Heparin injection 5,000 IU/ml", "PL-AHM", ["C-HEPA", "C-VIAL", "C-STOP"], 1),
-    ("P-HEPFL", "09990000000086", "Heparin lock flush 100 IU/ml", "PL-VIZ", ["C-HEPA", "C-VIAL", "C-STOP"], 1),
-    ("P-INSPEN", "09990000000093", "Insulin glargine prefilled pen", "PL-VIZ", ["C-INSU"], 1),
-    ("P-INSVL", "09990000000109", "Insulin glargine vial", "PL-AHM", ["C-INSU", "C-VIAL", "C-STOP"], 1),
-]
-AGREEMENTS = [  # ERP vendor id, component, plant, valid from, valid to
-    ("V-1006", "C-HEPA", "PL-AHM", "2023-01-01", OPEN), ("V-1006", "C-HEPA", "PL-VIZ", "2024-04-01", OPEN),
-    ("V-1009", "C-HEPA", "PL-AHM", "2022-01-01", "2026-03-31"), ("V-1009", "C-HEPA", "PL-VIZ", "2022-01-01", "2025-12-31"),
-    ("V-1001", "C-AMOX", "PL-HYD", "2021-01-01", OPEN), ("V-1001", "C-AMOX", "PL-GOA", "2021-01-01", OPEN),
-    ("V-1044", "C-AMOX", "PL-GOA", "2025-06-01", OPEN),
-    ("V-1002", "C-PARA", "PL-HYD", "2022-07-01", OPEN), ("V-1002", "C-PARA", "PL-AHM", "2022-07-01", OPEN),
-    ("V-1004", "C-PARA", "PL-HYD", "2020-01-01", "2025-09-30"),
-    ("V-1004", "C-METF", "PL-GOA", "2021-01-01", OPEN), ("V-1004", "C-METF", "PL-HYD", "2021-01-01", OPEN),
-    ("V-1002", "C-METF", "PL-GOA", "2026-01-01", OPEN),
-    ("V-1009", "C-INSU", "PL-VIZ", "2023-03-01", OPEN), ("V-1009", "C-INSU", "PL-AHM", "2023-03-01", OPEN),
-    ("V-1005", "C-LACT", "PL-HYD", "2020-01-01", OPEN), ("V-1005", "C-LACT", "PL-GOA", "2020-01-01", OPEN),
-    ("V-1003", "C-MCC", "PL-HYD", "2020-01-01", OPEN), ("V-1003", "C-MCC", "PL-GOA", "2020-01-01", OPEN),
-    ("V-1007", "C-VIAL", "PL-AHM", "2021-01-01", OPEN), ("V-1007", "C-VIAL", "PL-VIZ", "2021-01-01", OPEN),
-    ("V-1010", "C-STOP", "PL-AHM", "2021-01-01", OPEN), ("V-1010", "C-STOP", "PL-VIZ", "2021-01-01", OPEN),
-    ("V-1008", "C-MCC", "PL-HYD", "2019-01-01", "2024-06-30"),
-]
-CITIES = ["Mumbai", "Delhi", "Chennai", "Kolkata", "Pune", "Jaipur", "Lucknow", "Kochi", "Indore", "Nagpur", "Surat", "Patna"]
-KINDS = [("Hospital", 14, "{} General Hospital"), ("PharmacyChain", 6, "{} Care Pharmacies"), ("Distributor", 4, "{} Medical Distributors")]
-
-SCHEMA = """
-CREATE TABLE erp_vendors (vendor_id TEXT NOT NULL PRIMARY KEY, vendor_name TEXT, country TEXT);
-CREATE TABLE qms_suppliers (qms_id TEXT NOT NULL PRIMARY KEY, supplier_name TEXT);
-CREATE TABLE supplier_crosswalk (golden_key TEXT, source_system TEXT, source_id TEXT);
-CREATE TABLE components (component_id TEXT NOT NULL PRIMARY KEY, component_name TEXT, component_type TEXT);
-CREATE TABLE plants (plant_id TEXT NOT NULL PRIMARY KEY, plant_name TEXT);
-CREATE TABLE products (product_id TEXT NOT NULL PRIMARY KEY, gtin TEXT, product_name TEXT, plant_id TEXT, is_critical INTEGER);
-CREATE TABLE product_components (product_id TEXT, component_id TEXT);
-CREATE TABLE supply_agreements (agreement_id TEXT NOT NULL PRIMARY KEY, vendor_id TEXT, component_id TEXT, plant_id TEXT, valid_from TEXT, valid_to TEXT);
-CREATE TABLE customers (golden_key TEXT NOT NULL PRIMARY KEY, customer_name TEXT, customer_type TEXT, city TEXT);
-CREATE TABLE shipments (shipment_id TEXT NOT NULL PRIMARY KEY, product_id TEXT, plant_id TEXT, customer_key TEXT, ship_date TEXT, quantity INTEGER);
-CREATE TABLE notices (notice_id TEXT NOT NULL PRIMARY KEY, notice_date TEXT, qms_id TEXT, event_type TEXT, source_document TEXT, extraction_confidence REAL, summary TEXT);
-"""
+# One view per extract table. Column names are the ones the mapping in warehouse.py and in virtual/mapping.obda use.
+VIEWS = {
+    "erp_vendors": "SELECT vendor_id, vendor_name, country FROM erp.vendor",
+    "golden_suppliers": "SELECT golden_key, supplier_name, country FROM mdm.golden_supplier",
+    "qa_suppliers": "SELECT qa_supplier_id AS qa_id, supplier_name FROM quality.supplier_qa_record",
+    "supplier_crosswalk": "SELECT golden_key, CASE source_system WHEN 'QA' THEN 'QA' ELSE source_system END AS source_system, "
+                          "source_id FROM mdm.supplier_crosswalk",
+    "components": "SELECT ingredient_id AS component_id, ingredient_name AS component_name, "
+                  "CASE category WHEN 'Spice' THEN 'Spice' WHEN 'Packaging' THEN 'PackagingMaterial' "
+                  "ELSE 'FoodIngredient' END AS component_type FROM supply.ingredient",
+    "plants": "SELECT plant_id, plant_name, operator FROM supply.contract_plant",
+    "products": "SELECT p.article_id AS product_id, '0' || a.gtin AS gtin, a.description AS product_name, p.plant_id, "
+                "CASE p.food_safety_class WHEN 'HIGH' THEN 1 ELSE 0 END AS is_high_risk "
+                "FROM supply.private_label_product p JOIN erp.article a ON a.article_id = p.article_id",
+    "product_components": "SELECT article_id AS product_id, ingredient_id AS component_id FROM supply.recipe",
+    # Agreements: the warehouse keeps the last day of an agreement; the graph keeps the first day it no longer holds.
+    # Exercise 12 writes changed agreements to m04.agreement_changes and exercise 10 adds a row to
+    # m04.agreement_additions, so that the source tables of the shared warehouse are never changed.
+    "supply_agreements": "SELECT agreement_id, vendor_id, ingredient_id AS component_id, plant_id, valid_from, "
+                         f"COALESCE(valid_to + 1, DATE '{OPEN}') AS valid_to FROM supply.supply_agreement s "
+                         "WHERE NOT EXISTS (SELECT 1 FROM m04.agreement_changes c WHERE c.agreement_id = s.agreement_id) "
+                         "UNION ALL SELECT agreement_id, vendor_id, component_id, plant_id, valid_from, valid_to FROM m04.agreement_changes "
+                         "UNION ALL SELECT agreement_id, vendor_id, component_id, plant_id, valid_from, valid_to FROM m04.agreement_additions",
+    "outlets": "SELECT site_id AS golden_key, site_name AS outlet_name, "
+               "CASE site_type WHEN 'STORE' THEN 'Store' ELSE 'FranchisePartner' END AS outlet_type, city "
+               "FROM erp.site WHERE site_type IN ('STORE', 'FRANCHISE')",
+    "distribution_centres": "SELECT site_id, site_name, city FROM erp.site WHERE site_type = 'DC'",
+    "shipments": "SELECT shipment_id, article_id AS product_id, from_site_id AS site_id, to_site_id AS outlet_key, "
+                 "ship_date, quantity FROM supply.dc_shipment",
+    # The extraction step resolved the notice's subject to a record of the supplier quality system.
+    "notices": "SELECT n.notice_id, n.issued_on AS notice_date, q.qa_supplier_id AS qa_id, 'FoodSafetyAlert' AS event_type, "
+               "'DOC-' || n.notice_id || '.pdf' AS source_document, n.extraction_confidence, n.summary "
+               "FROM quality.regulatory_notice n JOIN quality.supplier_qa_record q "
+               "ON q.supplier_name LIKE split_part(n.subject_name, ',', 1) || '%' "
+               "AND q.supplier_name LIKE '%' || trim(split_part(n.subject_name, ',', 2)) || '%'",
+}
 
 
-def build():
-    con = sqlite3.connect(":memory:")       # the generator works in SQL and then writes each table to a CSV file
-    con.executescript(SCHEMA)
-    for golden, name, country, vendor_ids, qms in SUPPLIERS:
-        for n, vendor_id in enumerate(vendor_ids):
-            con.execute("INSERT INTO erp_vendors VALUES (?,?,?)", (vendor_id, name if n == 0 else name.replace("Ingredients", "Ingr."), country))
-            con.execute("INSERT INTO supplier_crosswalk VALUES (?,?,?)", (golden, "ERP", vendor_id))
-        if qms:
-            con.execute("INSERT INTO qms_suppliers VALUES (?,?)", (qms, name))
-            con.execute("INSERT INTO supplier_crosswalk VALUES (?,?,?)", (golden, "QMS", qms))
-    # One vendor that master data has not matched yet: it has no golden key.
-    con.execute("INSERT INTO erp_vendors VALUES (?,?,?)", ("V-1099", "Quickfill Traders", "IN"))
-    con.executemany("INSERT INTO components VALUES (?,?,?)", COMPONENTS)
-    con.executemany("INSERT INTO plants VALUES (?,?)", PLANTS)
-    for pid, gtin, name, plant, comps, critical in PRODUCTS:
-        con.execute("INSERT INTO products VALUES (?,?,?,?,?)", (pid, gtin, name, plant, critical))
-        con.executemany("INSERT INTO product_components VALUES (?,?)", [(pid, c) for c in comps])
-    for n, row in enumerate(AGREEMENTS, start=1):
-        con.execute("INSERT INTO supply_agreements VALUES (?,?,?,?,?,?)", (f"AGR-{n:03d}",) + row)
-    customers, n = [], 0
-    for kind, count, pattern in KINDS:
-        for _ in range(count):
-            n += 1
-            city = CITIES[(n * 5) % len(CITIES)]
-            key = f"G-CUS-{n:04d}"
-            customers.append((key, kind))
-            con.execute("INSERT INTO customers VALUES (?,?,?,?)", (key, pattern.format(city) + f" {n}", kind, city))
-    start = date(2026, 1, 1)
-    for n in range(1, 421):
-        pid, _, _, plant, _, critical = rnd.choice(PRODUCTS)
-        key, kind = rnd.choice(customers)
-        if critical and kind == "PharmacyChain" and rnd.random() < 0.8:     # injectables mostly go to hospitals and distributors
-            key, kind = rnd.choice([c for c in customers if c[1] != "PharmacyChain"])
-        day = start + timedelta(days=rnd.randrange((TODAY - start).days))
-        con.execute("INSERT INTO shipments VALUES (?,?,?,?,?,?)",
-                    (f"SHP-{n:05d}", pid, plant, key, day.isoformat(), rnd.choice([40, 80, 120, 200, 400])))
-    con.execute("INSERT INTO notices VALUES (?,?,?,?,?,?,?)",
-                ("NOTICE-2026-014", "2026-10-20", "Q-306", "ImportAlert", "DOC-N-2026-014.pdf", 0.93,
-                 "Regulator import alert on the supplier's manufacturing site after an inspection. Shipments from the site are detained."))
-    con.execute("INSERT INTO notices VALUES (?,?,?,?,?,?,?)",
-                ("NOTICE-2026-009", "2026-06-02", "Q-307", "LateDelivery", "DOC-N-2026-009.pdf", 0.71,
-                 "Email from the supplier about a furnace shutdown. Deliveries of glass vials delayed by three weeks."))
-    con.commit()
-    tables = ("erp_vendors", "qms_suppliers", "supplier_crosswalk", "components", "plants", "products",
-              "product_components", "supply_agreements", "customers", "shipments", "notices")
+class WarehouseError(Exception):
+    pass
+
+
+def psql(sql, script=False):
+    """Run SQL in the course warehouse through docker exec. Returns rows as lists of strings."""
+    docker = shutil.which("docker")
+    if not docker:
+        raise WarehouseError("docker was not found on the PATH. Start Docker Desktop, open a new terminal and run this again.")
+    args = [docker, "exec", "-i", CONTAINER, "psql", "-U", "lab", "-d", "retail", "-tAXq", "-v", "ON_ERROR_STOP=1", "-F", SEP]
+    try:
+        r = subprocess.run(args if script else args + ["-c", sql], input=sql if script else None,
+                           capture_output=True, text=True, encoding="utf-8", timeout=120)
+    except subprocess.TimeoutExpired:
+        raise WarehouseError("The warehouse did not answer within two minutes. Check that Docker Desktop is running.")
+    if r.returncode != 0:
+        err = r.stderr.strip()
+        if "No such container" in err or "is not running" in err:
+            raise WarehouseError("The course warehouse is not running. In the repository's warehouse folder run: "
+                                 "docker compose up -d --build   and then run this script again.")
+        if "Cannot connect to the Docker daemon" in err or "error during connect" in err:
+            raise WarehouseError("Docker is not running. Start Docker Desktop, wait until it says it is running, and run this again.")
+        raise WarehouseError(f"The warehouse refused the SQL: {err[:300]}")
+    return [line.split(SEP) for line in r.stdout.splitlines() if line != ""]
+
+
+def create_views():
+    version = psql("SELECT obj_description('ref'::regnamespace)")[0][0]
+    if tuple(int(x) for x in version.split(".")) < (1, 0, 1):
+        raise WarehouseError(f"The warehouse holds data version {version}; this lab needs 1.0.1 or later. "
+                             "In the warehouse folder run: python reset_warehouse.py")
+    sql = ["DROP SCHEMA IF EXISTS m04 CASCADE;", "CREATE SCHEMA m04;",
+           "COMMENT ON SCHEMA m04 IS 'Module 4 lab: the warehouse extract as views. reset.py and setup_lab.py recreate it.';",
+           # Rows that exercise 10 adds to show the virtual graph's freshness. Empty otherwise.
+           "CREATE TABLE m04.agreement_additions (agreement_id text, vendor_id text, component_id text, plant_id text, "
+           "valid_from date, valid_to date);",
+           "CREATE TABLE m04.agreement_changes (agreement_id text PRIMARY KEY, vendor_id text, component_id text, plant_id text, "
+           "valid_from date, valid_to date);"]
+    sql += [f"CREATE VIEW m04.{name} AS {select};" for name, select in VIEWS.items()]
+    psql("\n".join(sql), script=True)
+    return version
+
+
+def write_extract(names=None):
+    """Write each view, or only the named ones, to a CSV file in the warehouse folder."""
     counts = {}
     WAREHOUSE.mkdir(exist_ok=True)
-    for t in tables:
-        cur = con.execute(f"SELECT * FROM {t}")
-        rows = cur.fetchall()
+    for name in names or VIEWS:
+        columns = [r[0] for r in psql(f"SELECT column_name FROM information_schema.columns WHERE table_schema = 'm04' "
+                                      f"AND table_name = '{name}' ORDER BY ordinal_position")]
+        rows = psql(f"SELECT * FROM m04.{name} ORDER BY 1, 2")
         try:
-            with open(WAREHOUSE / f"{t}.csv", "w", newline="", encoding="utf-8") as f:
+            with open(WAREHOUSE / f"{name}.csv", "w", newline="", encoding="utf-8") as f:
                 writer = csv.writer(f)
-                writer.writerow([d[0] for d in cur.description])
+                writer.writerow(columns)
                 writer.writerows(rows)
         except PermissionError:
-            raise SystemExit(f"warehouse/{t}.csv is open in another program, such as Excel. Close it and run this again.")
-        counts[t] = len(rows)
-    con.close()
+            raise SystemExit(f"warehouse/{name}.csv is open in another program, such as Excel. Close it and run this again.")
+        counts[name] = len(rows)
     return counts
 
 
 def check_environment():
     """Report what the later exercises need. Nothing here stops the script."""
     print("\nChecks")
-    jars = sorted((HERE / "graphdb" / "jdbc").glob("h2-*.jar"))
-    print(f"  {'ok  ' if jars else 'MISSING'}  JDBC driver for the virtual graph in graphdb/jdbc" + (f": {jars[0].name}" if jars else ". Copy the lab folder again from the facilitator."))
+    jars = sorted((HERE / "graphdb" / "jdbc").glob("postgresql-*.jar"))
+    print(f"  {'ok  ' if jars else 'MISSING'}  JDBC driver for the virtual graph in graphdb/jdbc" + (f": {jars[0].name}" if jars else ". Copy the lab folder again from the repository."))
+    network = False
     docker = shutil.which("docker")
-    if not docker:
-        print("  MISSING  docker was not found on the PATH. Start Docker Desktop, open a new terminal and run this again.")
-        return
-    try:
-        out = subprocess.run([docker, "info", "--format", "{{.ServerVersion}}"], capture_output=True, text=True, timeout=30)
-        running = out.returncode == 0 and out.stdout.strip()
-    except (subprocess.TimeoutExpired, OSError):
-        running = ""
-    print(f"  {'ok  ' if running else 'NOT RUNNING'}  Docker" + (f" {running}" if running else ". Start Docker Desktop and wait until it says it is running."))
-    print("\nNext:  docker compose up -d      then open http://localhost:7200 in your browser")
+    if docker:
+        r = subprocess.run([docker, "network", "inspect", "esi-net", "--format", "{{.Name}}"], capture_output=True, text=True)
+        network = r.returncode == 0
+    print(f"  {'ok  ' if network else 'MISSING'}  Docker network esi-net, which GraphDB joins to reach the warehouse" +
+          ("" if network else ". Start the warehouse with docker compose up -d --build in its folder."))
+    print("\nNext:  docker compose up -d --build      then open http://localhost:7200 in your browser")
 
 
 if __name__ == "__main__":
-    for table, n in build().items():
-        print(f"{table:20} {n:5} rows")
-    print(f"Wrote 11 CSV files to the warehouse folder. The lab's 'today' is {TODAY}. An open-ended validity period ends on {OPEN}.")
+    try:
+        version = create_views()
+        counts = write_extract()
+    except WarehouseError as e:
+        raise SystemExit(str(e))
+    for table, n in counts.items():
+        print(f"{table:22} {n:6,} rows")
+    print(f"Wrote {len(counts)} CSV files to the warehouse folder from the course warehouse (data version {version}).")
+    print(f"The lab's 'today' is {TODAY}. An open-ended validity period ends on {OPEN}.")
     check_environment()

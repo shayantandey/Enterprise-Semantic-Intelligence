@@ -1,33 +1,33 @@
-# Domain brief: Rebates
+# Domain brief: Vendor funding
 
-Corvane Pharma is fictional. This brief, its people and its figures are invented for this course.
+Veltra Retail is fictional. This brief, its people and its figures are invented for this course; the figures are counted from the course warehouse.
 
 ## What the business asks for
 
-Head of Pricing wants the assistant to answer questions about one new metric, the rebate rate, about the standard that defines it, and about one list held in the graph. The standard is `standard.md` in this folder. Read it first: the definition you write must say what it says.
+The head of procurement wants the assistant to answer questions about one new metric, vendor funding, the money suppliers pay back for promotion, listing or volume, about the standard that defines it, and about the funding agreements held in the graph. The standard is `standard.md` in this folder. Read it first: the definition you write must say what it says.
 
 ## What you deliver in pack.json
 
 1. `term.definition`: one sentence taken from the standard.
 2. `metric.description`: the same sentence.
-3. `metric.base` and `metric.expression`: the SQL of the metric. The metrics layer runs `SELECT <expression> FROM (<base>) base` and adds WHERE and GROUP BY for the dimensions region, product_family, quarter, so the base must return those three columns under those names. Tables you may read: wh.invoices, wh.rebate_accruals, and the shared `dim_country` (country, region). The table names are written without the `wh.` prefix inside the SQL, as in `semantic_model.json`. Look at `net_revenue` there for the shape.
+3. `metric.base` and `metric.expression`: the SQL of the metric. The metrics layer runs `SELECT <expression> FROM (<base>) base` and adds WHERE and GROUP BY for the dimensions supplier, quarter, so the base must return those columns under those names. Views you may read: `vendor_funding`, one row for every accrual with quarter, supplier_key, supplier_name and amount. The supplier dimension's values are written as the golden key and the name, for example 'G-SUP-0006 Deccan Spice Mills': look at `procurement_spend` in `semantic_model.json` for the shape. The view names are written without the `m08.` prefix inside the SQL, as in `semantic_model.json`.
 4. `roles.metrics` and `roles.graph`: the role names from the decision below.
 
 ## Who may see it (decided by the owner)
 
-The executive and finance analysts may see the rebate rate and the rebate agreements. Commercial analysts may not see the agreements of other regions, and until row rules exist for them they see none. Procurement roles may not.
+The executive and the procurement roles may see vendor funding and the funding agreements. Finance analysts and customer analysts may not: the agreements are commercial terms still under negotiation with some suppliers.
 
-Role names in `policy/data.json`: executive, finance_analyst, procurement_manager, procurement_counsel, commercial_analyst.
+Role names in `policy/data.json`: executive, finance_analyst, procurement_manager, procurement_counsel, customer_analyst.
 
 ## What you deliver in the other files
 
-- `query.rq`: the SPARQL of one graph query. The header lines are written. You write the SELECT: every ph:RebateAgreement in GRAPH g:rebates whose ph:validUntil is on or after "2026-11-01"^^xsd:date (the lab's today), with ph:customerSegment, ph:region, ph:tierPercent (as ?tier) and ph:validUntil, ordered by ?region and ?segment.
+- `query.rq`: the SPARQL of one graph query. The header lines are written. You write the SELECT: every vr:FundingAgreement in GRAPH g:rebates that is in force on the lab's today and ends before 1 April 2027: vr:validFrom on or before "2026-11-01"^^xsd:date and vr:validTo before "2027-04-01"^^xsd:date. Return ?agreement, vr:supplierName (as ?supplierName), vr:basis (as ?basis) and vr:validTo (as ?validTo), ordered by ?validTo.
 - `questions.jsonl`: three more development questions (D03, D04, D05).
 - `authz_tests.jsonl`: two authorization tests (P01, P02).
 
 ## The owner's control values
 
-`approved.json` holds three values of the metric that Head of Pricing has signed off, and the number of rows the graph query must return (3). The installer compares your metric with them. If yours differ, your SQL does not implement the standard.
+`approved.json` holds three values of the metric that the head of procurement has signed off, and the number of rows the graph query must return. The installer compares your metric with them. If yours differ, your SQL does not implement the standard.
 
 ## Install and check
 

@@ -1,5 +1,6 @@
 """The metrics layer and its typed tool, provided. It stands in for MetricFlow or Cube: metrics are defined once in
-semantic_model.json and compiled to SQL here. The assistant can ask only for what the model defines.
+semantic_model.json and compiled to SQL here, which runs on the lab's views in the course warehouse (schema m08). The
+assistant can ask only for what the model defines.
 
 Module 7 adds the enforcement point. query_metric() takes the asking user. It asks the policy decision point through
 guard(), and then runs the SQL under the user's own database role, so PostgreSQL's grants and row-level security apply
@@ -8,7 +9,7 @@ import json
 from pathlib import Path
 from pydantic import BaseModel, Field
 import psycopg
-import enforce, module6, ops
+import enforce, module6, ops, warehouse
 
 HERE = Path(__file__).resolve().parent
 
@@ -21,7 +22,7 @@ class MetricRequest(BaseModel):
     """What the assistant may ask of the metrics layer."""
     metric: str = Field(description="Name of a metric in the semantic model, for example net_revenue")
     group_by: list[str] = Field(default_factory=list, description="Dimensions to break the metric down by")
-    filters: dict[str, list[str]] = Field(default_factory=dict, description="Dimension name to the values to keep, for example {'region': ['Europe'], 'quarter': ['2026-Q3']}")
+    filters: dict[str, list[str]] = Field(default_factory=dict, description="Dimension name to the values to keep, for example {'region': ['South'], 'quarter': ['FY26-27 Q2']}")
 
 class MetricResult(BaseModel):
     request: MetricRequest
@@ -34,14 +35,15 @@ class MetricResult(BaseModel):
     scope: str = ""          # set when row-level security limited the rows this user's role could see
 
 def fmt(value, unit):
-    """A metric value as it is written in a claim: whole numbers for counts, one decimal otherwise."""
-    return f"{value:,.0f}" if unit == "customers" else f"{value:,.1f}"
+    """How a value is written in an answer and found again when the answer is verified: rupees and counts without decimals,
+    percentages with one."""
+    return f"{value:.1f}" if unit == "percent" else f"{value:,.0f}"
 
 def dimension_values(name):
-    """The values a dimension can take. For supplier they are read from the warehouse."""
+    """The values a dimension can take. For supplier they are read from the warehouse's master data."""
     values = model()["dimensions"][name]["values"]
     if isinstance(values, list): return values
-    return [f"{k} {n}" for k, n in ops.con().execute("SELECT supplier_key, supplier_name FROM wh.dim_supplier ORDER BY 1")]
+    return [f"{k} {n}" for k, n in ops.con().execute("SELECT supplier_key, supplier_name FROM m08.dim_supplier ORDER BY 1")]
 
 def catalog():
     """The capabilities of the metrics layer in a form that can be shown to a planner: names, descriptions, dimensions."""
@@ -64,8 +66,8 @@ def run_as(user, sql, params=()):
     """Run one statement as the user's database role. The role lasts for this transaction only."""
     con = ops.con()
     with con.transaction():
-        con.execute(psycopg.sql.SQL("SET LOCAL ROLE {}").format(psycopg.sql.Identifier(user)))
-        con.execute("SET LOCAL search_path = wh, analytics")
+        con.execute(psycopg.sql.SQL("SET LOCAL ROLE {}").format(psycopg.sql.Identifier(warehouse.role(user))))
+        con.execute("SET LOCAL search_path = m08")
         cur = con.execute(sql, params)
         names = [d.name for d in cur.description]
         return [dict(zip(names, (float(v) if hasattr(v, "as_tuple") else v for v in row))) for row in cur.fetchall()]
@@ -77,7 +79,7 @@ def compute_for_pipeline(req):
     mdl = model(); sql, params = compile_sql(req, mdl)
     con = ops.con()
     with con.transaction():
-        con.execute("SET LOCAL search_path = wh, analytics")
+        con.execute("SET LOCAL search_path = m08")
         cur = con.execute(sql, params); names = [d.name for d in cur.description]
         return [dict(zip(names, (float(v) if hasattr(v, "as_tuple") else v for v in row))) for row in cur.fetchall()]
 
@@ -95,7 +97,7 @@ def query_metric(req, user, point="metrics tool"):
         rows = run_as(user, sql, params)
     except psycopg.errors.InsufficientPrivilege as e:            # the decision point said yes and the database says no: the two disagree
         ops.record(user, decision.get("role"), "database", "metrics", m["domain"], "deny", f"PostgreSQL refused the query: {str(e).splitlines()[0]}", {"metric": req.metric})
-        raise enforce.Denied(f"The database role {user} has no grant for the tables of {req.metric}. The grants are out of step with the policy: run sync_grants.", "metrics", m["domain"])
+        raise enforce.Denied(f"The database role {warehouse.role(user)} has no grant for the views of {req.metric}. The grants are out of step with the policy: run sync_grants.", "metrics", m["domain"])
     scope = ""
     if m.get("row_scope"):                                        # which values of the scoped dimension this role can see at all
         seen = [r["v"] for r in run_as(user, f"SELECT DISTINCT {m['row_scope']} AS v FROM ({m['base']}) base ORDER BY 1")]

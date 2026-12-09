@@ -21,7 +21,7 @@ def status(ok):
 def report():
     """Returns a list of (objective, measured, target, met). met is None when there was nothing to measure."""
     slo = json.loads((LAB / "ops" / "slo.json").read_text(encoding="utf-8")); con = ops.con(); rows = []
-    ages = {a: float(h) for a, h in con.execute("SELECT asset, extract(epoch FROM now() - loaded_at) / 3600 FROM ops.loads")}
+    ages = {a: float(h) for a, h in con.execute("SELECT asset, extract(epoch FROM now() - loaded_at) / 3600 FROM m07.loads")}
     for asset, limit in slo["freshness_hours"].items():
         age = ages.get(asset)
         rows.append((f"freshness: {asset}", "never loaded" if age is None else f"{age:.1f} hours old", f"at most {limit} hours", age is not None and age <= limit))
@@ -29,8 +29,8 @@ def report():
     rows.append(("index synchronisation", f"{len(drift)} documents out of step" + (f": {', '.join(drift)}" if drift else ""), f"{slo['index_out_of_step_documents']} documents", len(drift) <= slo["index_out_of_step_documents"]))
     p95 = lambda xs: xs[min(len(xs) - 1, -(-95 * len(xs) // 100) - 1)] if xs else None
     for kind, cond in (("single", "= 0"), ("composed", "> 0")):
-        ms = sorted(float(r[0]) for r in con.execute(f"""SELECT s.ms FROM ops.spans s WHERE s.node = 'request' AND s.at > now() - interval '24 hours'
-            AND (SELECT count(*) FROM ops.audit a WHERE a.request_id = s.request_id AND a.point = 'composition') {cond}"""))
+        ms = sorted(float(r[0]) for r in con.execute(f"""SELECT s.ms FROM m07.spans s WHERE s.node = 'request' AND s.at > now() - interval '24 hours'
+            AND (SELECT count(*) FROM m07.audit a WHERE a.request_id = s.request_id AND a.point = 'composition') {cond}"""))
         v = p95(ms)
         rows.append((f"latency, {kind}, 95th percentile", "no requests in the last 24 hours" if v is None else f"{v / 1000:.2f} seconds over {len(ms)} requests", f"under {slo['latency_p95_seconds'][kind]} seconds", None if v is None else v / 1000 < slo["latency_p95_seconds"][kind]))
     def up(name, fn):

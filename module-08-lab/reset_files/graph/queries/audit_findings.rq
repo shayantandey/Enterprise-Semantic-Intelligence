@@ -1,0 +1,6 @@
+# Audit findings recorded at suppliers' sites, with their grade and date.
+# area: quality    parameters: none
+SELECT ?finding ?supplier ?name ?grade ?findingDate ?summary WHERE {
+  GRAPH g:quality { ?finding a vr:AuditFinding ; vr:aboutSupplier ?supplier ; vr:grade ?grade ; vr:findingDate ?findingDate ; rdfs:comment ?summary . }
+  ?supplier rdfs:label ?name .
+} ORDER BY ?findingDate

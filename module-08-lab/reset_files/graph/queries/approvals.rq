@@ -1,0 +1,6 @@
+# Quality approval status of every supplier.
+# area: quality    parameters: none
+SELECT ?record ?supplier ?name ?status WHERE {
+  GRAPH g:quality { ?record a vr:QualityApproval ; vr:approvalOf ?supplier ; vr:approvalStatus ?status . }
+  ?supplier rdfs:label ?name .
+} ORDER BY ?name

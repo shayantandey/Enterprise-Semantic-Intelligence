@@ -11,13 +11,13 @@ def affected_answers(con, metric, since):
     """Who was given a value of this metric since a point in time? Return a list of rows, oldest first:
     (at, user_id, request_id, filters, result_hash).
 
-    The audit table ops.audit has one row for every decision at every enforcement point. The rows written by the
+    The audit table m07.audit has one row for every decision at every enforcement point. The rows written by the
     metrics tool have point = 'metrics tool' and a jsonb column `detail` holding the metric name, its version, the
     filters, and the hash of the result:   detail->>'metric'   detail->>'filters'   detail->>'result_hash'
     Keep the rows where the decision was 'allow', the metric is the one asked for and `at` is at or after `since`.
     Use %s placeholders for the two values: con.execute(sql, (metric, since)).fetchall()"""
-    # Answer. Hint given: one SELECT on ops.audit with three conditions in the WHERE clause and ORDER BY at
-    return con.execute("""SELECT at, user_id, request_id, detail->>'filters', detail->>'result_hash' FROM ops.audit
+    # Answer. Hint given: one SELECT on m07.audit with three conditions in the WHERE clause and ORDER BY at
+    return con.execute("""SELECT at, user_id, request_id, detail->>'filters', detail->>'result_hash' FROM m07.audit
                           WHERE point = 'metrics tool' AND decision = 'allow' AND detail->>'metric' = %s AND at >= %s ORDER BY at""", (metric, since)).fetchall()
 
 def withdraw(policy_data, metric, reason):
@@ -31,8 +31,8 @@ def withdraw(policy_data, metric, reason):
     new["withdrawn_metrics"][metric] = reason
     return new
 
-Q = "What was net revenue in Europe last quarter?"
-FAULT = (" - COALESCE(r.rebates, 0)", "")          # someone 'simplifies' the SQL of net revenue and drops the rebates; the version stays 2
+Q = "What was net revenue in the South region last quarter?"
+FAULT = (" - discount_amount - refund_amount AS amount", " - refund_amount AS amount")   # someone 'simplifies' the SQL of net revenue and drops the discounts; the version stays 2
 
 def main():
     import assistant, labkit, lab04_pipeline, monitor, ops, pdp
@@ -57,13 +57,13 @@ def main():
         print("\n3. Detection: the reconciliation check against the finance ledger's control totals\n")
         ok, detail = lab04_pipeline.stage_reconciliation(); print(f"   {'pass' if ok else 'FAIL'}  {detail}")
         print("\n4. Containment: withdraw the metric at the policy decision point\n")
-        pdp.load(_withdraw(pdp.current_data(), "net_revenue", "incident INC-0042, values under review by Group Finance"))
+        pdp.load(_withdraw(pdp.current_data(), "net_revenue", "incident INC-0042, values under review by the finance controller"))
         a = assistant.ask(Q, "asha")["answer"]
         print(f"   asha asks again: status {a.status}" + "".join(f"\n      [refused; {r.source}: {r.resource}] {r.reason}" for r in a.refusals))
         print("\n5. Scope: who was given a value of net_revenue since the change (from the audit table)\n")
         hit = _affected(con, "net_revenue", started)
         labkit.table([[str(at)[11:19], user, req, filters, h] for at, user, req, filters, h in hit], ["time", "user", "request", "filters", "result hash"])
-        print(f"\n   {len(hit)} answers to {len(set(r[1] for r in hit))} users. The result hash differs from the one recorded before the change, which dates the fault.")
+        print(f"\n   {len(hit)} answers to {len(set(r[1] for r in hit))} users. Every answer logged since the change went out is in scope; they share one result hash, so they all carry the same wrong value.")
     finally:
         shutil.copy2(backup, model_file); backup.unlink()
     print("\n6. Recovery: the file is restored, the reconciliation is run again, and only then is the metric released\n")

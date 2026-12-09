@@ -1,19 +1,29 @@
 """Exercise 4: map "customer" between domains with SKOS, and see what a wrong exactMatch implies.
 
 Run:  python lab4_skos.py
-All concepts and counts are fictional. Part A shows the fault. Someone mapped both the care team's and finance's "customer" to the enterprise
-concept with exactMatch. Write exact_closure() to see what that implies.
-Part B is your mapping for the telecom case in section 2.8: fill in MY_MAPPING.
+All concepts are fictional. Part A shows the fault. Someone mapped both the loyalty team's and finance's "customer" to the
+enterprise concept with exactMatch. Write exact_closure() to see what that implies. Part A reads two counts from the course
+warehouse (Veltra Retail, fictional); if the warehouse is not running, it says so and carries on without them.
+Part B is your mapping for the retail case in section 2.8: fill in MY_MAPPING.
 """
 from itertools import combinations
 
+try:
+    from warehouse import WarehouseError, scalar
+except ImportError:                       # a worked answer run from the solutions folder
+    import sys
+    from pathlib import Path
+    sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+    from warehouse import WarehouseError, scalar
+
 # Part A: the mapping as it was first recorded (subject, property, object).
 FIRST_ATTEMPT = [
-    ("crm:Customer", "skos:exactMatch", "ent:Customer"),
+    ("loy:Customer", "skos:exactMatch", "ent:Customer"),
     ("fin:Customer", "skos:exactMatch", "ent:Customer"),
 ]
-# Illustrative counts for this lab. The case in section 2.8 does not give them.
-MEMBERS = {"crm:Customer": 5_200_000, "fin:Customer": 3_900_000}
+# What each scheme counts as a "customer" in the course warehouse.
+MEMBER_SQL = {"loy:Customer": "SELECT count(*) FROM loyalty.member",            # loyalty members
+              "fin:Customer": "SELECT count(*) FROM erp.customer_account"}     # ERP billing accounts
 
 # Part B: replace the three empty property strings.
 # Choose from skos:exactMatch, skos:closeMatch, skos:broadMatch, skos:narrowMatch, skos:relatedMatch.
@@ -21,8 +31,8 @@ MEMBERS = {"crm:Customer": 5_200_000, "fin:Customer": 3_900_000}
 MY_MAPPING = [
     # TODO: set the property in each of the three statements
     ("fin:Payer", "", "ent:Party"),
-    ("crm:Contact", "", "ent:Party"),
-    ("fin:Payer", "", "crm:Contact"),
+    ("loy:Member", "", "ent:Party"),
+    ("fin:Payer", "", "loy:Member"),
 ]
 PROPERTIES = {"skos:exactMatch", "skos:closeMatch", "skos:broadMatch", "skos:narrowMatch", "skos:relatedMatch"}
 
@@ -67,8 +77,12 @@ def part_a():
         return
     for s, p, o in new:
         print(f"  inferred: {s} {p} {o}")
-        if p == "skos:exactMatch" and s in MEMBERS and o in MEMBERS:
-            print(f"  The mapping now says these two mean the same, but {s} has {MEMBERS[s]:,} members and {o} has {MEMBERS[o]:,}.")
+        if p == "skos:exactMatch" and s in MEMBER_SQL and o in MEMBER_SQL:
+            try:
+                n = {k: scalar(q) for k, q in MEMBER_SQL.items()}
+                print(f"  The mapping now says these two mean the same, but in the warehouse {s} has {n[s]:,} members and {o} has {n[o]:,}.")
+            except WarehouseError:
+                print("  The mapping now says these two mean the same. (The course warehouse is not running, so the two counts are not shown.)")
 
 
 def part_b():
@@ -88,20 +102,20 @@ def part_b():
     problems = []
     for pair in exact_closure(MY_MAPPING):
         a, b = sorted(pair)
-        if {a, b} == {"fin:Payer", "crm:Contact"}:
-            problems.append("Payer and Contact end up as exactMatch, but some payers never contact the operator and some contacts do not pay.")
+        if {a, b} == {"fin:Payer", "loy:Member"}:
+            problems.append("Payer and Member end up as exactMatch, but some payers never join the loyalty programme and some members never pay on an account.")
         elif "ent:Party" in pair:
             problems.append(f"{a} exactMatch {b} says every party is a {a.split(':')[1].lower() if b == 'ent:Party' else b.split(':')[1].lower()}, which the case contradicts.")
     for s, p, o in MY_MAPPING:
         if p == "skos:narrowMatch" and o == "ent:Party":
             problems.append(f"{s} narrowMatch ent:Party says Party is the narrower concept. Check the direction.")
     stated = {(s, p, o) for s, p, o in MY_MAPPING} | {(o, p, s) for s, p, o in MY_MAPPING if p in ("skos:relatedMatch", "skos:closeMatch")}
-    for a, b in (("fin:Payer", "crm:Contact"), ("crm:Contact", "fin:Payer")):
+    for a, b in (("fin:Payer", "loy:Member"), ("loy:Member", "fin:Payer")):
         if (a, "skos:broadMatch", b) in stated or (b, "skos:narrowMatch", a) in stated:
             problems.append(f"{a} broadMatch {b} says every {a.split(':')[1].lower()} is a {b.split(':')[1].lower()}, which the case contradicts.")
-    if ("fin:Payer", "skos:closeMatch", "crm:Contact") in stated:
-        problems.append("closeMatch says Payer and Contact can be used interchangeably in some applications. A count of payers and a count of contacts are not interchangeable.")
-    for s in ("fin:Payer", "crm:Contact"):
+    if ("fin:Payer", "skos:closeMatch", "loy:Member") in stated:
+        problems.append("closeMatch says Payer and Member can be used interchangeably in some applications. A count of payers and a count of members are not interchangeable.")
+    for s in ("fin:Payer", "loy:Member"):
         for p in ("skos:relatedMatch", "skos:closeMatch"):
             if (s, p, "ent:Party") in stated:
                 problems.append(f"{s} {p.split(':')[1]} ent:Party loses the fact that every {s.split(':')[1].lower()} is a party. A hierarchical property states it.")

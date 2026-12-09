@@ -1,8 +1,9 @@
-"""Connection and schema for the lab database. One PostgreSQL engine holds the text, the metadata, the vectors and the full-text index."""
+"""Connection and schema for the lab's index. The course warehouse holds it, in the schema m05: one PostgreSQL engine
+holds the text, the metadata, the vectors and the full-text index. The documents themselves are in the warehouse's schema docs."""
 import os, sys, time
 import psycopg
 
-DSN = os.environ.get("LAB_DSN", "host=localhost port=5435 dbname=policy user=lab password=lab")
+DSN = os.environ.get("LAB_DSN", "host=localhost port=5434 dbname=retail user=lab password=lab options=-csearch_path=m05,public")
 
 def connect(wait=30):
     """Return an autocommit connection, waiting up to `wait` seconds for the container to accept connections."""
@@ -12,16 +13,18 @@ def connect(wait=30):
             return psycopg.connect(DSN, autocommit=True)
         except psycopg.OperationalError as e:
             last = e; time.sleep(1)
-    sys.exit(f"Cannot reach PostgreSQL with '{DSN}'.\nIs the container running? Try: docker compose up -d   then   docker compose ps\nLast error: {last}")
+    sys.exit(f"Cannot reach the course warehouse with '{DSN}'.\nIs it running? In the repository's warehouse folder run: "
+             f"docker compose up -d --build   then   python check_warehouse.py\nLast error: {last}")
 
 def vec(v):
     """A Python list of floats as a pgvector literal."""
     return "[" + ",".join(f"{x:.7f}" for x in v) + "]"
 
 def create_schema(con, dim, drop=False):
-    if drop:
-        con.execute("DROP TABLE IF EXISTS chunks, documents, index_runs")
     con.execute("CREATE EXTENSION IF NOT EXISTS vector")
+    con.execute("CREATE SCHEMA IF NOT EXISTS m05")
+    if drop:
+        con.execute("DROP TABLE IF EXISTS m05.chunks, m05.documents, m05.index_runs")
     con.execute("""CREATE TABLE IF NOT EXISTS documents (
         doc_id text PRIMARY KEY, title text NOT NULL, product text NOT NULL, version int NOT NULL,
         effective_date date NOT NULL, status text NOT NULL, audience text[] NOT NULL, indexed_at timestamptz NOT NULL DEFAULT now())""")
@@ -49,7 +52,7 @@ def create_schema(con, dim, drop=False):
 
 def check_model(con, dim):
     """Stop with a clear message when the index was built with a different embedding model from the one in use now."""
-    row = con.execute("SELECT atttypmod FROM pg_attribute WHERE attrelid = to_regclass('chunks') AND attname = 'embedding'").fetchone()
+    row = con.execute("SELECT atttypmod FROM pg_attribute WHERE attrelid = to_regclass('m05.chunks') AND attname = 'embedding'").fetchone()
     if row is None:
         sys.exit("The index does not exist yet. Run: python lab01_enrich.py")
     if row[0] != dim:

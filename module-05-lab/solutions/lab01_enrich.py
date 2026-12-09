@@ -12,7 +12,7 @@ def glossary_terms_in(text, glossary):
     """Return the term_id of every glossary term that the text mentions, by its preferred term or by any synonym.
 
     glossary is a list of dicts with keys term_id, preferred_term, synonyms (a list of strings).
-    Match whole words only, ignoring case: 'TDS' must not match inside 'outdsX', and 'late fee' must match 'Late fee'.
+    Match whole words only, ignoring case: 'COD' must not match inside 'decode', and 'shipping fee' must match 'Shipping fee'.
     Return the ids sorted, each at most once."""
     # Answer. Hint given: loop over the glossary rows; test the preferred term and every synonym as a whole word, ignoring case; collect each term_id once
     found = set()
@@ -26,8 +26,9 @@ def allowed_roles_for(meta):
     """Return the roles that may read a chunk of this document. A chunk inherits the audience of its document.
 
     meta is the front matter of the file: meta["audience"] is a list of role names.
-    Fail closed: if the audience is missing or empty, raise ValueError. A chunk with no entitlement tag must never be indexed,
-    because a filter cannot exclude a row it has no tag for."""
+    Fail closed: if the audience is missing or empty, raise ValueError. Never fill in a default role: that would open the
+    chunk to everyone with that role. An empty list would be filtered out by every query, so it hides a data error that
+    should stop ingestion and be fixed at the source."""
     # Answer. Hint given: read meta['audience']; refuse a missing or empty one with ValueError; return it sorted and without repeats
     roles = [r for r in (meta.get("audience") or []) if r]
     if not roles:
@@ -45,7 +46,7 @@ def main():
     labkit.table(con.execute("SELECT array_to_string(allowed_roles, ', '), count(*) FROM chunks GROUP BY 1 ORDER BY 2 DESC").fetchall(), ["allowed_roles", "chunks"])
     print("\n  Three enriched chunks:")
     labkit.table([(k, ", ".join(g), t[:70].replace("\n", " ") + "...") for k, g, t in con.execute(
-        "SELECT chunk_key, glossary_terms, text FROM chunks WHERE chunk_key IN ('PL-STD:bounce:0','FD-STD:premature:0','CC-CLASSIC:late:1') ORDER BY 1")],
+        "SELECT chunk_key, glossary_terms, text FROM chunks WHERE chunk_key IN ('RETURNS:noreceipt:0','PAY-METHODS:cod:0','DEL-STANDARD:charges:0') ORDER BY 1")],
         ["chunk_key", "glossary_terms", "text"])
     print("\nNext: python check.py 1")
 

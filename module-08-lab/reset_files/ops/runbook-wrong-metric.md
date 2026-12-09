@@ -1,6 +1,6 @@
 # Incident runbook: the assistant gave a wrong metric value
 
-Corvane Pharma is fictional. The commands are those of the lab.
+Veltra Retail is fictional. The commands are those of the lab.
 
 Severity: high when a wrong value reached an executive or left the company, medium otherwise. It rises if the value was used in a decision or a filing.
 Owner of this runbook: assistant product owner, with the data steward of the metric's domain
@@ -17,7 +17,7 @@ Withdraw the metric at the policy decision point. Add the metric to `withdrawn_m
 
 ## 3. Scope
 
-Find when the wrong values started and who received them from the audit table `ops.audit`: rows with point 'metrics tool', decision 'allow' and detail->>'metric' equal to the metric, ordered by `at`. The field detail->>'result_hash' changes at the moment the calculation changed, which dates the fault. List user_id, request_id and detail->>'filters' for every row since then. `ops.spans` gives the full trace of each request.
+Find when the wrong values started and who received them from the audit table `m08.audit`: rows with point 'metrics tool', decision 'allow' and detail->>'metric' equal to the metric, ordered by `at`. The field detail->>'result_hash' changes at the moment the calculation changed, which dates the fault. List user_id, request_id and detail->>'filters' for every row since then. `m08.spans` gives the full trace of each request.
 
 ## 4. Fix
 

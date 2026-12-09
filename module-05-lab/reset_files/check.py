@@ -23,17 +23,17 @@ def attempt(fn, *args):
 
 def check1():
     import lab01_enrich as L
-    g = [dict(term_id="G1", preferred_term="late payment charge", synonyms=["late fee", "overdue fee"]),
-         dict(term_id="G2", preferred_term="tax deducted at source", synonyms=["TDS"]),
-         dict(term_id="G3", preferred_term="prepayment", synonyms=["foreclosure"])]
-    for text, want, why in (("A Late Fee applies after the due date.", ["G1"], "match synonyms, ignoring case"),
-                            ("Prepayment and foreclosure are the same thing; TDS is separate.", ["G2", "G3"], "each id once, sorted"),
-                            ("The outdsx counter and the plate fees.", [], "whole words only: use \\b on both sides"),
-                            ("Tax deducted at source, also the late payment charge.", ["G1", "G2"], "match the preferred term too")):
+    g = [dict(term_id="G1", preferred_term="delivery charge", synonyms=["shipping fee", "delivery fee"]),
+         dict(term_id="G2", preferred_term="cash on delivery", synonyms=["COD"]),
+         dict(term_id="G3", preferred_term="credit note", synonyms=["store credit"])]
+    for text, want, why in (("A Shipping Fee applies to small orders.", ["G1"], "match synonyms, ignoring case"),
+                            ("A credit note is store credit; COD is separate.", ["G2", "G3"], "each id once, sorted"),
+                            ("The decode step and the delivery charges.", [], "whole words only: use \\b on both sides"),
+                            ("Cash on delivery, also the delivery charge.", ["G1", "G2"], "match the preferred term too")):
         got, err = attempt(L.glossary_terms_in, text, g)
         check(f"glossary_terms_in: {why}", got == want, err or f"for {text!r} expected {want}, got {got}")
-    got, err = attempt(L.allowed_roles_for, {"doc_id": "X", "audience": ["team_lead", "agent", "agent"]})
-    check("allowed_roles_for: returns the audience, sorted, each role once", got == ["agent", "team_lead"], err or f"got {got}")
+    got, err = attempt(L.allowed_roles_for, {"doc_id": "X", "audience": ["care_lead", "customer_care", "customer_care"]})
+    check("allowed_roles_for: returns the audience, sorted, each role once", got == ["care_lead", "customer_care"], err or f"got {got}")
     for meta in ({"doc_id": "X", "audience": []}, {"doc_id": "X"}):
         got, err = attempt(L.allowed_roles_for, meta)
         check(f"allowed_roles_for: refuses a document with {'an empty' if 'audience' in meta else 'no'} audience", bool(err) and err.startswith("ValueError"), "raise ValueError, do not return an empty list or a default role")
@@ -41,13 +41,13 @@ def check1():
     if not con.execute("SELECT to_regclass('chunks')").fetchone()[0]:
         return check("the index exists", False, "run python lab01_enrich.py")
     n, = con.execute("SELECT count(*) FROM chunks").fetchone()
-    check(f"the index holds the chunks of the corpus ({n})", n in (130, 127), "run python lab01_enrich.py")
+    check(f"the index holds the chunks of the corpus ({n})", n in (142, 139), "run python lab01_enrich.py")
     bad, = con.execute("SELECT count(*) FROM chunks WHERE cardinality(allowed_roles) = 0").fetchone()
     check("every chunk has at least one entitlement tag", bad == 0)
-    r = con.execute("SELECT allowed_roles FROM chunks WHERE doc_id='FRAUD-PLAYBOOK' LIMIT 1").fetchone()
-    check("fraud playbook chunks are tagged fraud_analyst and team_lead only", bool(r) and r[0] == ["fraud_analyst", "team_lead"], f"got {r and r[0]}")
-    r = con.execute("SELECT glossary_terms, fts_extra FROM chunks WHERE chunk_key='PL-STD:prepayment:0'").fetchone()
-    check("the personal loan prepayment chunk carries term G04 and its synonyms for full-text search", bool(r) and "G04" in r[0] and "foreclosure" in r[1], f"got {r}")
+    r = con.execute("SELECT allowed_roles FROM chunks WHERE doc_id='LP-INVESTIGATION' LIMIT 1").fetchone()
+    check("loss prevention case chunks are tagged legal and loss_prevention only", bool(r) and r[0] == ["legal", "loss_prevention"], f"got {r and r[0]}")
+    r = con.execute("SELECT glossary_terms, fts_extra FROM chunks WHERE chunk_key='PAY-METHODS:cod:0'").fetchone()
+    check("the cash on delivery chunk carries term G03 and its synonyms for full-text search", bool(r) and "G03" in r[0] and "COD" in r[1], f"got {r}")
 
 def check2():
     import lab02_refresh as L
@@ -56,21 +56,21 @@ def check2():
     got, err = attempt(L.plan_changes, {}, {"x": "1"})
     check("plan_changes: an empty index means everything is embedded", got == (["x"], [], []), err or f"got {got}")
     con = db.connect()
-    v = con.execute("SELECT DISTINCT version FROM chunks WHERE doc_id='CC-GOLD'").fetchall()
-    check("the index holds version 4 of CC-GOLD and no other version", v == [(4,)], f"versions in the index: {[x[0] for x in v]}. Run python lab02_refresh.py")
-    r = con.execute("SELECT text FROM chunks WHERE chunk_key='CC-GOLD:late:1'").fetchone()
-    check("the late payment table shows the new charge of 900", bool(r) and "Charge (INR): 900" in r[0])
+    v = con.execute("SELECT DISTINCT version FROM chunks WHERE doc_id='RETURNS'").fetchall()
+    check("the index holds version 4 of RETURNS and no other version", v == [(4,)], f"versions in the index: {[x[0] for x in v]}. Run python lab02_refresh.py")
+    r = con.execute("SELECT text FROM chunks WHERE chunk_key='RETURNS:window:1'").fetchone()
+    check("the return window table shows the new window of 15 days for apparel and footwear", bool(r) and "Apparel and footwear; Return window: 15 days" in r[0])
     n, = con.execute("SELECT count(*) FROM chunks c FULL JOIN documents d USING (doc_id) WHERE doc_id='PROMO-FESTIVE'").fetchone()
     check("the withdrawn offer is gone from chunks and from documents", n == 0, "write withdraw() and run python lab02_refresh.py")
     r = con.execute("SELECT embedded, kept FROM index_runs WHERE note LIKE 'lab 2%' ORDER BY run_id DESC LIMIT 1").fetchone()
-    check("the refresh embedded only the chunks that changed (2 embedded, 7 kept)", r == (2, 7), f"the last refresh embedded {r and r[0]} and kept {r and r[1]}. If you ran it twice, the second run correctly embeds 0: reset with python lab01_enrich.py and run lab 2 once")
+    check("the refresh embedded only the chunks that changed (3 embedded, 8 kept)", r == (3, 8), f"the last refresh embedded {r and r[0]} and kept {r and r[1]}. If you ran it twice, the second run correctly embeds 0: reset with python lab01_enrich.py and run lab 2 once")
 
 def check3():
     import lab03_hybrid as L, embedder
     sql, err = attempt(L.hybrid_sql)
     if err: return check("hybrid_sql returns a statement", False, err)
     con = db.connect()
-    for question, role in (("How much is the bounce charge on a home loan EMI?", "agent"), ("What does CHG-104 cost?", "agent"), ("Which hold code do I place for a suspected account takeover?", "fraud_analyst")):
+    for question, role in (("What is the shipping fee for a Slot Delivery basket of INR 1,200?", "customer_care"), ("What does charge code DLV-202 cost?", "customer_care"), ("Which hold code was placed in the Pune Camp refund abuse case?", "loss_prevention")):
         p = dict(qvec=db.vec(embedder.embed_query(question)), qtext=question, roles=[role], docs=None, n=40, rrf_k=60)
         try:
             cur = con.execute(sql, p); cols = [d.name for d in cur.description]; got = cur.fetchall()
@@ -84,12 +84,12 @@ def check3():
         close = len(got) == len(order) and all(abs(float(s) - want.get(k, -1)) < 1e-9 for k, s in got)
         check(f"scores equal reciprocal rank fusion of the two lists: {question[:40]}...", close, "score = sum of 1.0 / (rrf_k + rank) over the lists a chunk appears in; cut each list at n before fusing")
         check("rows are ordered by score, highest first", [float(s) for _, s in got] == sorted((float(s) for _, s in got), reverse=True))
-    p = dict(qvec=db.vec(embedder.embed_query("hold code HLD-21 account takeover")), qtext="hold code HLD-21 account takeover", roles=["agent"], docs=None, n=40, rrf_k=60)
-    leaked = [k for k, _ in con.execute(sql, p) if k.startswith(("FRAUD", "FEE-WAIVER", "HARDSHIP"))]
-    check("an agent gets no chunk from a restricted document", not leaked, f"returned {leaked}: BOTH branches need the entitlement filter")
-    p.update(roles=["fraud_analyst"], docs=["FRAUD-PLAYBOOK"])
+    p = dict(qvec=db.vec(embedder.embed_query("hold code LP-H2 refund abuse audit finding legal hold")), qtext="hold code LP-H2 refund abuse audit finding legal hold", roles=["customer_care"], docs=None, n=40, rrf_k=60)
+    leaked = [k for k, _ in con.execute(sql, p) if k.startswith(("LP-", "SUPPLIER-", "LEGAL-", "STORE-REFUND"))]
+    check("a customer care executive gets no chunk from a restricted document", not leaked, f"returned {leaked}: BOTH branches need the entitlement filter")
+    p.update(roles=["loss_prevention"], docs=["LP-INVESTIGATION"])
     only = {k.split(":")[0] for k, _ in con.execute(sql, p)}
-    check("the docs parameter restricts both branches", only == {"FRAUD-PLAYBOOK"}, f"documents returned: {sorted(only)}")
+    check("the docs parameter restricts both branches", only == {"LP-INVESTIGATION"}, f"documents returned: {sorted(only)}")
 
 def check4():
     import lab04_evaluate as L
@@ -116,7 +116,12 @@ def check4():
     got, err = attempt(L.bootstrap_ci, [0.5] * 20)
     check("bootstrap_ci: identical values give an interval of zero width", got == (0.5, 0.5), err or f"got {got}")
     f = LAB / "results" / "last_eval.json"
-    check("results/last_eval.json exists (python lab04_evaluate.py has been run)", f.exists())
+    saved = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    stale = sorted({s for runs in saved.values() for r in runs for s in r.get("sections", []) if s.startswith("PROMO-FESTIVE:")})
+    check("results/last_eval.json holds the four methods, run after the refresh of lab 2",
+          f.exists() and sorted(saved) == sorted(["vector", "fts", "hybrid", "hybrid_rerank"]) and not stale,
+          "run python lab04_evaluate.py with no arguments" if not f.exists() or len(saved) != 4
+          else "it returns the withdrawn festive sale terms: run python lab02_refresh.py, then python lab04_evaluate.py")
 
 STAGES = ["candidates", "fusion", "reranking", "chunking", "none"]
 def check5():
@@ -145,7 +150,7 @@ def check6():
         m = re.search(rf"## {head}\s+(.+?)(\n## |\Z)", text, re.S)
         check(f"section '{head}' has at least {words} words", bool(m) and len(m.group(1).split()) >= words)
     m = re.search(r"## Evidence\s+(.+?)(\n## |\Z)", text, re.S)
-    check("the evidence quotes a difference with its interval, such as +0.109 [+0.036, +0.200]", bool(m) and bool(re.search(r"[+-]0\.\d+\s*\[[+-]?0\.\d+,\s*[+-]?0\.\d+\]", m.group(1))))
+    check("the evidence quotes a difference with its interval, such as +0.057 [+0.017, +0.108]", bool(m) and bool(re.search(r"[+-]0\.\d+\s*\[[+-]?0\.\d+,\s*[+-]?0\.\d+\]", m.group(1))))
 
 if __name__ == "__main__":
     which = sys.argv[1] if len(sys.argv) > 1 else ""

@@ -1,4 +1,4 @@
 # Development questions for this domain. D01 and D02 are given. You add D03 (the metric broken down by a dimension), D04 (a graph question) and D05 (a user who is not entitled, status "refused").
-{"qid": "D01", "question": "What was the return rate in Europe in 2026-Q3?", "user": "farid", "category": "metric", "sources": ["metrics"], "status": "answered", "must_contain": [], "metric_request": {"metric": "return_rate", "filters": {"region": ["Europe"], "quarter": ["2026-Q3"]}}}
-{"qid": "D02", "question": "According to the returns standard, at what threshold does a review start?", "user": "asha", "category": "document", "sources": ["documents"], "status": "answered", "must_contain": ["above 6 percent"], "metric_request": null}
+{"qid": "D01", "question": "What was the return rate in the South region in FY26-27 Q2?", "user": "farid", "category": "metric", "sources": ["metrics"], "status": "answered", "must_contain": [], "metric_request": {"metric": "return_rate", "filters": {"region": ["South"], "quarter": ["FY26-27 Q2"]}}}
+{"qid": "D02", "question": "According to the returns standard, at what threshold does a review start?", "user": "asha", "category": "document", "sources": ["documents"], "status": "answered", "must_contain": ["above 5 percent"], "metric_request": null}
 # TODO: add D03, D04 and D05 as three lines of JSON, in the form of the two lines above

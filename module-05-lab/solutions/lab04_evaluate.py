@@ -12,7 +12,7 @@ import db, embedder, labkit
 def recall_at_k(retrieved, relevant, k):
     """Share of the relevant sections that appear in the first k retrieved sections.
 
-    retrieved: list of section ids in rank order, for example ["CC-GOLD:late", "CC-CLASSIC:late"], without repeats.
+    retrieved: list of section ids in rank order, for example ["DEL-EXPRESS:charges", "DEL-STANDARD:charges"], without repeats.
     relevant:  {section id: grade}. Count the sections with grade 2 only (grade 1 is 'related, does not answer').
     Return a float from 0.0 to 1.0. Raise ValueError if no section has grade 2: recall is undefined for such a question."""
     # Answer. Hint given: the grade-2 sections are the answers; count how many of them are in retrieved[:k]
@@ -91,7 +91,7 @@ def main():
     import retriever
     con = db.connect(); cfg = labkit.config()
     modes = sys.argv[1:] or retriever.MODES
-    retriever.search(con, "warm up", "agent", cfg, "hybrid_rerank")           # load the models before timing anything
+    retriever.search(con, "warm up", "customer_care", cfg, "hybrid_rerank")           # load the models before timing anything
     print(f"Embedding model: {embedder.describe()}    k = {cfg['k']}    options on: " + (", ".join(k for k, v in cfg.items() if v is True) or "none (baseline)"))
     table, saved = [], {}
     for mode in modes:

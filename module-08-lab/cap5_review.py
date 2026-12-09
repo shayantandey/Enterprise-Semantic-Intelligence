@@ -14,8 +14,8 @@ import json, sys
 from pathlib import Path
 LAB = Path(__file__).resolve().parent
 sys.path.insert(0, str(LAB))
-SAMPLE = [("What was net revenue in Europe in 2026-Q2?", "farid"), ("Which plants does Baltic Synthesis supply?", "priya"), ("How often are suppliers of active ingredients audited?", "priya"),
-          ("What gifts may staff accept from suppliers?", "asha"), ("Which components does Harbor Elastomers supply?", "priya"), ("How is net revenue defined?", "farid"), ("Who approves a purchase order of EUR 300 thousand?", "priya")]
+SAMPLE = [("What was net revenue in the West region in FY26-27 Q1?", "farid"), ("Which plants does Deccan Spice Mills supply?", "priya"), ("What corrective action deadline applies to a MAJOR finding?", "priya"),
+          ("What gifts may staff accept from suppliers?", "asha"), ("Which ingredients does Kaveri Spice Traders supply?", "priya"), ("How is net revenue defined?", "farid"), ("What approval does a purchase order of INR 30 lakh need?", "priya")]
 
 
 def tally(verdicts):

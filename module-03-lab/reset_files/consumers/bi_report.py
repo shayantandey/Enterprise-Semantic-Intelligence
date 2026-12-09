@@ -31,7 +31,7 @@ def get_metric(metric, start, end, where=None, user="finance"):
     filters = ["t.store_id IN ({})".format(", ".join(f"'{s}'" for s in stores))]
     for column, value in (where or {}).items():
         filters.append(f"t.{column} = '{value}'")
-    last_day = con.execute("SELECT date(?, '-1 day')", (end,)).fetchone()[0]     # the report's date picker is inclusive
+    last_day = con.execute("SELECT (CAST(? AS date) - 1)::text", (end,)).fetchone()[0]     # the report's date picker is inclusive
     sql = SQL[metric].format(filters=" AND ".join(filters))
     value = con.execute(sql, {"start": start, "end": end, "last_day": last_day}).fetchone()[0]
     con.close()

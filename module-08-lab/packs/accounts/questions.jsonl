@@ -1,4 +1,0 @@
-# Development questions for this domain. D01 and D02 are given. You add D03 (the metric broken down by a dimension), D04 (a graph question) and D05 (a user who is not entitled, status "refused").
-{"qid": "D01", "question": "How many ordering customers were there in Europe in 2026-Q3?", "user": "kiran", "category": "metric", "sources": ["metrics"], "status": "answered", "must_contain": [], "metric_request": {"metric": "ordering_customers", "filters": {"region": ["Europe"], "quarter": ["2026-Q3"]}}}
-{"qid": "D02", "question": "How often is a key account reviewed with the customer?", "user": "asha", "category": "document", "sources": ["documents"], "status": "answered", "must_contain": ["every 6 months"], "metric_request": null}
-# TODO: add D03, D04 and D05 as three lines of JSON, in the form of the two lines above

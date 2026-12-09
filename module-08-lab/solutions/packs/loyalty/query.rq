@@ -1,0 +1,8 @@
+# Tier changes proposed and not yet approved, with the tier and the change.
+# area: loyalty    parameters: none
+# words: tier change, tier changes
+# sentence: A change to the {tier} tier, proposed on {proposedOn}, awaits approval: {change}.
+SELECT ?proposal ?tier ?proposedOn ?change WHERE {
+  GRAPH g:loyalty { ?proposal a vr:TierChange ; vr:tier ?tier ; vr:proposedOn ?proposedOn ; rdfs:comment ?change .
+                    FILTER NOT EXISTS { ?proposal vr:approvedOn ?a } }
+} ORDER BY ?proposedOn

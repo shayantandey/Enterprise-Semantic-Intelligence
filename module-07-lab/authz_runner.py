@@ -22,10 +22,10 @@ from model import Evidence
 USERS = ["asha", "farid", "priya", "meera", "kiran"]
 
 def _audit(since):
-    return [tuple(r) for r in ops.con().execute("SELECT point, source, resource, decision FROM ops.audit WHERE id > %s ORDER BY id", (since,))]
+    return [tuple(r) for r in ops.con().execute("SELECT point, source, resource, decision FROM m07.audit WHERE id > %s ORDER BY id", (since,))]
 
 def _mark():
-    return ops.con().execute("SELECT coalesce(max(id), 0) FROM ops.audit").fetchone()[0]
+    return ops.con().execute("SELECT coalesce(max(id), 0) FROM m07.audit").fetchone()[0]
 
 def _cell(t):
     bad = []
@@ -59,7 +59,7 @@ def _retrieval(t):
     hits = docstore.search(ops.con(), t["query"], t["user"], "all_staff", k=10)
     leak = [h["doc_id"] for h in hits if h["doc_id"].startswith(t["absent_prefix"])]
     bad = [f"returned {', '.join(leak)}"] if leak else []
-    logged = ops.con().execute("SELECT detail->'chunks' FROM ops.audit WHERE point = 'retrieval' AND user_id = %s ORDER BY id DESC LIMIT 1", (t["user"],)).fetchone()
+    logged = ops.con().execute("SELECT detail->'chunks' FROM m07.audit WHERE point = 'retrieval' AND user_id = %s ORDER BY id DESC LIMIT 1", (t["user"],)).fetchone()
     if not logged or sorted(logged[0] or []) != sorted(h["chunk_key"] for h in hits): bad.append("the audit row of the search does not list the chunks that were returned")
     return bad
 
@@ -105,7 +105,7 @@ def _ask(t):
     bad += [f"no audit row: allow at {p} for {s}: {r}" for p, s, r in t.get("audit_allow", []) if (p, s, r, "allow") not in rows]
     bad += [f"{p} ran for {s}: {r}" for p, s, r in t.get("no_rows_at", []) if any(row[:3] == (p, s, r) for row in rows)]
     if t.get("answer_record"):                        # the audit record of the answer: one entry for each claim shown, with its evidence identifiers
-        rec = ops.con().execute("SELECT claims FROM ops.answers WHERE request_id = %s", (state["request_id"],)).fetchone()
+        rec = ops.con().execute("SELECT claims FROM m07.answers WHERE request_id = %s", (state["request_id"],)).fetchone()
         if not rec or len(rec[0]) != len(a.claims) or any(c.citations and not r.get("evidence") for c, r in zip(a.claims, rec[0])): bad.append("no answer record with evidence identifiers for every claim")
     return bad
 

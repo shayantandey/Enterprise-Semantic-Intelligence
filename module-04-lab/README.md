@@ -2,21 +2,27 @@
 
 You build every part of a knowledge graph: competency questions, a vocabulary, an ontology, shapes, a
 repository with inference and validation, the data, queries, a virtual graph and a refresh.
-The company and all its data are fictional. Step-by-step instructions are in section 4.11 of the Module 4 page.
+The company is Veltra Retail, the course's fictional retailer, and the data comes from the course warehouse.
+Step-by-step instructions are in section 4.11 of the Module 4 page.
 
 ## What you need
 
-- Docker, running. GraphDB is the only container, and `docker-compose.yml` in this folder starts it.
+- Docker Desktop, running, with the course warehouse started from the repository's `warehouse` folder
+  (`docker compose up -d --build`, then `python check_warehouse.py`). GraphDB is this lab's only container, and
+  `docker-compose.yml` in this folder starts it on the warehouse's Docker network `esi-net`.
 - A web browser, for the GraphDB Workbench at http://localhost:7200 and for WebProtege at https://webprotege.stanford.edu (a free account, and internet access).
-- Python 3.13 and VS Code. Every script uses only the Python standard library.
+- Python 3.11 or later and VS Code. Every script uses only the Python standard library.
 
-GraphDB runs here as version 10.8.14, whose Free edition starts without a licence file.
+GraphDB runs here as version 10.8.14, whose Free edition starts without a licence file. Its image is built from
+`Dockerfile`, which adds the PostgreSQL JDBC driver (`graphdb/jdbc`, BSD 2-clause licence) for the virtual graph.
+No folder on your laptop is shared with the container.
 
 ## Start
 
 1. In VS Code choose File, Open Folder and open this folder. Open a terminal with Terminal, New Terminal.
-2. `python setup_lab.py` writes the warehouse extract and checks Docker. On macOS or Linux use `python3` if `python` is not found.
-3. `docker compose up -d` starts GraphDB. The first start downloads the image (about 550 MB).
+2. `python setup_lab.py` creates the schema `m04` in the course warehouse, writes the warehouse extract and checks Docker.
+   On macOS or Linux use `python3` if `python` is not found.
+3. `docker compose up -d --build` starts GraphDB. The first start downloads the image (about 550 MB) and builds the lab's image.
 4. Open http://localhost:7200.
 
 ## Exercises
@@ -44,10 +50,10 @@ for example `python check.py 3 --answers` publishes the worked ontology if WebPr
 ## Stopping and starting again
 
 - `docker compose stop` stops GraphDB and keeps your repositories. `docker compose start` brings it back.
-- Run one copy of the lab at a time on a machine: the container name and the port are fixed. If you rename the lab folder, run `python reset.py` first, because Docker names the data volume after the folder.
+- Run one copy of the lab at a time on a machine: the container name, the data volume and the port are fixed.
 - `python reset.py` puts the lab back as you received it: it saves the files you changed to a `my_work` folder,
-  restores every lab file, deletes the warehouse extract and removes the GraphDB container with its
-  repositories. The downloaded image is kept. Then start again from step 2 above.
+  restores every lab file, deletes the warehouse extract, drops the schema `m04` from the course warehouse and
+  removes the GraphDB container with its repositories. The downloaded image is kept. Then start again from step 2 above.
   Your WebProtege project is on Stanford's server and is not touched. Delete it there, or create a new one.
 
 ## If something does not work
@@ -57,4 +63,6 @@ for example `python check.py 3 --answers` publishes the worked ontology if WebPr
 | `Cannot reach GraphDB at http://localhost:7200` | Start Docker, run `docker compose up -d`, wait 30 seconds |
 | Port 7200 is already in use | Stop the other program, or change `"7200:7200"` to `"7201:7200"` in `docker-compose.yml` and set the environment variable `GRAPHDB_URL=http://localhost:7201` |
 | A check says the file is not valid Turtle | Read the line GraphDB names. A statement ends with a full stop, and `;` continues the same subject |
-| The Workbench shows no files under Import, Server files | Run the check for that exercise. It copies the file to `graphdb/import` when all checks pass |
+| A file is missing in `graphdb/import` | Run the check for that exercise. It copies the file there when all checks pass. In the Workbench, import it with Import, Upload RDF files |
+| The virtual repository cannot connect to the warehouse | Start the warehouse first, then GraphDB: `docker compose down` and `docker compose up -d` here. GraphDB reaches the warehouse as `esi-warehouse:5432` on the network `esi-net` |
+| GraphDB reports critically low disk space | Free some disk space. The compose file already lowers GraphDB's limits to 1, 2 and 3 percent free |

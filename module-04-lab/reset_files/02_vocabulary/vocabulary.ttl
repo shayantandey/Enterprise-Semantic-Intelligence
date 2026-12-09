@@ -5,71 +5,64 @@
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix voc: <https://example.org/vocab/> .
 @prefix gt: <https://example.org/glossary/> .
-@prefix ph: <https://example.org/pharma#> .
+@prefix vr: <https://example.org/veltra#> .
 
 voc:supply-risk a skos:ConceptScheme ;
-    skos:prefLabel "Medicine supply risk vocabulary"@en ;
-    skos:hasTopConcept voc:component , voc:customer .
+    skos:prefLabel "Private-label supply risk vocabulary"@en ;
+    skos:hasTopConcept voc:component , voc:outlet .
 
 # ---------------------------------------------------------------- component types
 
 voc:component a skos:Concept ; skos:inScheme voc:supply-risk ; skos:topConceptOf voc:supply-risk ;
     skos:prefLabel "Component"@en ;
     skos:altLabel "Material"@en , "Input material"@en ;
-    skos:definition "A material that goes into a finished medicine."@en ;
+    skos:definition "A material that goes into a finished private-label product."@en ;
     skos:exactMatch gt:GT-0410 .
 
-voc:active-ingredient a skos:Concept ; skos:inScheme voc:supply-risk ; skos:broader voc:component ;
-    skos:prefLabel "Active ingredient"@en ;
-    skos:altLabel "API"@en , "Active pharmaceutical ingredient"@en , "Drug substance"@en ;
-    skos:definition "The component that gives a medicine its therapeutic effect."@en ;
+voc:spice a skos:Concept ; skos:inScheme voc:supply-risk ; skos:broader voc:component ;
+    skos:prefLabel "Spice"@en ;
+    skos:altLabel "Masala"@en , "Seasoning"@en , "Condiment"@en ;
+    skos:definition "A dried seed, fruit, root or bark used to flavour or colour food."@en ;
     skos:exactMatch gt:GT-0411 .
 
-voc:excipient a skos:Concept ; skos:inScheme voc:supply-risk ; skos:broader voc:component ;
-    skos:prefLabel "Excipient"@en ;
-    skos:altLabel "Inactive ingredient"@en ;
-    skos:definition "An inactive component, such as a filler or a binder."@en ;
+voc:food-ingredient a skos:Concept ; skos:inScheme voc:supply-risk ; skos:broader voc:component ;
+    skos:prefLabel "Food ingredient"@en ;
+    skos:altLabel "Bulk ingredient"@en ;
+    skos:definition "Any other edible component, such as a grain, a pulse, an oil or sugar."@en ;
     skos:exactMatch gt:GT-0412 .
 
-# TODO 1 (exercise 2): add the concept voc:packaging-component, narrower than voc:component.
-#         Preferred label "Packaging component". Alternative labels "Primary packaging" and "Container closure".
-#         Definition: "A component in contact with the medicine, such as a vial or a stopper."
-#         Glossary match gt:GT-0413. Copy the pattern of voc:excipient.
+# TODO 1 (exercise 2): add the concept voc:packaging-material, narrower than voc:component.
+#         Preferred label "Packaging material". Alternative labels "Food-contact packaging" and "Pouch stock".
+#         Definition: "A component in contact with the food, such as a laminated pouch."
+#         Glossary match gt:GT-0413. Copy the pattern of voc:food-ingredient.
 
-# ---------------------------------------------------------------- customer types
+# ---------------------------------------------------------------- outlet types
 
-voc:customer a skos:Concept ; skos:inScheme voc:supply-risk ; skos:topConceptOf voc:supply-risk ;
-    skos:prefLabel "Customer"@en ;
-    skos:altLabel "Account"@en , "Buyer"@en ;
-    skos:definition "An organization that receives shipments of finished products."@en ;
+voc:outlet a skos:Concept ; skos:inScheme voc:supply-risk ; skos:topConceptOf voc:supply-risk ;
+    skos:prefLabel "Outlet"@en ;
+    skos:altLabel "Point of sale"@en , "Selling location"@en ;
+    skos:definition "A business that sells the retailer's products to shoppers and receives shipments of them."@en ;
     skos:exactMatch gt:GT-0420 .
 
-voc:hospital a skos:Concept ; skos:inScheme voc:supply-risk ; skos:broader voc:customer ;
-    skos:prefLabel "Hospital"@en ;
-    skos:altLabel "Medical centre"@en , "Clinic group"@en ;
-    skos:definition "A customer that administers medicines to patients."@en ;
+voc:store a skos:Concept ; skos:inScheme voc:supply-risk ; skos:broader voc:outlet ;
+    skos:prefLabel "Store"@en ;
+    skos:altLabel "Own store"@en , "Company store"@en ;
+    skos:definition "An outlet that the retailer runs itself."@en ;
     skos:exactMatch gt:GT-0421 .
 
-voc:pharmacy-chain a skos:Concept ; skos:inScheme voc:supply-risk ; skos:broader voc:customer ;
-    skos:prefLabel "Pharmacy chain"@en ;
-    skos:altLabel "Retail pharmacy"@en ;
-    skos:definition "A customer that dispenses medicines through retail pharmacies."@en ;
-    skos:exactMatch gt:GT-0422 .
-
-# TODO 2 (exercise 2): add the concept voc:distributor, narrower than voc:customer.
-#         Preferred label "Distributor". Alternative labels "Wholesaler" and "Stockist".
-#         Definition: "A customer that resells medicines to hospitals and pharmacies."
-#         Glossary match gt:GT-0423.
+# TODO 2 (exercise 2): add the concept voc:franchise-partner, narrower than voc:outlet.
+#         Preferred label "Franchise partner". Alternative labels "Franchisee" and "Partner store".
+#         Definition: "An outlet run by another company under a franchise agreement with the retailer."
+#         Glossary match gt:GT-0422.
 
 # ---------------------------------------------------------------- links from the ontology to the vocabulary
 # Each class points to the concept that names and defines it. A query can then start from a word a person
-# uses, such as "API", and arrive at the class the data is typed with.
+# uses, such as "Masala", and arrive at the class the data is typed with.
 
-ph:Component         rdfs:seeAlso voc:component .
-ph:ActiveIngredient  rdfs:seeAlso voc:active-ingredient .
-ph:Excipient         rdfs:seeAlso voc:excipient .
-ph:Customer          rdfs:seeAlso voc:customer .
-ph:Hospital          rdfs:seeAlso voc:hospital .
-ph:PharmacyChain     rdfs:seeAlso voc:pharmacy-chain .
+vr:Component       rdfs:seeAlso voc:component .
+vr:Spice           rdfs:seeAlso voc:spice .
+vr:FoodIngredient  rdfs:seeAlso voc:food-ingredient .
+vr:Outlet          rdfs:seeAlso voc:outlet .
+vr:Store           rdfs:seeAlso voc:store .
 
-# TODO 3 (exercise 2): link ph:PackagingComponent and ph:Distributor to the two concepts you added.
+# TODO 3 (exercise 2): link vr:PackagingMaterial and vr:FranchisePartner to the two concepts you added.

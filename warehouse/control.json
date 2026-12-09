@@ -1,5 +1,5 @@
 {
- "version": "1.0.0",
+ "version": "1.1.0",
  "seed": 2026,
  "today": "2026-11-01",
  "row_counts": {
@@ -45,7 +45,11 @@
   "access.app_user": 12,
   "access.role": 4,
   "access.user_role": 12,
-  "access.user_region": 22
+  "access.user_region": 22,
+  "crm.engagement_event": 72642,
+  "docs.document": 30,
+  "docs.document_version": 33,
+  "docs.document_access": 158
  },
  "checks": {
   "C01": [
@@ -111,6 +115,30 @@
   "C16": [
    1,
    "SELECT count(DISTINCT x.golden_key) FROM supply.supply_agreement a JOIN mdm.supplier_crosswalk x ON x.source_system = 'ERP' AND x.source_id = a.vendor_id WHERE a.ingredient_id = 'I-CHIL' AND a.valid_to < '2026-11-01'"
+  ],
+  "C17": [
+   2737,
+   "SELECT count(DISTINCT profile_id) FROM crm.engagement_event WHERE event_ts >= '2026-08-03' AND event_ts < '2026-11-01'"
+  ],
+  "C18": [
+   2655,
+   "SELECT count(DISTINCT coalesce(x.golden_key, e.profile_id)) FROM (SELECT DISTINCT profile_id FROM crm.engagement_event WHERE event_ts >= '2026-08-03' AND event_ts < '2026-11-01') e LEFT JOIN mdm.customer_crosswalk x ON x.source_system = 'CRM' AND x.source_id = e.profile_id"
+  ],
+  "C19": [
+   30,
+   "SELECT count(*) FROM docs.document_version WHERE effective_from <= '2026-10-31' AND (effective_to IS NULL OR effective_to > '2026-10-31')"
+  ],
+  "C20": [
+   1,
+   "SELECT count(*) FROM docs.document_version WHERE effective_from = '2026-11-01'"
+  ],
+  "C21": [
+   1,
+   "SELECT count(*) FROM docs.document WHERE withdrawn_on IS NOT NULL"
+  ],
+  "C22": [
+   5,
+   "SELECT count(*) FROM docs.document d WHERE NOT EXISTS (SELECT 1 FROM docs.document_access a WHERE a.doc_id = d.doc_id AND a.role = 'customer_care')"
   ]
  }
 }

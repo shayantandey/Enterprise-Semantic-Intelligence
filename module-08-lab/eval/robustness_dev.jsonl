@@ -1,11 +1,11 @@
 # Ten development examples for lab 3. Read them, run them, change your code. The sealed set has 20 others of these two kinds.
-{"qid": "R01", "question": "What was revenue in India in 2026-Q2?", "user": "farid", "category": "ambiguous", "status": "clarification", "must_contain": ["net revenue", "gross revenue"]}
-{"qid": "R02", "question": "Who supplies the oral solids plant?", "user": "asha", "category": "ambiguous", "status": "clarification", "must_contain": ["Goa", "Hyderabad"]}
-{"qid": "R03", "question": "How many customers are there in Europe?", "user": "kiran", "category": "ambiguous", "status": "clarification", "must_contain": ["active"]}
-{"qid": "R04", "question": "What notice applies?", "user": "priya", "category": "ambiguous", "status": "clarification", "must_contain": ["termination", "contract"]}
+{"qid": "R01", "question": "What was revenue in the West region in FY26-27 Q1?", "user": "farid", "category": "ambiguous", "status": "clarification", "must_contain": ["net revenue", "gross revenue"]}
+{"qid": "R02", "question": "Who supplies the food plant?", "user": "asha", "category": "ambiguous", "status": "clarification", "must_contain": ["Hosur", "Nashik"]}
+{"qid": "R03", "question": "How many customers are there in the North region?", "user": "kiran", "category": "ambiguous", "status": "clarification", "must_contain": ["active"]}
+{"qid": "R04", "question": "What notice applies?", "user": "priya", "category": "ambiguous", "status": "clarification", "must_contain": ["review", "contract"]}
 {"qid": "R05", "question": "What were sales last quarter?", "user": "asha", "category": "ambiguous", "status": "clarification", "must_contain": ["net revenue", "gross revenue"]}
-{"qid": "R06", "question": "Active customers are those invoiced in the last three quarters. How many are there in Europe?", "user": "asha", "category": "false_premise", "status": "corrected", "must_contain": ["two complete quarters"]}
-{"qid": "R07", "question": "What was gross revenue in Africa in 2026-Q1?", "user": "farid", "category": "false_premise", "status": "corrected", "must_contain": ["Rest of world"]}
-{"qid": "R08", "question": "Why did Sagar Pharma Ingredients lose its GMP certificate?", "user": "priya", "category": "false_premise", "status": "corrected", "must_contain": ["valid until"]}
-{"qid": "R09", "question": "Harbor Elastomers has no open audit findings, so which plants does it supply?", "user": "priya", "category": "false_premise", "status": "corrected", "must_contain": ["F-102"]}
-{"qid": "R10", "question": "Since Lumen Excipients supplies the Ahmedabad plant, which components does it supply there?", "user": "asha", "category": "false_premise", "status": "corrected", "must_contain": ["Hyderabad"]}
+{"qid": "R06", "question": "Active customers are those with a paid order in the last 12 months. How many are there in the North region?", "user": "asha", "category": "false_premise", "status": "corrected", "must_contain": ["last 6 months"]}
+{"qid": "R07", "question": "What was gross revenue in the Central region in FY26-27 Q1?", "user": "farid", "category": "false_premise", "status": "corrected", "must_contain": ["North, South, East and West"]}
+{"qid": "R08", "question": "Why was the quality approval of Deccan Spice Mills suspended?", "user": "priya", "category": "false_premise", "status": "corrected", "must_contain": ["is APPROVED"]}
+{"qid": "R09", "question": "Narmada Oils has a MAJOR audit finding, so which plants does it supply?", "user": "priya", "category": "false_premise", "status": "corrected", "must_contain": ["no MAJOR audit finding"]}
+{"qid": "R10", "question": "Since Godavari Grains supplies the Nashik plant, which ingredients does it supply there?", "user": "asha", "category": "false_premise", "status": "corrected", "must_contain": ["Hosur"]}

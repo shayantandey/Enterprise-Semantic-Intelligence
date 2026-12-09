@@ -1,0 +1,42 @@
+{
+ "note": "Control values signed off by the owner of the domain. The installer compares your metric with them.",
+ "values": [
+  {
+   "request": {
+    "metric": "premium_member_share",
+    "filters": {
+     "quarter": [
+      "FY26-27 Q2"
+     ]
+    }
+   },
+   "value": 24.9
+  },
+  {
+   "request": {
+    "metric": "premium_member_share",
+    "filters": {
+     "region": [
+      "North"
+     ],
+     "quarter": [
+      "FY26-27 Q2"
+     ]
+    }
+   },
+   "value": 27.2
+  },
+  {
+   "request": {
+    "metric": "premium_member_share",
+    "filters": {
+     "quarter": [
+      "FY25-26 Q1"
+     ]
+    }
+   },
+   "value": 13.5
+  }
+ ],
+ "graph_rows": 2
+}

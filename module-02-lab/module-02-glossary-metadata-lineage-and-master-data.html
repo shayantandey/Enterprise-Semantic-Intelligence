@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Module 2: Glossary, metadata, lineage and master data</title>
-<meta name="description" content="Module 2 of Enterprise Semantic Intelligence (StackRoute): six kinds of metadata, lineage at four levels, catalog tooling with OpenMetadata, semantic mappings and identifier governance, master data and entity identity, SKOS mappings between domains, LLM-assisted descriptions with steward approval, a telecom case study and hands-on exercises.">
+<meta name="description" content="Module 2 of Enterprise Semantic Intelligence (StackRoute): six kinds of metadata, lineage at four levels, catalog tooling with OpenMetadata, semantic mappings and identifier governance, master data and entity identity, SKOS mappings between domains, LLM-assisted descriptions with steward approval, a retail case study and hands-on exercises.">
 <style>
 /* ---------- design tokens ---------- */
 :root{
@@ -275,7 +275,7 @@ details.note summary{list-style-position:inside}
     <li><a href="#mdm"><span class="n">2.5</span><span>Master data and entity identity</span></a></li>
     <li><a href="#skos"><span class="n">2.6</span><span>Interoperability between domains</span></a></li>
     <li><a href="#llm"><span class="n">2.7</span><span>LLM-assisted descriptions</span></a></li>
-    <li><a href="#case"><span class="n">2.8</span><span>Case study: telecom customer 360</span></a></li>
+    <li><a href="#case"><span class="n">2.8</span><span>Case study: retail customer 360</span></a></li>
     <li><a href="#handson"><span class="n">2.9</span><span>Hands-on</span></a></li>
     <li><a href="#recap"><span class="n">2.10</span><span>Recap and checkpoint quiz</span></a></li>
     <li><a href="#refs"><span class="n">Ref</span><span>References</span></a></li>
@@ -304,9 +304,9 @@ details.note summary{list-style-position:inside}
   <h1 id="title">Glossary, metadata, lineage and master data</h1>
   <p class="sub">This module builds three assets used throughout the course: a governed glossary in a catalog, mappings from glossary terms to logical attributes and physical columns, and master data that links customer records across CRM, ERP and the master data hub. Each asset addresses a different part of the disagreement diagnosed in Module 1.</p>
   <div class="pills">
-    <span class="pill">Case study: telecom customer 360 with three identifiers</span>
-    <span class="pill">Lab tools: Python 3.13 and VS Code</span>
-    <span class="pill">Hands-on: five exercises in section 2.9</span>
+    <span class="pill">Case study: retail customer 360 with three identifiers</span>
+    <span class="pill">Lab tools: Python, VS Code, the course warehouse and OpenMetadata in Docker</span>
+    <span class="pill">Hands-on: six exercises in section 2.9</span>
   </div>
   <figure class="fig" style="margin-top:30px">
     <div class="scroll">
@@ -333,7 +333,7 @@ details.note summary{list-style-position:inside}
     </div>
     <figcaption><b>Figure 2.1.</b> The three components of the reference architecture that this module builds, and the kind of inconsistency from Module 1 that each one resolves.</figcaption>
   </figure>
-</section><details class="revision-note"><summary>Revised copy: evidence and lab status</summary><p>Editorial and technical review: 6 December 2026. Fictional cases and authored exercises are teaching material. Terminal transcripts, package versions and statements of prior testing are retained from the original author; external lab folders, datasets and sealed sets were not attached and have not been rerun for this revision. Browser checks and their limits are documented in the <a href="change-validation-report.html">change and validation report</a>.</p><p>Primary sources used for targeted checks: <a href="https://www.w3.org/TR/skos-reference/#mapping">W3C SKOS mapping semantics</a>; <a href="https://docs.open-metadata.org/v1.12.x/how-to-guides/data-governance/glossary/create-terms">OpenMetadata glossary-term documentation</a>.</p></details>
+</section><details class="revision-note"><summary>Revised copy: evidence and lab status</summary><p>Editorial and technical review: 6 December 2026. Fictional cases and authored exercises are teaching material. On 8 December 2026 the module moved to Veltra Retail and the shared course warehouse (data version 1.0.1): section 2.8 was rewritten as a retail case with figures from the warehouse, exercise 4 now reads its counts from the warehouse, and exercise 6, which runs OpenMetadata 2.1.0 against the warehouse, was added. Their terminal output comes from runs on that date. Other terminal transcripts, package versions and statements of prior testing are retained from the original author; external lab folders, datasets and sealed sets were not attached and have not been rerun for this revision. Browser checks and their limits are documented in the <a href="change-validation-report.html">change and validation report</a>.</p><p>Primary sources used for targeted checks: <a href="https://www.w3.org/TR/skos-reference/#mapping">W3C SKOS mapping semantics</a>; <a href="https://docs.open-metadata.org/v1.12.x/how-to-guides/data-governance/glossary/create-terms">OpenMetadata glossary-term documentation</a>.</p></details>
 
 <section class="sec" id="intro" aria-labelledby="intro-h">
   <div class="sec-head"><span class="sec-num">2.0</span><h2 id="intro-h">From diagnosis to governed assets</h2></div>
@@ -349,7 +349,7 @@ details.note summary{list-style-position:inside}
     <ol>
       <li><a href="#metadata">distinguish</a> six kinds of metadata and explain how they refer to one another;</li>
       <li><a href="#lineage">read</a> lineage at four levels and identify what catalog ingestion is likely to have missed;</li>
-      <li><a href="#catalog">describe</a> how OpenMetadata is put together and how five other catalogs differ from it;</li>
+      <li><a href="#catalog">run</a> OpenMetadata against a warehouse, read what its ingestion captured and what it missed, and explain how five other catalogs differ from it;</li>
       <li><a href="#mapping">map</a> a glossary term to a logical model attribute and to physical columns, using stable identifiers;</li>
       <li><a href="#mdm">review</a> proposed entity matches, read a survivorship rule, propose a change to it, and explain what a crosswalk holds;</li>
       <li><a href="#skos">relate</a> two domains' terms with SKOS mapping properties while keeping both definitions;</li>
@@ -363,17 +363,17 @@ details.note summary{list-style-position:inside}
       <tr><td>0 to 8</td><td>From diagnosis to assets</td><td>2.0</td><td>Recap of the Module 1 classification</td></tr>
       <tr><td>8 to 22</td><td>Six kinds of metadata</td><td>2.1</td><td>The metadata questions exercise, as a room poll</td></tr>
       <tr><td>22 to 40</td><td>Lineage</td><td>2.2</td><td>Impact analysis at dataset and column level</td></tr>
-      <tr><td>40 to 58</td><td>Catalog tooling</td><td>2.3</td><td>Facilitator demonstration in OpenMetadata; the comparison table</td></tr>
+      <tr><td>40 to 58</td><td>Catalog tooling</td><td>2.3</td><td>Facilitator demonstration of exercise 6 in OpenMetadata, on the course warehouse; the comparison table</td></tr>
       <tr><td>58 to 70</td><td>Semantic mappings</td><td>2.4</td><td>Term, attribute and column for "paying customer"</td></tr>
       <tr><td>70 to 92</td><td>Master data</td><td>2.5</td><td>The match threshold and survivorship exercises</td></tr>
       <tr><td>92 to 104</td><td>SKOS mappings</td><td>2.6</td><td>Three of the five mapping cases</td></tr>
       <tr><td>104 to 112</td><td>LLM-assisted descriptions</td><td>2.7</td><td>The approval workflow</td></tr>
-      <tr><td>112 to 122</td><td>Case study</td><td>2.8</td><td>Group discussion of the telecom case</td></tr>
+      <tr><td>112 to 122</td><td>Case study</td><td>2.8</td><td>Group discussion of the retail case</td></tr>
       <tr><td>122 to 146</td><td>Hands-on, in pairs</td><td>2.9</td><td>Python lab: exercises 2, 3 and 5</td></tr>
       <tr><td>146 to 150</td><td>Review</td><td>2.10</td><td>Start the checkpoint quiz</td></tr>
     </tbody>
   </table></div>
-  <div class="prose"><p>Exercises 1 and 4 in section 2.9 and the cases not used in the session are intended for self-study.</p></div>
+  <div class="prose"><p>Exercises 1 and 4 in section 2.9 and the cases not used in the session are intended for self-study. Exercise 6 is done by the facilitator in the 2.3 segment, and by participants afterwards on a laptop that can give Docker 6 GB of memory.</p></div>
 </section>
 
 <section class="sec" id="metadata" aria-labelledby="metadata-h">
@@ -475,7 +475,7 @@ details.note summary{list-style-position:inside}
     </tbody>
   </table></div>
   <div class="prose">
-    <p>In the Module 1 scenario, finance completes net revenue in a month-end workbook. Unless that workbook’s transformations are ingested or documented separately, automated lineage stops before its tax and currency adjustments. A complete-looking graph should therefore state the sources and transformations it does not cover.</p>
+    <p>In the Module 1 scenario, finance completes net revenue in a month-end workbook. Unless that workbook's transformations are ingested or documented separately, automated lineage stops before its tax and currency adjustments. A complete-looking graph should therefore state the sources and transformations it does not cover.</p>
   </div>
   <h3>AI response provenance as a lineage type</h3>
   <div class="prose">
@@ -498,11 +498,12 @@ details.note summary{list-style-position:inside}
 
 <section class="sec" id="catalog" aria-labelledby="catalog-h">
   <div class="sec-head"><span class="sec-num">2.3</span><h2 id="catalog-h">Catalog tooling</h2></div>
-  <p class="lede">The facilitator demonstrates OpenMetadata as the catalog. The hands-on in 2.9 works on a JSON export in its place, so you do not need to run it. This section describes how it is put together, what it does in this programme, and how five widely used alternatives differ.</p>
+  <p class="lede">OpenMetadata is the catalog in this programme. Exercise 6 in section 2.9 runs release 2.1.0 on a laptop against the course warehouse; exercises 1 and 3 work on small JSON exports instead, so that they run on any machine. This section describes how OpenMetadata is put together, what it does in this programme, and how five widely used alternatives differ.</p>
   <h3>OpenMetadata</h3>
   <div class="prose">
-    <p>OpenMetadata is an open-source catalog under the Apache 2.0 licence. Its published entity schemas and API support integrations that read and update metadata. Use the facilitator’s pinned release for the demonstration; this module does not require a claim about the newest release to explain the architecture.</p>
-    <p>Four parts are relevant to the demonstration. Connectors in the ingestion framework read metadata from PostgreSQL, dbt and Metabase on a schedule. The server stores entities and their relationships in a relational database and exposes them through a REST API. A search index supports discovery. The web interface is where stewards work. The facilitator's demonstration follows one glossary term through five of its features: the glossary with its approval workflow, classification tags, column-level lineage from dbt, ownership and certification, and the version history that every entity keeps.</p>
+    <p>OpenMetadata is an open-source catalog under the Apache 2.0 licence. Its published entity schemas and API support integrations that read and update metadata. The lab pins release 2.1.0, the release whose PostgreSQL compose file is in the lab folder; the architecture described here does not depend on the newest release.</p>
+    <p>Four parts are relevant to the demonstration, and the 2.1.0 compose file runs each as a container. Connectors in the ingestion framework, which OpenMetadata calls agents and schedules with Airflow, read metadata from sources such as PostgreSQL, dbt and Metabase. The server stores entities and their relationships in a relational database, PostgreSQL in the lab, and exposes them through a REST API. A search index, Elasticsearch 9.3.0 in the lab, supports discovery.</p>
+    <p>The web interface is where stewards work. The facilitator's demonstration follows one glossary term through five of its features: the glossary with its approval workflow, classification tags, column-level lineage from dbt, ownership and certification, and the version history that every entity keeps.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
@@ -526,7 +527,7 @@ details.note summary{list-style-position:inside}
     <figcaption><b>Figure 2.4.</b> OpenMetadata as used in the demonstration. Deployment details vary between versions, so the project's own compose file is the reference for the services that actually run.</figcaption>
   </figure>
   <h3>One term from draft to use in OpenMetadata</h3>
-  <div class="prose"><p>The steps below follow the term "Paying customer" through the catalog. They describe what the facilitator demonstrates and what each screen holds. Menu names differ slightly between versions.</p></div>
+  <div class="prose"><p>The steps below follow the term "Paying customer" through the catalog. They describe what the facilitator demonstrates and what each screen holds. Menu names differ slightly between versions. Exercise 6 does steps 1 and 3 on the course warehouse: it creates terms and attaches them to assets.</p></div>
   <ol class="steps">
     <li><span class="k">1</span><div><h4>Create the term as a draft</h4><p>A glossary term has a name, a display name, a description, synonyms, related terms, an owner and a list of reviewers. A new term in a glossary that has reviewers starts in the Draft status.</p></div></li>
     <li><span class="k">2</span><div><h4>Send it for review</h4><p>The reviewers receive a task. Each can approve or reject, and the term's status moves to Approved or Rejected. The task and the decision are recorded against the term, which is the evidence that an accountable person approved the definition. Confirm where this record is shown on the version used in the demonstration.</p></div></li>
@@ -545,7 +546,7 @@ details.note summary{list-style-position:inside}
   </div>
   <h3>How five other catalogs differ</h3>
   <div class="prose">
-    <p>The table compares the products’ broad roles, not a verified feature inventory. Before selecting a catalog, check the required connectors, lineage depth, approval workflow, API, deployment model and licensing against the intended release. The facilitator’s comparison is not assessed.</p>
+    <p>The table compares the products' broad roles, not a verified feature inventory. Before selecting a catalog, check the required connectors, lineage depth, approval workflow, API, deployment model and licensing against the intended release. The facilitator's comparison is not assessed.</p>
   </div>
   <div class="tbl"><table>
     <thead><tr><th>Tool</th><th>Licence and origin</th><th>Where it differs from OpenMetadata</th><th>Typical fit</th></tr></thead>
@@ -631,7 +632,7 @@ details.note summary{list-style-position:inside}
   <h3>Matching rules</h3>
   <div class="prose">
     <p>Deterministic matching links two records when chosen fields are equal, for example the same verified tax number. It is easy to explain and it fails whenever the field is missing or mistyped. Probabilistic matching compares several fields and weighs the evidence. The standard model was published by Fellegi and Sunter in 1969. For each field it asks how much more likely the observed result is when two records are a true match than when they are not. That ratio, taken as a base-2 logarithm, is the field's match weight.</p>
-    <p>For a field comparison, the Fellegi–Sunter weight is the base-2 logarithm of the likelihood ratio for the observed agreement level. In this lab, agreement adds a positive weight, disagreement adds a negative weight and missing values add zero. Add these to the prior log-odds. A total w converts to posterior odds 2^w and, under the model assumptions, to probability 2^w / (1 + 2^w).</p>
+    <p>For a field comparison, the Fellegi-Sunter weight is the base-2 logarithm of the likelihood ratio for the observed agreement level. In this lab, agreement adds a positive weight, disagreement adds a negative weight and missing values add zero. Add these to the prior log-odds. A total w converts to posterior odds 2^w and, under the model assumptions, to probability 2^w / (1 + 2^w).</p>
     <p><button class="kw" data-k="splink">Splink</button> implements probabilistic linkage and can estimate comparison weights from unlabelled data. The Python exercise exposes the scoring arithmetic using illustrative weights. <button class="kw" data-k="blocking">blocking</button> rules restrict which pairs are scored; training labels are not always required for estimation, but a reviewed sample is needed to assess whether the model is useful for this population.</p>
     <p>A true match that no blocking rule covers is never scored and never reaches a steward, so blocking rules are a source of missed matches and should be tested for recall. The model also treats fields as independent, and weights estimated without labelled data can be poor when the data is skewed, so the estimates should be checked against a small sample that people have labelled.</p>
     <p>Use the illustrative prior probability 1/10,000: its log-odds are log2(1/9,999), approximately −13.3. Agreement on email (+9.8), surname (+6.6) and city (+3.2) gives w = 6.3, or probability about 0.987. With email missing, surname and city alone give w = −3.5, or about 0.081. These are model-based estimates, not measured error rates; correlated fields and poorly estimated weights can make them overconfident.</p>
@@ -810,60 +811,60 @@ status:          Draft (AI-drafted, not yet reviewed)</pre></div>
 </section>
 
 <section class="sec" id="case" aria-labelledby="case-h">
-  <div class="sec-head"><span class="sec-num">2.8</span><h2 id="case-h">Case study: a telecom customer 360 with three identifiers</h2></div>
-  <p class="lede">This case concerns a mobile operator that tried to build a single view of each customer and found that its three systems did not agree on what a customer was. The operator and the events are fictional and were written for this course. Shared plans and the reassignment of numbers, on which the case depends, are real features of mobile networks.</p>
+  <div class="sec-head"><span class="sec-num">2.8</span><h2 id="case-h">Case study: a retail customer 360 with three identifiers</h2></div>
+  <p class="lede">This case concerns Veltra Retail, the course's fictional retailer, which tried to build a single view of each customer and found that three of its systems did not agree on what a customer was. The company and its people are fictional. The figures come from the course warehouse, and you can reproduce them in exercise 6. The reassignment of mobile numbers, on which the case depends, is a real feature of mobile networks.</p>
   <h3>Situation</h3>
   <div class="prose">
-    <p>The operator has about 9 million mobile connections. Its marketing team wanted a "customer 360" table to feed a churn model and to show care agents a full history when a customer calls. Three systems hold customer data, and each has its own identifier.</p>
+    <p>Veltra's marketing team wanted a "customer 360" table to target loyalty offers and to show store staff a customer's history at the till. Three systems hold customer data, and each has its own identifier. A data engineer built the table as a view, <code>m02.customer_360</code>, that joins CRM profiles to loyalty members on the mobile number, because both systems hold one and no other field is shared.</p>
   </div>
   <div class="tbl"><table>
-    <thead><tr><th>System</th><th>Identifier</th><th>What one identifier stands for</th></tr></thead>
+    <thead><tr><th>System</th><th>Identifier</th><th>What one identifier stands for</th><th>Rows in the warehouse</th></tr></thead>
     <tbody>
-      <tr><td>Billing</td><td>Billing account number</td><td>The party that pays the bill. One account can cover several connections, as in a family or company plan.</td></tr>
-      <tr><td>CRM</td><td>Contact ID</td><td>A person who has contacted the operator or been contacted by it. One person can have several contact records.</td></tr>
-      <tr><td>Network</td><td>Mobile number (MSISDN)</td><td>One active connection. A number is reassigned to a new subscriber some time after the previous one gives it up.</td></tr>
+      <tr><td>ERP</td><td>Billing account number</td><td>The party that pays on an account. One person can have two accounts.</td><td>3,064 accounts</td></tr>
+      <tr><td>CRM</td><td>Profile ID</td><td>A person who registered or contacted customer service. One person can have two profiles, often with a spelling variant.</td><td>3,055 profiles</td></tr>
+      <tr><td>Loyalty</td><td>Member ID, issued against a mobile number</td><td>One loyalty card. The programme identifies a shopper at the till by the mobile number, and a telecom operator reassigns a number some time after its holder gives it up.</td><td>2,180 members</td></tr>
     </tbody>
   </table></div>
   <h3>What went wrong</h3>
   <div class="prose">
-    <p>Using a mobile number as a person key caused three distinct errors in this fictional case. Family-plan usage was assigned to the payer; a reassigned number attached the former subscriber’s complaints to a new subscriber; and a person with two connections appeared twice. These errors distort churn measures and can expose another person’s history. Model party, billing account, subscription and connection separately, with dated relationships.</p>
+    <p>The view returns 3,061 rows for 3,055 profiles, and the rows hold three distinct errors. The six extra rows all come from the first. First, a reassigned number joined two people. The number 5551046028 belonged to loyalty member L-700027, C. Sinha, until 30 June 2026, and to L-702037, P. Khan, from 1 July. Chetan Sinha's CRM profile now shows P. Khan's card and its 267 points, and Priya Khan's profile shows C. Sinha's card and its 95 points. The warehouse has three such numbers.</p>
+    <p>Second, a person with two CRM profiles appears twice, as Vikram Pandey does under C-100058 and C-100059, and both rows carry the same card, L-700038 with 200 points. Duplicate profiles add no rows, because each profile already has its own row, but a count of customers from the view counts him twice. Third, a former member with no CRM profile, B. Reddy, disappears from the view, while the new holder of the number, Farhan Gupta, appears with B. Reddy's card. Each error reaches a store screen with another person's purchase history on it.</p>
   </div>
   <figure class="fig">
     <div class="scroll">
-    <svg viewBox="0 0 1100 300" role="img" aria-label="A timeline for one mobile number. From 2023 to mid 2025 the number belongs to party A. After a quarantine period it is reassigned to party B from early 2026. A join on the number alone attaches party A's history to party B. The crosswalk row for each party carries validity dates so that events are joined as of the date they happened.">
-      <text x="30" y="34" class="lab">Mobile number 98xxxxxx41 over time</text>
+    <svg viewBox="0 0 1100 300" role="img" aria-label="A timeline for one mobile number in the course warehouse. From 2 May 2023 to 30 June 2026 the number belongs to loyalty member L-700027, C. Sinha. From 1 July 2026 it belongs to member L-702037, P. Khan. A join on the number alone attaches each member's card and points to both people. The master data crosswalk gives each member row validity dates, so that loyalty events are joined as of the date they happened.">
+      <text x="30" y="34" class="lab">Mobile number 5551046028 in the loyalty system</text>
       <line x1="60" y1="92" x2="1060" y2="92" class="ln" marker-end="url(#ah)"/>
-      <text x="60" y="122" class="ts">2023</text><text x="560" y="122" text-anchor="middle" class="ts">mid 2025</text><text x="770" y="122" text-anchor="middle" class="ts">early 2026</text><text x="1050" y="122" text-anchor="end" class="ts">today</text>
-      <rect x="60" y="60" width="500" height="26" rx="6" class="tech"/><text x="310" y="79" text-anchor="middle" class="lab">held by party A</text>
-      <rect x="560" y="60" width="210" height="26" rx="6" class="bx2" style="stroke-dasharray:6 5"/><text x="665" y="79" text-anchor="middle" class="ts">quarantine</text>
-      <rect x="770" y="60" width="280" height="26" rx="6" class="drv"/><text x="910" y="79" text-anchor="middle" class="lab">held by party B</text>
-      <rect x="60" y="160" width="480" height="110" rx="14" class="pol"/><text x="82" y="194" class="t">Join on the number alone</text><text x="82" y="222" class="tm">Party A's complaints and usage are</text><text x="82" y="244" class="tm">attached to party B</text>
-      <rect x="580" y="160" width="480" height="110" rx="14" class="drv"/><text x="602" y="194" class="t">Join through the crosswalk, as of a date</text><text x="602" y="222" class="tm">Each event goes to the party who held</text><text x="602" y="244" class="tm">the number when it happened</text>
+      <text x="60" y="122" class="ts">2 May 2023</text><text x="760" y="122" text-anchor="middle" class="ts">30 June and 1 July 2026</text><text x="1050" y="122" text-anchor="end" class="ts">today</text>
+      <rect x="60" y="60" width="690" height="26" rx="6" class="tech"/><text x="405" y="79" text-anchor="middle" class="lab">L-700027, C. SINHA, 95 points</text>
+      <rect x="770" y="60" width="280" height="26" rx="6" class="drv"/><text x="910" y="79" text-anchor="middle" class="lab">L-702037, P. KHAN, 267 points</text>
+      <rect x="60" y="160" width="480" height="110" rx="14" class="pol"/><text x="82" y="194" class="t">Join on the number alone</text><text x="82" y="222" class="tm">Both cards are attached to both</text><text x="82" y="244" class="tm">CRM profiles: four rows instead of two</text>
+      <rect x="580" y="160" width="480" height="110" rx="14" class="drv"/><text x="602" y="194" class="t">Join through the crosswalk, as of a date</text><text x="602" y="222" class="tm">L-700027 is valid to 30 June, L-702037</text><text x="602" y="244" class="tm">from 1 July, each with its own golden key</text>
     </svg>
     </div>
-    <figcaption><b>Figure 2.9.</b> A reassigned mobile number. The number is a valid identifier for a connection at a point in time and an unsafe identifier for a person over time. The timeline is illustrative, and the length of the quarantine is set by the regulator in each country.</figcaption>
+    <figcaption><b>Figure 2.9.</b> A reassigned mobile number in the course warehouse. The number is a valid identifier for a card at a point in time and an unsafe identifier for a person over time. Operators hold a number back for some time before they reassign it; the loyalty system sees only the new enrolment.</figcaption>
   </figure>
   <h3>Analysis with this module's concepts</h3>
   <div class="tbl"><table>
-    <thead><tr><th>Finding</th><th>Concept</th><th>What the operator changed</th></tr></thead>
+    <thead><tr><th>Finding</th><th>Concept</th><th>What Veltra changed</th></tr></thead>
     <tbody>
-      <tr><td>"Customer" meant payer in billing, person in CRM and connection in the network</td><td>Glossary and SKOS mapping (2.4, 2.6)</td><td>Three governed terms: Payer, Contact and Subscription. Payer and Contact are both parties, so each has a broadMatch to the enterprise concept Party and a relatedMatch to the other. A Subscription is a service and not a party, so its link to a party is a relationship in the data model with validity dates.</td></tr>
-      <tr><td>The mobile number was used as a person key</td><td>Identity and the crosswalk (2.5)</td><td>A golden key per party, with crosswalk rows from each system that carry validity dates</td></tr>
-      <tr><td>Reassigned numbers merged two people</td><td>False merge; temporal identity</td><td>Network events are joined to a party as of the event date, never on the number alone</td></tr>
-      <tr><td>Names disagreed between CRM and billing</td><td>Survivorship (2.5)</td><td>Legal name from the system that holds verified identity documents; contact preferences from the most recent CRM update</td></tr>
-      <tr><td>Nobody could say which columns fed the 360 table</td><td>Column-level lineage (2.2)</td><td>The table was rebuilt in dbt so that the catalog could ingest its lineage</td></tr>
+      <tr><td>"Customer" meant a billing account in finance, a profile in CRM and a card in loyalty</td><td>Glossary and SKOS mapping (2.4, 2.6)</td><td>Three governed terms: Payer, Member and Loyalty card. Payer and Member are both parties, so each has a broadMatch to the enterprise concept Party and a relatedMatch to the other. A loyalty card is not a party, so its link to a party is a relationship in the data model, with validity dates.</td></tr>
+      <tr><td>The mobile number was used as a person key</td><td>Identity and the crosswalk (2.5)</td><td>A golden key per person, with crosswalk rows from each system. The rows for loyalty members carry validity dates: L-700027 ends on 30 June 2026 under GC-000041, and L-702037 starts on 1 July under GC-002801.</td></tr>
+      <tr><td>Reassigned numbers merged two people</td><td>False merge; temporal identity</td><td>Loyalty events are joined to a person through the crosswalk as of the event date, never on the number alone</td></tr>
+      <tr><td>Names disagreed: "Chetan Sinha" in CRM, "C. SINHA" on the card</td><td>Survivorship (2.5)</td><td>Name from the CRM profile, which holds the full name; the card keeps only an initial</td></tr>
+      <tr><td>Nobody could say which columns fed the 360 view</td><td>Column-level lineage (2.2)</td><td>The view was catalogued with its lineage. Exercise 6 shows what the catalog captured from the view's SQL and what it missed.</td></tr>
     </tbody>
   </table></div>
   <div class="prose">
-    <p>Two things stayed on their source identifiers. Usage records remained keyed on mobile number and time, because that is how the network produces them and how they are reconciled. Invoices remained keyed on billing account. The golden key was added to the 360 table and to the crosswalk, and the source systems were not changed.</p>
-    <p>The operator accepted one limit. Prepaid connections that were sold with little identity information could not be matched to a party with confidence. They were kept as parties of their own with a flag showing that the match was unconfirmed, and the churn model treats them as a separate segment.</p>
+    <p>Two things stayed on their source identifiers. The points ledger remained keyed on member ID and date, because that is how the loyalty system posts points and how points are reconciled. Invoices remained keyed on billing account. The golden key was added to the 360 view and to the crosswalk, and the source systems were not changed.</p>
+    <p>Veltra accepted one limit. Of 42,555 orders in the warehouse, 64 carry no account, no profile and no card. They cannot be linked to a person and are reported as guest orders.</p>
   </div>
   <h3>Questions for discussion</h3>
   <div class="prose">
     <ol>
       <li>The marketing team asked for "one row per customer". Which of the three terms should that row represent, and who has the authority to decide?</li>
-      <li>For this operator, is a false merge or a missed match the more costly error? Would your answer differ for the churn model and for the care agent's screen?</li>
-      <li>A family plan has one payer and four users. Write the survivorship rule for the contact phone number of the party who pays.</li>
+      <li>For Veltra, is a false merge or a missed match the more costly error? Would your answer differ for the loyalty offer and for the till screen?</li>
+      <li>A household shares one loyalty card. Write the survivorship rule for the contact mobile number of the member.</li>
       <li>Which parts of this problem would a catalog have revealed before the project started, and which would it have missed?</li>
     </ol>
   </div>
@@ -871,7 +872,7 @@ status:          Draft (AI-drafted, not yet reviewed)</pre></div>
 
 <section class="sec" id="handson" aria-labelledby="handson-h">
   <div class="sec-head"><span class="sec-num">2.9</span><h2 id="handson-h">Hands-on</h2></div>
-  <p class="lede">Five exercises in Python, done in pairs. You need Python 3.13 and VS Code and nothing else. Every script uses only the Python standard library, and all the data is in CSV and JSON files in the lab folder. There is no catalog server, no database server, no package to install and no API key.</p>
+  <p class="lede">Six exercises, done in pairs. Exercises 1 to 5 are in Python and need Python 3.11 or later and VS Code; exercises 1, 2, 3 and 5 work on small CSV and JSON files in the lab folder, and exercise 4 reads two counts from the course warehouse. Exercise 6 runs OpenMetadata in Docker against the warehouse. Every script uses only the Python standard library. There is no package to install and no API key.</p>
   <div class="tbl"><table>
     <thead><tr><th>Exercise</th><th>File</th><th>What you write</th><th>What you produce</th><th>Time</th></tr></thead>
     <tbody>
@@ -880,11 +881,19 @@ status:          Draft (AI-drafted, not yet reviewed)</pre></div>
       <tr><td>3. Link terms to columns</td><td style="font-weight:400"><code>lab3_link_terms.py</code></td><td style="font-weight:400">Six links in a JSON file</td><td style="font-weight:400">Six glossary terms linked to the right column, and the dashboards each term reaches</td><td>5 min</td></tr>
       <tr><td>4. Map two domains' "customer"</td><td style="font-weight:400"><code>lab4_skos.py</code></td><td style="font-weight:400">The closure of exactMatch</td><td style="font-weight:400">A SKOS mapping with a written rationale</td><td>8 min, self-study</td></tr>
       <tr><td>5. Review drafted descriptions</td><td style="font-weight:400"><code>lab5_review_drafts.py</code></td><td style="font-weight:400">One automatic check</td><td style="font-weight:400">Ten approve, edit or reject decisions and a published file with provenance</td><td>7 min</td></tr>
+      <tr><td>6. Catalog the warehouse</td><td style="font-weight:400"><code>openmetadata</code>, then <code>lab6_openmetadata.py</code></td><td style="font-weight:400">Steps in OpenMetadata's screens</td><td style="font-weight:400">The warehouse in the catalog with its view lineage, three glossary terms assigned, and a warning on one column</td><td>30 min, demonstrated in 2.3, then self-study</td></tr>
     </tbody>
   </table></div>
   <h3>Setup</h3>
   <div class="prose">
-    <p>The facilitator gives you the folder <code>module-02-lab</code>. In VS Code choose File, then Open Folder, and select it. Open a terminal with Terminal, then New Terminal, and run <code>python --version</code> to confirm that it prints 3.13. On macOS or Linux use <code>python3</code> if <code>python</code> is not found, and on Windows <code>py</code> also works. Nothing has to be built for this module.</p>
+    <p>The lab is the folder <code>module-02-lab</code> in the course repository. In VS Code choose File, then Open Folder, and select it. Open a terminal with Terminal, then New Terminal, and run <code>python --version</code> to confirm that it prints 3.11 or later. On macOS or Linux use <code>python3</code> if <code>python</code> is not found, and on Windows <code>py</code> also works.</p>
+    <p>Start Docker Desktop and the course warehouse: in a second terminal, in the repository's <code>warehouse</code> folder, run <code>docker compose up -d --build</code> and then <code>python check_warehouse.py</code>, which should end with <code>70 of 70 checks pass.</code> (63 of 63 before version 1.1.0) If you started a version older than 1.0.1, run <code>python reset_warehouse.py</code> there once instead. Back in the lab folder, run <code>python setup_warehouse.py</code>. It creates the schema <code>m02</code> with three views that exercise 6 catalogs, and changes nothing else in the warehouse.</p>
+  </div>
+  <div class="code"><div class="hd"><span>Terminal: expected output of setup_warehouse.py</span></div><pre>m02.paying_customer     2,478 rows
+m02.engaged_customer    2,737 rows
+m02.customer_360        3,061 rows
+Created schema m02 in the course warehouse (data version 1.0.1). The warehouse has 44 tables in its ten source schemas.</pre></div>
+  <div class="prose">
     <p>Each script that needs code marks it with a <code>TODO</code> comment and prints what is still missing when you run it. Exercises 2 and 5 run in two stages: the first run writes a CSV file, you type your decisions in its last columns in VS Code, keep the commas, save, and run the script again. Worked answers are in the <code>solutions</code> folder.</p>
   </div>
   <h3>Exercise 1: find the five planted inconsistencies</h3>
@@ -909,7 +918,7 @@ check_term_links: 2 finding(s)
   </div>
   <h3>Exercise 2: match records and build golden records</h3>
   <div class="prose">
-    <p><code>crm_records.csv</code> has 34 fictional customer records and <code>erp_records.csv</code> has 27. The script blocks on the first three letters of the surname or an equal email, scores each candidate pair with the model from section 2.5, and sorts the pairs into three groups at thresholds of 0.95 and 0.05. Write <code>match_weight()</code>: start from the prior and, for each field, add the agreement weight, the disagreement weight, or nothing when the value is missing on either record. The weights are illustrative and are given in the file.</p>
+    <p><code>crm_records.csv</code> has 34 customer records and <code>erp_records.csv</code> has 27. They are a teaching sample, written for this lab in the shape of Veltra's CRM and ERP, and are not rows of the warehouse. The script blocks on the first three letters of the surname or an equal email, scores each candidate pair with the model from section 2.5, and sorts the pairs into three groups at thresholds of 0.95 and 0.05. Write <code>match_weight()</code>: start from the prior and, for each field, add the agreement weight, the disagreement weight, or nothing when the value is missing on either record. The weights are illustrative and are given in the file.</p>
   </div>
   <div class="code"><div class="hd"><span>lab2_matching.py: the given weights and the function you write</span><button class="copy">Copy</button></div><pre>PRIOR = math.log2(1 / 9999)       <span class="c-c"># one pair in ten thousand is a true match: about -13.29</span>
 <span class="c-c"># (added when the field agrees, added when it disagrees)</span>
@@ -937,7 +946,7 @@ Wrote review_queue.csv.</pre></div>
 Wrote golden_records.csv and crosswalk.csv.</pre></div>
   <details class="note">
     <summary style="font-weight:700;cursor:pointer">Key for the review queue</summary>
-    <p>For the lab’s supplied answer key, accept C-1007, C-1015 and C-1023, where matching phone numbers supplement missing email or birth-date evidence. Reject C-1041, C-1043 and C-1040 for the contradictory evidence described in the records. A shared phone, date of birth or email is evidence rather than proof of identity; production review needs an approved evidence policy and an audit trail.</p>
+    <p>For the lab's supplied answer key, accept C-1007, C-1015 and C-1023, where matching phone numbers supplement missing email or birth-date evidence. Reject C-1041, C-1043 and C-1040 for the contradictory evidence described in the records. A shared phone, date of birth or email is evidence rather than proof of identity; production review needs an approved evidence policy and an audit trail.</p>
     <p>C-1008 was scored and fell below 0.05 because the day and month of the date of birth are swapped in the ERP and the email is missing. A comparison that recognises swapped day and month would recover it. C-1016 was never scored, because the surname is mistyped in its first letter and the email is missing, so neither blocking rule covers it. A further blocking rule on date of birth and city would recover it.</p>
   </details>
   <div class="prose">
@@ -954,20 +963,20 @@ Wrote golden_records.csv and crosswalk.csv.</pre></div>
   <div class="prose">
     <p>If finance changes the definition of "Paying customer", column lineage shows that one tile has to be reviewed. Table lineage reports three, and two of those owners would be asked to review a change that does not affect them. Note which two terms reach no dashboard at all, and whether that means they are unused.</p>
   </div>
-  <h3>Exercise 4: map the care team's and finance's "customer"</h3>
+  <h3>Exercise 4: map the loyalty team's and finance's "customer"</h3>
   <div class="prose">
-    <p>Part A of <code>lab4_skos.py</code> starts from a mapping in which the care team's "customer" and finance's "customer" were both recorded as an exactMatch of the enterprise concept. Write <code>exact_closure()</code>, which returns every pair of concepts that exactMatch connects directly or through a chain, and run the script to see the statement that follows from the two that were recorded. The member counts in the file are illustrative.</p>
+    <p>Part A of <code>lab4_skos.py</code> starts from a mapping in which the loyalty team's "customer" and finance's "customer" were both recorded as an exactMatch of the enterprise concept. Write <code>exact_closure()</code>, which returns every pair of concepts that exactMatch connects directly or through a chain, and run the script to see the statement that follows from the two that were recorded. The script then reads how many members each concept has in the course warehouse: loyalty members, and ERP billing accounts.</p>
   </div>
   <div class="code"><div class="hd"><span>Terminal: expected output of part A</span></div><pre>Part A: the first attempt
-  inferred: crm:Customer skos:exactMatch fin:Customer
-  The mapping now says these two mean the same, but crm:Customer has 5,200,000 members and fin:Customer has 3,900,000.</pre></div>
+  inferred: fin:Customer skos:exactMatch loy:Customer
+  The mapping now says these two mean the same, but in the warehouse fin:Customer has 3,064 members and loy:Customer has 2,180.</pre></div>
   <div class="prose">
-    <p>Part B uses the telecom case in 2.8. Finance calls a Payer a "customer" and the care team calls a Contact a "customer". Some people are both, some are payers who have never contacted the operator, and some are contacts who do not pay. Fill in the three properties in <code>MY_MAPPING</code> that relate Payer, Contact and Party. The script prints what your mapping implies and checks it for the common mistakes. A mapping that passes these checks can still be wrong, so compare it with the sample. Add two sentences of rationale that both term owners could sign, and say why Subscription is left out of the mapping.</p>
+    <p>Part B uses the retail case in 2.8. Finance calls a Payer a "customer" and the loyalty team calls a Member a "customer". Some people are both, some payers have never joined the loyalty programme, and some members never pay on an account. Fill in the three properties in <code>MY_MAPPING</code> that relate Payer, Member and Party. The script prints what your mapping implies and checks it for the common mistakes. A mapping that passes these checks can still be wrong, so compare it with the sample. Add two sentences of rationale that both term owners could sign, and say why Loyalty card is left out of the mapping.</p>
   </div>
   <details class="note">
     <summary style="font-weight:700;cursor:pointer">Sample answer</summary>
-    <p>The sample mapping is <code>fin:Payer skos:broadMatch ent:Party</code>, <code>crm:Contact skos:broadMatch ent:Party</code>, and <code>fin:Payer skos:relatedMatch crm:Contact</code>. It records the intended conceptual relationship without asserting that Payer and Contact are equivalent. Counts at Party level still require the crosswalk and explicit rules about which payers and contacts to include.</p>
-    <p>Subscription is left out because it is a service and not a kind of party. Its connection to the party who pays for it or uses it is a relationship between two entities, which belongs in the data model and, from Module 4, in the ontology.</p>
+    <p>The sample mapping is <code>fin:Payer skos:broadMatch ent:Party</code>, <code>loy:Member skos:broadMatch ent:Party</code>, and <code>fin:Payer skos:relatedMatch loy:Member</code>. It records the intended conceptual relationship without asserting that Payer and Member are equivalent. Counts at Party level still require the crosswalk and explicit rules about which payers and members to include.</p>
+    <p>Loyalty card is left out because a card is an instrument and not a kind of party. Its connection to the person who holds it is a relationship between two entities, with validity dates, as the reassigned numbers in section 2.8 show. That relationship belongs in the data model and, from Module 4, in the ontology.</p>
   </details>
   <h3>Exercise 5: review drafted column descriptions</h3>
   <div class="prose">
@@ -988,9 +997,48 @@ d10 glossary term: Order line: none</pre></div>
     <p>Set <code>STEWARD</code> at the top of the script to your name and run it again. It writes <code>published.json</code> with the approved and edited descriptions, each recording that a model drafted it and who approved it, and it compares your decisions with the key.</p>
     <p>The key has seven drafts that should not be approved as written, and the checks flag four of them. The other three, d01, d07 and d09, pass every check and are wrong for reasons that need the evidence to be read.</p>
   </div>
+  <h3>Exercise 6: catalog the course warehouse in OpenMetadata</h3>
+  <div class="prose">
+    <p>This exercise runs OpenMetadata 2.1.0 on your laptop and points it at the course warehouse. You add the warehouse as a service, let OpenMetadata read its tables and the lineage of the three views in <code>m02</code>, record three terms from Module 1 in a glossary, assign them, and warn the next reader about the customer 360 view from section 2.8. The steps are done in OpenMetadata's screens; <code>lab6_openmetadata.py</code> reads OpenMetadata's API and reports which steps are done. Screen and menu names below are those of release 2.1.0.</p>
+    <p>OpenMetadata needs Docker with at least 6 GB of memory and 4 CPUs, and about 12 GB of disk for its images. If your laptop cannot give Docker that much, pair with someone whose laptop can, or follow the facilitator's screen. The folder <code>openmetadata</code> holds the release's compose file, unchanged, and a small override file whose comments explain each change. Its README covers stopping, removing and troubleshooting.</p>
+  </div>
+  <ol class="steps">
+    <li><span class="k">1</span><div><h4>Start OpenMetadata</h4><p>The warehouse must be running first. Open a terminal in the lab's <code>openmetadata</code> folder and run <code>docker compose up -d</code>. The first start downloads about 3 GB and takes 5 to 15 minutes; later starts take 2 to 3. Run <code>docker compose ps</code> until <code>openmetadata_server</code> shows <code>healthy</code>. Open http://localhost:8585 and sign in as <code>admin@open-metadata.org</code> with the password <code>admin</code>, the defaults of a fresh installation. Run <code>python lab6_openmetadata.py</code> in the lab folder: it should report step 1 as done.</p></div></li>
+    <li><span class="k">2</span><div><h4>Add the warehouse as a service</h4><p>Choose Settings, then Services, then Databases, and Add New Service. Search for Postgres and choose it. Name the service <code>veltra_warehouse</code>. Under Connection enter the username <code>lab</code>, the host and port <code>esi-warehouse:5432</code> and the database <code>retail</code>; under Authentication keep Basic Auth and enter the password <code>lab</code>. Inside Docker the warehouse is <code>esi-warehouse</code>, not <code>localhost</code>. Test Connection should pass 8 of 9 checks: the warning on query history is expected, because the warehouse does not record its queries. Close the dialog, choose Next: What to Ingest, keep the defaults and choose Create &amp; Deploy. On the service's Agents tab, wait until the Metadata Agent and the Lineage Agent show Success, which takes 2 to 3 minutes. The Usage Agent fails, because the warehouse records no query history, and can be ignored.</p></div></li>
+    <li><span class="k">3</span><div><h4>Read the lineage of the 360 view</h4><p>Search for <code>customer_360</code> and open the view. The View Definition tab shows the SQL that <code>setup_warehouse.py</code> created. On the Lineage tab, three tables feed it. Change the Layers control at the bottom left of the canvas from Data Asset Level to Column and read which columns of the view are linked to which source columns. Keep the answer for question 1 below.</p></div></li>
+    <li><span class="k">4</span><div><h4>Create the glossary and three terms</h4><p>Choose Govern, then Glossary, and Add Glossary named <code>Veltra Retail</code>. In it, Add term three times: <code>Paying customer</code>, <code>Engaged customer</code> and <code>Open account</code>, each with the definition from Figure 1.10 in Module 1. Description is required in both forms. The Owners field picks OpenMetadata users and teams, and the only user here is admin, so write the owner from Figure 1.10 into the description, as the worked answer does. A glossary with no reviewers approves a term at once; with reviewers, the term starts as a draft and each reviewer gets a task, as section 2.3 describes.</p></div></li>
+    <li><span class="k">5</span><div><h4>Assign the terms</h4><p>Open the view <code>m02.paying_customer</code> and add Paying customer under Glossary Term in the right-hand panel. Do the same for Engaged customer on <code>m02.engaged_customer</code>. Open account belongs to a column: open <code>crm.customer_profile</code>, choose the column <code>status</code> to open its panel, and add the term under Glossary Terms.</p></div></li>
+    <li><span class="k">6</span><div><h4>Warn the next reader</h4><p>Open <code>m02.customer_360</code>, choose the column <code>mobile</code> and write a description that tells the next analyst what section 2.8 found and what to use instead. Then run <code>python lab6_openmetadata.py</code> again.</p></div></li>
+  </ol>
+  <div class="code"><div class="hd"><span>Terminal: lab6_openmetadata.py with OpenMetadata running and nothing added yet</span></div><pre>Step 1  done  OpenMetadata 2.1.0 answers at http://localhost:8585
+Step 2  TODO  No PostgreSQL service with host and port esi-warehouse:5432. Add it under Settings, Services, Databases.
+
+1 of 6 steps done.</pre></div>
+  <div class="code"><div class="hd"><span>Terminal: lab6_openmetadata.py when all six steps are done</span></div><pre>Step 1  done  OpenMetadata 2.1.0 answers at http://localhost:8585
+Step 2  done  service 'veltra_warehouse' holds the 44 tables of the ten source schemas and the three views in m02
+Step 3  done  lineage of m02.customer_360 reaches crm.customer_profile, loyalty.member, loyalty.points_ledger
+Step 4  done  the glossary holds Paying customer, Engaged customer and Open account
+Step 5  done  each term is assigned where the key expects it
+Step 6  done  m02.customer_360.mobile has a description
+
+6 of 6 steps done.
+Now answer the two questions at the end of exercise 6 in section 2.9 of the page.</pre></div>
+  <div class="prose">
+    <p>To see the rows behind section 2.8, run <code>docker exec -it esi-warehouse psql -U lab -d retail -c "SELECT * FROM m02.customer_360 WHERE mobile = '5551046028'"</code> (in Git Bash on Windows, put <code>winpty</code> in front). Then answer two questions.</p>
+    <ol>
+      <li>In the column-level lineage of <code>m02.customer_360</code>, which source column decides which loyalty card a CRM profile is given, and does the lineage show it? Which column of the view has no column-level lineage at all, and why?</li>
+      <li>Every Monday a marketing analyst copies <code>m02.engaged_customer</code> into a spreadsheet and sends it to the stores as the week's offer list. Search for that list in OpenMetadata. Why is it not there, and what would you do about it?</li>
+    </ol>
+  </div>
+  <details class="note">
+    <summary style="font-weight:700;cursor:pointer">Sample answers</summary>
+    <p>1. The card is chosen by <code>loyalty.member.mobile</code>, in the join condition. The lineage does not show it: column lineage records where each output value comes from, so the view's <code>mobile</code> is linked to <code>crm.customer_profile.mobile</code> only, and the column that decides which rows are joined appears nowhere. <code>loyalty_points</code> has no column-level lineage. It is computed in a subquery over <code>loyalty.points_ledger</code>, and the parser recorded a table-level edge from that table with no columns. Both are examples of what section 2.2 says ingestion misses.</p>
+    <p>2. A catalog knows only what its agents read, and nothing reads a spreadsheet on an analyst's laptop. A change to Engaged customer would therefore show no impact on the stores' list. Record the extract by hand as a lineage edge or a documented asset, with an owner, or better, replace the manual copy with a scheduled export that the catalog can read. The spreadsheet then becomes a governed asset with lineage of its own.</p>
+    <p>The worked answer <code>solutions/lab6_openmetadata_answers.py</code> does steps 2 to 6 through the API, for a machine that fell behind.</p>
+  </details>
   <div class="note lab">
     <h5><span class="ic">L</span>What to hand in</h5>
-    <p>Each pair submits <code>lab2_matching.py</code>, <code>review_queue.csv</code>, <code>term_links.json</code>, <code>lab5_review_drafts.py</code> and <code>decisions.csv</code>, with a note of any decision in exercises 2 or 5 where the pair disagreed with the key and why. The disagreements are the starting point for the lab review. Exercises 1 and 4 are handed in after the session.</p>
+    <p>Each pair submits <code>lab2_matching.py</code>, <code>review_queue.csv</code>, <code>term_links.json</code>, <code>lab5_review_drafts.py</code> and <code>decisions.csv</code>, with a note of any decision in exercises 2 or 5 where the pair disagreed with the key and why. The disagreements are the starting point for the lab review. Exercises 1, 4 and 6 are handed in after the session; for exercise 6, the output of <code>lab6_openmetadata.py</code> and the two answers.</p>
   </div>
   <h3>Practice on this page, without a laptop</h3>
   <div class="prose"><p>The four drills below cover exercises 1, 2, 3 and 5 at small size and need no setup. Use them if a machine fails during the session, or as revision afterwards. The records and the schema in them are illustrative and differ from the lab files.</p></div>
@@ -1038,7 +1086,7 @@ d10 glossary term: Order line: none</pre></div>
 
 <section class="sec" id="refs" aria-labelledby="refs-h">
   <div class="sec-head"><span class="sec-num">Ref</span><h2 id="refs-h">References</h2></div>
-  <p class="lede">Original source list (author’s November 2026 checks); targeted revision checks are linked above.</p>
+  <p class="lede">Original source list (author's November 2026 checks); targeted revision checks are linked above.</p>
   <ol class="refs">
     <li>W3C. "SKOS Simple Knowledge Organization System Reference", Recommendation, 18 August 2009. <a href="https://www.w3.org/TR/skos-reference/">w3.org/TR/skos-reference</a>. Section 10 defines the mapping properties and their formal behaviour.</li>
     <li>Fellegi, I. P. and Sunter, A. B. "A Theory for Record Linkage". Journal of the American Statistical Association 64(328), 1969, pages 1183 to 1210. The model behind probabilistic matching.</li>
@@ -1048,11 +1096,12 @@ d10 glossary term: Order line: none</pre></div>
     <li>W3C. "PROV-O: The PROV Ontology", Recommendation, 30 April 2013. <a href="https://www.w3.org/TR/prov-o/">w3.org/TR/prov-o</a>.</li>
     <li>DataHub documentation, accessed November 2026. <a href="https://docs.datahub.com/">docs.datahub.com</a>.</li>
     <li>dbt documentation on the <code>meta</code> resource property, accessed November 2026. <a href="https://docs.getdbt.com/reference/resource-configs/meta">docs.getdbt.com/reference/resource-configs/meta</a>.</li>
+    <li>OpenMetadata. "Local Docker deployment", documentation for release 2.1.x, accessed December 2026. <a href="https://docs.open-metadata.org/v2.1.x/quick-start/local-docker-deployment">docs.open-metadata.org/v2.1.x/quick-start/local-docker-deployment</a>. The compose files, resource minimum, ports and default login used in exercise 6.</li>
     <li>StackRoute and RPS Consulting. "Enterprise Semantic Intelligence" course design, 26-hour architect edition, 2026. Source of the reference architecture, integration contracts and tool choices.</li>
   </ol>
   <div class="note">
     <h5><span class="ic">i</span>What is ours and what is sourced</h5>
-    <p>The six kinds of metadata, the four levels of lineage and the five identifier rules are this programme's own framing. The telecom case, every record, score, catalog entry and column name in the exercises, and the match weights in 2.5 are teaching scenarios. The comparison of commercial catalogs describes their general positioning and is not a feature audit.</p>
+    <p>The six kinds of metadata, the four levels of lineage and the five identifier rules are this programme's own framing. Veltra Retail and the case in 2.8 are fictional; the case's figures come from the course warehouse, which is also fictional. Every record, score, catalog entry and column name in exercises 1 to 5, and the match weights in 2.5, are teaching scenarios. The comparison of commercial catalogs describes their general positioning and is not a feature audit.</p>
   </div>
 </section>
 
@@ -1272,7 +1321,7 @@ drill("dr-match",["Accept","Reject"],[
  ["Probability 0.93<span class='rec'>CRM: Meera Nair | 21 Jul 1992 | meera.nair@example.com | Kochi\nMDM: Meera Thomas | 21 Jul 1992 | meera.nair@example.com | Kochi</span>",0,"Date of birth, a personal email address and city agree, and a changed surname is common. Accept, and let survivorship take the name from the verified source."],
  ["Probability 0.72<span class='rec'>CRM: S. Banerjee | accounts@example-traders.com | Kolkata\nERP: Arup Dutta | accounts@example-traders.com | Kolkata</span>",1,"The email is a shared company mailbox, so it identifies the organisation and not a person. The names differ. These are two contacts at one company."],
  ["Probability 0.95<span class='rec'>CRM: Farhan Sheikh | 05 May 1988 | Mumbai | phone ending 231\nERP: Farhan Shaikh | 05 May 1988 | Mumbai | phone ending 231</span>",0,"The surname differs by one letter in a name with several accepted spellings, and date of birth, city and phone agree."],
- ["Probability 0.58<span class='rec'>CRM: Kavita Rao | phone ending 780 | Bengaluru | created 2026\nERP: Suresh Menon | phone ending 780 | Bengaluru | last active 2022</span>",1,"Only the phone number agrees, the names differ, and the two records are four years apart. The number has most likely been reassigned, as in the telecom case."],
+ ["Probability 0.58<span class='rec'>CRM: Kavita Rao | phone ending 780 | Bengaluru | created 2026\nERP: Suresh Menon | phone ending 780 | Bengaluru | last active 2022</span>",1,"Only the phone number agrees, the names differ, and the two records are four years apart. The number has most likely been reassigned, as in the retail case in section 2.8."],
  ["Probability 0.81<span class='rec'>CRM: Deepa Joshi | 30 Sep 1979 | phone ending 406 | Hyderabad\nMDM: Deepa Joshi | 30 Sep 1979 | phone ending 406 | Nagpur</span>",0,"Name, date of birth and phone agree. A different city is consistent with a move, and survivorship will decide which address to keep."],
  ["Probability 0.44<span class='rec'>CRM: Amit Patel | (no date of birth) | Ahmedabad\nERP: Amit Patel | 01 Jan 1975 | Ahmedabad</span>",1,"A common name in a large city is weak evidence, and there is nothing else to compare. Keep the records separate and mark the match as unconfirmed until more information arrives."],
  ["Probability 0.97<span class='rec'>CRM: Lakshmi Traders | tax number ending 4Z1 | Coimbatore\nERP: Lakshmi Traders Pvt Ltd | tax number ending 4Z1 | Coimbatore</span>",0,"A verified tax number agrees, which is strong deterministic evidence for an organisation. The difference in the name is a legal suffix."],
@@ -1309,7 +1358,7 @@ drill("dr-desc",["Approve","Edit","Reject"],[
    ["A glossary term is renamed and three metrics lose their link to it. What was the underlying mistake?",["The term should never have been renamed","The metrics referred to the term by name instead of by its identifier","The catalog was not re-indexed","The metrics were not certified"],1,"An opaque identifier does not change when the label does. References by name break on every rename."],
    ["To cut the stewards' workload, a team lowers the automatic-link threshold from 0.95 to 0.70. What is the main risk?",["More missed matches","More false merges, which join different people's records and are hard to reverse","Slower blocking","Loss of the crosswalk"],1,"Pairs scoring between 0.70 and 0.95 include relatives and shared mailboxes. Linking them without review merges different people."],
    ["A merge of two customers is found to be wrong six months later. What makes it possible to undo?",["The golden record's update date","A crosswalk that still holds each source record's own identifier and link history","The search index","The survivorship rule"],1,"If the source rows and their links were kept, the two records can be separated again. If source identifiers were overwritten by the golden key, the original records cannot be told apart."],
-   ["mkt:Client is declared an exactMatch of crm:Contact, and crm:Contact an exactMatch of fin:Customer. What follows, and why does it matter?",["Nothing follows; mappings are independent","mkt:Client is inferred to be an exactMatch of fin:Customer; counting still requires compatible scope and keys","The three terms are merged into one identifier","crm:Contact becomes a broader term"],1,"exactMatch is transitive. If either link was looser than exact, the inferred link is wrong, which is the reason SKOS made closeMatch non-transitive."],
+   ["mkt:Client is declared an exactMatch of crm:Contact, and crm:Contact an exactMatch of fin:Customer. What follows, and why does it matter?",["Nothing follows; mappings are independent","mkt:Client is inferred to be an exactMatch of fin:Customer; counting still requires compatible scope and keys","The three terms are merged into one identifier","loy:Member becomes a broader term"],1,"exactMatch is transitive. If either link was looser than exact, the inferred link is wrong, which is the reason SKOS made closeMatch non-transitive."],
    ["An LLM drafts this description for customers.status: \"True when the customer has purchased in the last 12 months.\" Lineage shows the column is a CRM account flag. What should the steward do?",["Approve it, since it reads well","Edit the wording to be shorter","Reject it; it contradicts the lineage and asserts a business meaning no owner has approved","Publish it with a warning"],2,"The draft attaches a different term's definition to this column. A description of meaning needs an owner's authority, and the evidence here contradicts the draft."]
   ];
   const root=$("#quiz");let answered=0,right=0;

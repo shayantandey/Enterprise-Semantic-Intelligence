@@ -6,13 +6,17 @@ Open this file only after you have filled in failures.csv: the key is below.
 import csv
 from pathlib import Path
 
+ALSO_ACCEPTED = {"q05": {"structural"}}
+
 KEY = {
     "q02": ("terminological", "business glossary", "The model read 'active' as the status flag. The governed meaning is finance's paying customer."),
-    "q03": ("granularity", "metrics semantic layer", "Orders have one row per order and returns one row per returned line, so the join repeats order amounts."),
+    "q03": ("granularity", "metrics semantic layer", "Orders have one row per order and refunds one row per returned line, so the join repeats an order's amount once for every returned line."),
     "q04": ("temporal", "metrics semantic layer", "The model used the calendar quarter. Fiscal Q1 runs from April to June."),
-    "q05": ("structural", "enterprise data model", "The state sits inside a free-text address and is sometimes written as KA. "
-            "Terminological is also accepted, with reference data as the owner, because KA and Karnataka are two words for one meaning."),
-    "q06": ("identity", "master and reference data", "Some people have two CRM profiles, so counting crm_id counts them twice."),
+    "q05": ("identity", "master and reference data", "The model reached the state through the customer's CRM profile and joined it with an inner join. "
+            "Every store order that has a profile is in the same state as its store, so the whole gap of 107 orders is orders with no CRM profile. "
+            "Taking the state from the profile instead of the store table is also a structural mistake, so structural is accepted too."),
+    "q06": ("identity", "master and reference data", "Many store orders carry no CRM profile, and some people have two profiles or two billing accounts. "
+            "The governed count resolves accounts to people through the master data crosswalk."),
     "q07": ("contextual", "business glossary and metrics semantic layer", "Margin means different things to store operations and to finance."),
 }
 
@@ -31,7 +35,7 @@ def main():
     for row in rows:
         kind, owner, why = KEY[row["id"]]
         answer = row["kind"].strip().lower()
-        ok = answer == kind or (row["id"] == "q05" and answer == "terminological")
+        ok = answer == kind or answer in ALSO_ACCEPTED.get(row["id"], set())
         right += ok
         print(f"{row['id']}  your kind: {answer or '(blank)':15} {'correct' if ok else 'key: ' + kind}")
         print(f"     owner in the key: {owner}. {why}")

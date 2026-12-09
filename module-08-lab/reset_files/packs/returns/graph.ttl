@@ -1,9 +1,10 @@
-@prefix ph: <https://example.org/pharma#> .
+@prefix vr: <https://example.org/veltra#> .
 @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
 @prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
-@prefix rv: <https://example.org/pharma/return-review/> .
+@prefix rv: <https://example.org/veltra/return-review/> .
 
-# Facts of the returns domain, invented for this course. The installer loads them into the named graph g:returns.
-rv:RV-01 a ph:ReturnReview ; ph:productFamily "Injectables" ; ph:region "Europe" ; ph:openedOn "2026-08-12"^^xsd:date ; rdfs:comment "Vial breakage reported by three hospital groups" .
-rv:RV-02 a ph:ReturnReview ; ph:productFamily "Oral solids" ; ph:region "India" ; ph:openedOn "2026-05-04"^^xsd:date ; ph:closedOn "2026-07-01"^^xsd:date ; rdfs:comment "Blister pack misprint, one lot" .
-rv:RV-03 a ph:ReturnReview ; ph:productFamily "Injectables" ; ph:region "North America" ; ph:openedOn "2026-10-02"^^xsd:date ; rdfs:comment "Cold chain excursion on two shipments" .
+# Facts of the returns domain, invented for this course to match the return rates in the warehouse. The installer loads
+# them into the named graph g:returns.
+rv:RV-01 a vr:ReturnReview ; vr:channel "E-commerce site" ; vr:region "East" ; vr:openedOn "2026-07-10"^^xsd:date ; rdfs:comment "Return rate of 16.6 percent in FY26-27 Q1, mostly size exchanges on apparel" .
+rv:RV-02 a vr:ReturnReview ; vr:channel "Mobile app" ; vr:region "South" ; vr:openedOn "2026-07-12"^^xsd:date ; vr:closedOn "2026-10-05"^^xsd:date ; rdfs:comment "Return rate of 8.7 percent in FY26-27 Q1, a wrong product image on one listing" .
+rv:RV-03 a vr:ReturnReview ; vr:channel "E-commerce site" ; vr:region "South" ; vr:openedOn "2026-10-08"^^xsd:date ; rdfs:comment "Return rate of 6.7 percent in FY26-27 Q2, damaged deliveries from one courier" .

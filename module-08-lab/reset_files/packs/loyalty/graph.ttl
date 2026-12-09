@@ -1,0 +1,9 @@
+@prefix vr: <https://example.org/veltra#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+@prefix tc: <https://example.org/veltra/tier-change/> .
+
+# Facts of the loyalty domain, invented for this course. The installer loads them into the named graph g:loyalty.
+tc:TC-01 a vr:TierChange ; vr:tier "Gold" ; vr:proposedOn "2026-08-20"^^xsd:date ; rdfs:comment "free delivery on app orders above INR 999" .
+tc:TC-02 a vr:TierChange ; vr:tier "Silver" ; vr:proposedOn "2026-06-02"^^xsd:date ; vr:approvedOn "2026-07-15"^^xsd:date ; rdfs:comment "points expire after 18 months instead of 12" .
+tc:TC-03 a vr:TierChange ; vr:tier "Platinum" ; vr:proposedOn "2026-10-14"^^xsd:date ; rdfs:comment "qualifying spend raised to INR 75,000 in 12 months" .

@@ -21,25 +21,25 @@ def _load():
     return out
 
 TEMPLATES = _load()
-INFERRED = {"suppliers_of_plant": "the reasoner derives ph:suppliesPlant from agreements in force", "plants_of_supplier": "the reasoner derives ph:suppliesPlant from agreements in force",
-            "sole_source": "the query derives it by counting the suppliers of each component at each plant"}      # relationships that no single stated fact holds
+INFERRED = {"suppliers_of_plant": "the reasoner derives vr:suppliesPlant from agreements in force", "plants_of_supplier": "the reasoner derives vr:suppliesPlant from agreements in force",
+            "sole_source": "the query derives it by counting the suppliers of each ingredient at each plant"}      # relationships that no single stated fact holds
 
 def catalog():
     return {name: {"description": t["description"], "area": t["area"], "parameters": t["params"]} for name, t in TEMPLATES.items()}
 
 def entity_index():
-    """{lower-case name or alias: (kind, id)} for suppliers and plants, read from the graph. 'plant a' -> ('plant', 'PL-AHM')."""
+    """{lower-case name or alias: (kind, id)} for suppliers and plants, read from the graph. 'nashik plant' -> ('plant', 'PL-NSK')."""
     cache = HERE / "entity_index.json"
     if cache.exists():
         return {k: tuple(v) for k, v in json.loads(cache.read_text(encoding="utf-8")).items()}
-    rows, _ = gdb.query(gdb.REPO, """SELECT ?e ?kind ?name WHERE { VALUES (?c ?kind) { (ph:Supplier "supplier") (ph:Plant "plant") }
+    rows, _ = gdb.query(gdb.REPO, """SELECT ?e ?kind ?name WHERE { VALUES (?c ?kind) { (vr:Supplier "supplier") (vr:Plant "plant") }
                                      ?e a ?c . { ?e rdfs:label ?name } UNION { ?e skos:altLabel ?name } }""", infer=False, graphs=[gdb.GRAPH + "network"])
     index = {}
     for r in rows:
         ident = r["e"].rsplit("/", 1)[-1]; name = r["name"].lower()
         index[name] = (r["kind"], ident); index[ident.lower()] = (r["kind"], ident)
         first = name.split()[0]
-        if r["kind"] == "supplier": index.setdefault(first, (r["kind"], ident))          # "Baltic" for Baltic Synthesis
+        if r["kind"] == "supplier": index.setdefault(first, (r["kind"], ident))          # "Deccan" for Deccan Spice Mills
         elif name.endswith("plant") and not name.startswith("plant"): index.setdefault(first + " plant", (r["kind"], ident)); index.setdefault(first, (r["kind"], ident))
     cache.write_text(json.dumps(index, indent=0), encoding="utf-8")
     return index
@@ -61,9 +61,10 @@ def query_graph(req, user, point="graph tool"):
     """Run a graph request for a user. Returns {'rows', 'sparql', 'area', 'inferred', 'graphs'}. Raises ValueError on a request
     that does not validate and enforce.Denied when the user may not use the query's area.
 
-    Two things are enforced. guard() asks the policy decision point about the area the query file declares. And the query's
+    Three things are enforced. guard() asks the policy decision point about the area the query file declares. The query's
     dataset is limited to the named graphs of the areas this user is entitled to, so a query whose text reads a graph
-    outside its declared area gets nothing from it."""
+    outside its declared area gets nothing from it. And rows of the customers graph, which is a copy of the warehouse's
+    customer status model, are limited to the user's regions, the same rule as the model's row-level security."""
     problems = validate(req)
     if problems:
         raise ValueError("; ".join(problems))
@@ -73,6 +74,9 @@ def query_graph(req, user, point="graph tool"):
     decision = enforce.guard(user, "graph", t["area"], point, {"query": req.template, "params": req.params})
     graphs = [gdb.GRAPH + area for area in pdp.entitled(user, "graph")]
     rows, _ = gdb.query(gdb.REPO, sparql, graphs=graphs)
+    scope = pdp.users().get(user, {}).get("regions")
+    if t["area"] == "customers" and scope:            # the copy keeps the row rule of its source: a user limited to some regions sees only their rows
+        rows = [r for r in rows if r.get("region") in scope]
     if decision.get("audit_id"):
         ops.add_detail(decision["audit_id"], {"named_graphs": [g.rsplit("/", 1)[-1] for g in graphs], "rows": len(rows)})
     return {"rows": rows, "sparql": sparql.strip(), "area": t["area"], "inferred": req.template in INFERRED, "graphs": graphs}

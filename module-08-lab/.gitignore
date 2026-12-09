@@ -1,0 +1,19 @@
+# Written by the lab scripts on your machine; not part of the repository.
+.models/
+.venv/
+__pycache__/
+results/
+entity_index.json
+graph/export/
+dbt/target/
+dbt/logs/
+dbt/.user.yml
+my_work_*/
+eval/test_set.jsonl
+docs/STD-RETURNS.md
+docs/STD-REBATE.md
+docs/STD-LOYALTY.md
+graph/queries/open_return_reviews.rq
+graph/queries/rebate_agreements.rq
+graph/queries/tier_changes.rq
+capstone/adr-table.md

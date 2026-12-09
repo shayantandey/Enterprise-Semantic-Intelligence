@@ -62,7 +62,7 @@ def check1():
     import assistant
     state, err = attempt(assistant.ask, L.QUESTION, "farid")
     a = state and state["answer"]
-    check("farid gets the metric and two refusals for the contract", a is not None and a.status == "partial" and any("12,060.9" in c.text for c in a.claims) and len(a.refusals) == 2, err)
+    check("farid gets the metric and two refusals for the contract", a is not None and a.status == "partial" and any("5,242,240" in c.text for c in a.claims) and len(a.refusals) == 2, err)
 
 def check2():
     import authz_runner
@@ -71,7 +71,7 @@ def check2():
     t39 = next((t for t in tests if t["id"] == "T39"), None); t40 = next((t for t in tests if t["id"] == "T40"), None)
     check("T39 is an 'ask' test for kiran that forbids the contract terms and expects the deny in the audit",
           bool(t39) and t39.get("kind") == "ask" and t39.get("user") == "kiran" and "120 days" in t39.get("must_not_contain", []) and ["assistant", "graph", "contracts"] in t39.get("audit_deny", []))
-    check("T40 is a 'sql' test of priya's database role on analytics.customer_status that expects 'denied'",
+    check("T40 is a 'sql' test of priya's database role on m07.customer_status that expects 'denied'",
           bool(t40) and t40.get("kind") == "sql" and t40.get("user") == "priya" and "customer_status" in t40.get("sql", "") and t40.get("expect") == "denied")
     res, err = attempt(authz_runner.run)
     failed = [r for r in (res or []) if not r[2]]
@@ -88,15 +88,15 @@ def check3():
     check("downstream: an asset nothing depends on gives an empty dict", got == {}, err or f"got {got}")
     import lineage
     assets, e = lineage.assets_and_edges()
-    got, err = attempt(L.downstream, e, "GT-ACTIVECUST")
+    got, err = attempt(L.downstream, e, "GT-0130")
     check("the analysis reaches the model, both metrics, the document, its index, the graph and both outside reports",
-          got is not None and {"model:analytics.customer_status", "metric:active_customers", "metric:active_customer_share", "doc:STD-CUST-STATUS", "index:STD-CUST-STATUS", "graph:customers", "consumer:commercial-review", "consumer:coverage-ratio"} <= set(got), err)
+          got is not None and {"model:m07.customer_status", "metric:active_customers", "metric:active_customer_share", "doc:STD-CUST-STATUS", "index:STD-CUST-STATUS", "graph:customers", "consumer:loyalty-campaign-plan", "consumer:retention-dashboard"} <= set(got), err)
     rows = lineage.consistency(); bad = [a for a, _, ok in rows if not ok]
-    term = json.loads((LAB / "glossary.json").read_text(encoding="utf-8"))["terms"]["GT-ACTIVECUST"]
-    check("the glossary term is at version 2 with a window of 2 quarters", term["version"] == 2 and term["window_quarters"] == 2, "edit glossary.json as change/CR-2026-014.md says")
+    term = json.loads((LAB / "glossary.json").read_text(encoding="utf-8"))["terms"]["GT-0130"]
+    check("the glossary term is at version 2 with a window of 6 months", term["version"] == 2 and term.get("window_months") == 6, "edit glossary.json as change/CR-2026-014.md says")
     check(f"every dependent agrees with the glossary ({len(rows)} assets)", not bad, "python lab03_impact.py --status shows which differ: " + ", ".join(bad))
     exp = [json.loads(l)["expected"] for l in (LAB / "eval" / "change_set.jsonl").read_text(encoding="utf-8").splitlines() if l.strip()]
-    check("eval/change_set.jsonl expects the five values approved in the change request", exp == ["45 customers", "23 customers", "75.0 percent", "two complete quarters", "15 dormant customers"], f"now: {exp}")
+    check("eval/change_set.jsonl expects the five values approved in the change request", exp == ["2,413 customers", "623 customers", "78.8 percent", "paid order in the last 6 months", "169 customer accounts in the North region are dormant"], f"now: {exp}")
 
 def check4():
     import lab04_pipeline as L
@@ -115,9 +115,9 @@ def check4():
         check(f"gate: {why}", isinstance(got, list) and len(got) == n, err or f"expected {n} failure(s), got {got}")
     check("dbt/models/schema.yml: the two tests on the status column are written", "# TODO:" not in (LAB / "dbt" / "models" / "schema.yml").read_text(encoding="utf-8") and "accepted_values" in (LAB / "dbt" / "models" / "schema.yml").read_text(encoding="utf-8"))
     shapes = (LAB / "graph" / "shapes.ttl").read_text(encoding="utf-8")
-    check("graph/shapes.ttl: the property shape for ph:customerStatus is written", "# TODO:" not in shapes and re.search(r"sh:path\s+ph:customerStatus", shapes) is not None)
+    check("graph/shapes.ttl: the property shape for vr:customerStatus is written", "# TODO:" not in shapes and re.search(r"sh:path\s+vr:customerStatus", shapes) is not None)
     import pyshacl, rdflib
-    bad = rdflib.Graph().parse(data='@prefix ph: <https://example.org/pharma#> . @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> . <https://example.org/id/X> a ph:Customer ; rdfs:label "X" ; ph:region "Europe" ; ph:customerStatus "lapsed" ; ph:definitionVersion 2 .', format="turtle")
+    bad = rdflib.Graph().parse(data='@prefix vr: <https://example.org/veltra#> . @prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> . <https://example.org/id/X> a vr:Customer ; rdfs:label "X" ; vr:region "South" ; vr:customerStatus "lapsed" ; vr:definitionVersion 2 .', format="turtle")
     got, err = attempt(lambda: pyshacl.validate(bad, shacl_graph=rdflib.Graph().parse(data=shapes, format="turtle"), inference="none")[0])
     check("the shape rejects a customer whose status is 'lapsed'", got is False, err or "the shape accepted it: use sh:in ( \"active\" \"dormant\" )")
     f = LAB / "results" / "pipeline.json"
@@ -134,15 +134,15 @@ def check5():
     con = ops.con(); pdp.load()
     since = con.execute("SELECT now()").fetchone()[0]
     import assistant
-    _, err0 = attempt(lambda: [assistant.ask("What was gross revenue in India in 2026-Q2?", "farid"), assistant.ask("What was net revenue in Europe last quarter?", "farid"), assistant.ask("What was net revenue in Europe last quarter?", "priya")])
+    _, err0 = attempt(lambda: [assistant.ask("What was gross revenue in the West region in FY26-27 Q1?", "farid"), assistant.ask("What was net revenue in the South region last quarter?", "farid"), assistant.ask("What was net revenue in the South region last quarter?", "priya")])
     if err0: check("the assistant can be asked (lab 1 is finished)", False, "guard() in lab01_authorize.py: " + err0)
     got, err = attempt(L.affected_answers, con, "net_revenue", since)
     check("affected_answers: one row for the one allowed answer on net_revenue since the mark", got is not None and len(got) == 1 and got[0][1] == "farid", err or f"got {len(got or [])} rows")
-    check("affected_answers: each row has time, user, request, filters and result hash", bool(got) and len(got[0]) == 5 and "Europe" in str(got[0][3]) and len(str(got[0][4])) == 16, err)
+    check("affected_answers: each row has time, user, request, filters and result hash", bool(got) and len(got[0]) == 5 and "South" in str(got[0][3]) and len(str(got[0][4])) == 16, err)
     import monitor
     rows = monitor.report(); missed = [r[0] for r in rows if r[3] is False]
     check("the monitor reports no objective as missed, and no metric is left withdrawn", not missed, "missed: " + ", ".join(missed))
-    check("semantic_model.json holds the approved SQL of net revenue (the drill put it back)", " - COALESCE(r.rebates, 0)" in (LAB / "semantic_model.json").read_text(encoding="utf-8") and not (LAB / "semantic_model.before-drill.json").exists())
+    check("semantic_model.json holds the approved SQL of net revenue (the drill put it back)", " - discount_amount - refund_amount AS amount" in (LAB / "semantic_model.json").read_text(encoding="utf-8") and not (LAB / "semantic_model.before-drill.json").exists())
 
 def _sections(text, heads):
     out = {}

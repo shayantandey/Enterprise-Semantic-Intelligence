@@ -1,0 +1,7 @@
+# Which ingredients does a supplier supply, and to which plants? Stated agreements in force.
+# area: network    parameters: supplier
+SELECT ?agreement ?ingredient ?ingredientName ?plant ?plantName WHERE {
+  id:{supplier} vr:hasActiveAgreement ?agreement .
+  ?agreement vr:ingredient ?ingredient ; vr:toPlant ?plant .
+  ?ingredient rdfs:label ?ingredientName . ?plant rdfs:label ?plantName .
+} ORDER BY ?ingredientName ?plantName

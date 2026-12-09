@@ -12,6 +12,9 @@ def run(args, quiet=False):
                        capture_output=True, text=True, cwd=LAB)
     out = p.stdout + p.stderr
     if not quiet: print(out)
+    if p.returncode == 0 and args[:1] in (["build"], ["run"]):          # the monitor's freshness objective reads this record
+        sys.path.insert(0, str(LAB)); import ops
+        ops.loaded("dbt: customer_status", "built by dbt")
     return p.returncode, out
 
 if __name__ == "__main__":

@@ -1,0 +1,5 @@
+# Tier changes proposed and not yet approved, with the tier and the change.
+# area: loyalty    parameters: none
+# words: tier change, tier changes
+# sentence: A change to the {tier} tier, proposed on {proposedOn}, awaits approval: {change}.
+# TODO: write the SELECT. every vr:TierChange in GRAPH g:loyalty that has no vr:approvedOn, with vr:tier, vr:proposedOn and rdfs:comment (as ?change), ordered by ?proposedOn.

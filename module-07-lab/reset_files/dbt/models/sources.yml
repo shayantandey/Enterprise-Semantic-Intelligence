@@ -1,9 +1,7 @@
 version: 2
 sources:
-  - name: wh
-    description: The warehouse tables loaded by warehouse.py.
+  - name: m07
+    description: The lab's views over the course warehouse, created by warehouse.py.
     tables:
-      - name: invoices
-      - name: dim_customer
-      - name: dim_country
-      - name: dim_quarter
+      - name: customer_accounts
+      - name: paid_orders

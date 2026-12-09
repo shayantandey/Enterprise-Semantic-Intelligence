@@ -4,7 +4,7 @@
 Proposed
 
 ## Context
-- Fact: the quarterly investor presentation quotes active customers and net revenue, and the company is listed.
+- Fact: the quarterly investor presentation quotes active customers (the paying customers of glossary term GT-0107) and net revenue, and the company is listed.
 - Fact: the central data engineering team has nine people and takes about three weeks to deliver a change to a shared model.
 - Fact: marketing asks for definition changes about twice a month. Customer service has no data staff.
 - Fact: the customer master data hub covers about 60 percent of customers.

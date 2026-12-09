@@ -1,5 +1,5 @@
-# Which customers are dormant, that is, on the customer master and not active? Stated facts, copied from the warehouse model.
+# How many customer accounts are dormant in each region, that is, on the customer master and not active? Stated facts, copied from the warehouse model and counted.
 # area: customers    parameters: none
-SELECT ?customer ?name ?region ?version WHERE {
-  GRAPH g:customers { ?customer a ph:Customer ; rdfs:label ?name ; ph:customerStatus "dormant" ; ph:region ?region ; ph:definitionVersion ?version . }
-} ORDER BY ?name
+SELECT ?region ?version (COUNT(?customer) AS ?dormant) WHERE {
+  GRAPH g:customers { ?customer a vr:Customer ; vr:customerStatus "dormant" ; vr:region ?region ; vr:definitionVersion ?version . }
+} GROUP BY ?region ?version ORDER BY ?region
