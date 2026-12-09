@@ -1,0 +1,25 @@
+store_id,store_name,city,state,region_id
+S01,Delhi Central,New Delhi,Delhi,N
+S02,Lucknow Mall,Lucknow,Uttar Pradesh,N
+S03,Hubli Market,Hubballi,Karnataka,W
+S04,Chennai Marina,Chennai,Tamil Nadu,S
+S05,Kolkata Park,Kolkata,West Bengal,E
+S06,Pune Camp,Pune,Maharashtra,W
+S07,Jaipur Gate,Jaipur,Rajasthan,N
+S08,Chandigarh Plaza,Chandigarh,Chandigarh,N
+S09,Noida Sector 18,Noida,Uttar Pradesh,N
+S10,Amritsar Road,Amritsar,Punjab,N
+S11,Bengaluru Indiranagar,Bengaluru,Karnataka,S
+S12,Mysuru Palace Road,Mysuru,Karnataka,S
+S13,Kochi Marine Drive,Kochi,Kerala,S
+S14,Hyderabad Banjara,Hyderabad,Telangana,S
+S15,Coimbatore RS Puram,Coimbatore,Tamil Nadu,S
+S16,Bhubaneswar Saheed,Bhubaneswar,Odisha,E
+S17,Guwahati Paltan,Guwahati,Assam,E
+S18,Patna Boring Road,Patna,Bihar,E
+S19,Ranchi Main Road,Ranchi,Jharkhand,E
+S20,Mumbai Andheri,Mumbai,Maharashtra,W
+S21,Ahmedabad CG Road,Ahmedabad,Gujarat,W
+S22,Surat Ring Road,Surat,Gujarat,W
+S23,Nagpur Sitabuldi,Nagpur,Maharashtra,W
+S24,Indore Vijay Nagar,Indore,Madhya Pradesh,W

@@ -1,0 +1,4 @@
+promo_id,promo_name,promo_type
+PR1,Festive sale,PERCENT
+PR2,Loyalty coupon,COUPON
+PR3,Bank card offer,PERCENT

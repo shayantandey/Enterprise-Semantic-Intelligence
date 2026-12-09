@@ -1,0 +1,33 @@
+site_id,site_type,site_name,city,state
+S01,STORE,Delhi Central,New Delhi,Delhi
+S02,STORE,Lucknow Mall,Lucknow,Uttar Pradesh
+S03,STORE,Hubli Market,Hubballi,Karnataka
+S04,STORE,Chennai Marina,Chennai,Tamil Nadu
+S05,STORE,Kolkata Park,Kolkata,West Bengal
+S06,STORE,Pune Camp,Pune,Maharashtra
+S07,STORE,Jaipur Gate,Jaipur,Rajasthan
+S08,STORE,Chandigarh Plaza,Chandigarh,Chandigarh
+S09,STORE,Noida Sector 18,Noida,Uttar Pradesh
+S10,STORE,Amritsar Road,Amritsar,Punjab
+S11,STORE,Bengaluru Indiranagar,Bengaluru,Karnataka
+S12,STORE,Mysuru Palace Road,Mysuru,Karnataka
+S13,STORE,Kochi Marine Drive,Kochi,Kerala
+S14,STORE,Hyderabad Banjara,Hyderabad,Telangana
+S15,STORE,Coimbatore RS Puram,Coimbatore,Tamil Nadu
+S16,STORE,Bhubaneswar Saheed,Bhubaneswar,Odisha
+S17,STORE,Guwahati Paltan,Guwahati,Assam
+S18,STORE,Patna Boring Road,Patna,Bihar
+S19,STORE,Ranchi Main Road,Ranchi,Jharkhand
+S20,STORE,Mumbai Andheri,Mumbai,Maharashtra
+S21,STORE,Ahmedabad CG Road,Ahmedabad,Gujarat
+S22,STORE,Surat Ring Road,Surat,Gujarat
+S23,STORE,Nagpur Sitabuldi,Nagpur,Maharashtra
+S24,STORE,Indore Vijay Nagar,Indore,Madhya Pradesh
+DC-N,DC,North distribution centre,Sonipat,Haryana
+DC-S,DC,South distribution centre,Hosur,Tamil Nadu
+DC-W,DC,West distribution centre,Bhiwandi,Maharashtra
+FP-01,FRANCHISE,Sharma Daily Needs (franchise),Meerut,Uttar Pradesh
+FP-02,FRANCHISE,Konkan Fresh Stores (franchise),Ratnagiri,Maharashtra
+FP-03,FRANCHISE,Malnad Mart (franchise),Shivamogga,Karnataka
+FP-04,FRANCHISE,Brahmaputra Retail (franchise),Jorhat,Assam
+FP-05,FRANCHISE,Saurashtra Super Bazaar (franchise),Rajkot,Gujarat

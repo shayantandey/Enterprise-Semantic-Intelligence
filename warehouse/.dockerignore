@@ -1,0 +1,4 @@
+# Only init/ and data/ go into the image
+*
+!init/
+!data/

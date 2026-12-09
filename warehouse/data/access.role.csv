@@ -1,0 +1,5 @@
+role_id,description
+ANALYST,Reads metrics for permitted regions
+STEWARD,Approves definitions and terms
+SUPPLY,"Reads supplier, plant and quality data"
+AUDIT,"Reads everything, changes nothing"

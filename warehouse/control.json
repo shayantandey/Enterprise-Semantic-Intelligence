@@ -1,0 +1,116 @@
+{
+ "version": "1.0.0",
+ "seed": 2026,
+ "today": "2026-11-01",
+ "row_counts": {
+  "ref.dim_date": 579,
+  "ref.region": 4,
+  "ref.channel": 3,
+  "ref.store": 24,
+  "ref.store_region_history": 25,
+  "crm.customer_profile": 3055,
+  "erp.customer_account": 3064,
+  "loyalty.member": 2180,
+  "ecom.account": 1332,
+  "ecom.address": 1332,
+  "loyalty.member_tier_history": 2443,
+  "mdm.golden_customer": 1807,
+  "mdm.customer_crosswalk": 5795,
+  "erp.article": 440,
+  "erp.site": 32,
+  "erp.vendor": 13,
+  "quality.supplier_qa_record": 12,
+  "mdm.golden_supplier": 12,
+  "mdm.supplier_crosswalk": 25,
+  "supply.contract_plant": 4,
+  "supply.ingredient": 12,
+  "supply.private_label_product": 40,
+  "supply.recipe": 71,
+  "supply.supply_agreement": 30,
+  "quality.audit_finding": 6,
+  "quality.regulatory_notice": 1,
+  "quality.recall": 1,
+  "supply.dc_shipment": 14924,
+  "sales.promotion": 3,
+  "crm.contact_event": 2835,
+  "sales.order_header": 42555,
+  "sales.order_line": 101415,
+  "sales.payment": 42555,
+  "sales.return_line": 3817,
+  "sales.order_promotion": 12093,
+  "loyalty.points_ledger": 23191,
+  "supply.purchase_order": 212,
+  "supply.vendor_funding_accrual": 48,
+  "supply.stock_snapshot": 18240,
+  "access.app_user": 12,
+  "access.role": 4,
+  "access.user_role": 12,
+  "access.user_region": 22
+ },
+ "checks": {
+  "C01": [
+   2842,
+   "SELECT count(*) FROM crm.customer_profile WHERE status = 'ACTIVE'"
+  ],
+  "C02": [
+   2478,
+   "SELECT count(DISTINCT o.erp_account_id) FROM sales.order_header o JOIN sales.payment p USING (order_id) WHERE p.payment_status = 'PAID' AND o.order_date BETWEEN '2025-11-01' AND '2026-10-31'"
+  ],
+  "C03": [
+   2392,
+   "SELECT count(DISTINCT coalesce(x.golden_key, 'ERP:' || o.erp_account_id)) FROM sales.order_header o JOIN sales.payment p USING (order_id) LEFT JOIN mdm.customer_crosswalk x ON x.source_system = 'ERP' AND x.source_id = o.erp_account_id WHERE p.payment_status = 'PAID' AND o.order_date BETWEEN '2025-11-01' AND '2026-10-31'"
+  ],
+  "C04": [
+   1249,
+   "SELECT count(DISTINCT profile_id) FROM crm.contact_event WHERE event_ts >= '2025-11-01' AND event_ts < '2026-11-01'"
+  ],
+  "C05": [
+   3,
+   "SELECT count(*) FROM (SELECT mobile FROM loyalty.member GROUP BY mobile HAVING count(*) > 1) t"
+  ],
+  "C06": [
+   21047866.95,
+   "SELECT round((SELECT sum(gross_amount - discount_amount) FROM sales.order_header WHERE status = 'COMPLETED' AND order_date BETWEEN '2026-07-01' AND '2026-09-30') - (SELECT sum(refund_amount) FROM sales.return_line WHERE return_date BETWEEN '2026-07-01' AND '2026-09-30'), 2)"
+  ],
+  "C07": [
+   22332644.85,
+   "SELECT round(sum(o.gross_amount) - coalesce(sum(r.refund_amount), 0), 2) FROM sales.order_header o LEFT JOIN sales.return_line r ON r.order_id = o.order_id WHERE o.status = 'COMPLETED' AND o.order_date BETWEEN '2026-07-01' AND '2026-09-30'"
+  ],
+  "C08": [
+   3495608.42,
+   "SELECT round(sum(o.gross_amount - o.discount_amount + o.tax_amount - coalesce(r.refunds, 0)), 2) FROM sales.order_header o LEFT JOIN (SELECT order_id, sum(refund_amount) AS refunds FROM sales.return_line GROUP BY order_id) r USING (order_id) WHERE o.status = 'COMPLETED' AND o.channel_id IN ('WEB', 'APP') AND o.order_ts::text >= '2026-07-01' AND o.order_ts::text <= '2026-09-30'"
+  ],
+  "C09": [
+   1673,
+   "SELECT count(*) FROM (SELECT order_id FROM sales.order_promotion GROUP BY order_id HAVING count(*) = 2) t"
+  ],
+  "C10": [
+   2,
+   "SELECT count(*) FROM ref.store_region_history WHERE store_id = 'S03'"
+  ],
+  "C11": [
+   2,
+   "SELECT count(*) FROM mdm.supplier_crosswalk WHERE golden_key = 'G-SUP-0006' AND source_system = 'ERP'"
+  ],
+  "C12": [
+   2,
+   "SELECT count(DISTINCT a.plant_id) FROM supply.supply_agreement a JOIN mdm.supplier_crosswalk x ON x.source_system = 'ERP' AND x.source_id = a.vendor_id WHERE x.golden_key = 'G-SUP-0006' AND a.valid_from <= '2026-11-01' AND (a.valid_to IS NULL OR a.valid_to >= '2026-11-01')"
+  ],
+  "C13": [
+   2,
+   "SELECT count(DISTINCT p.article_id) FROM supply.private_label_product p JOIN supply.recipe r USING (article_id) JOIN supply.supply_agreement a ON a.ingredient_id = r.ingredient_id AND a.plant_id = p.plant_id JOIN mdm.supplier_crosswalk x ON x.source_system = 'ERP' AND x.source_id = a.vendor_id WHERE x.golden_key = 'G-SUP-0006' AND r.ingredient_id = 'I-CHIL' AND p.food_safety_class = 'HIGH' AND a.valid_from <= '2026-11-01' AND (a.valid_to IS NULL OR a.valid_to >= '2026-11-01')"
+  ],
+  "C14": [
+   12,
+   "SELECT count(DISTINCT to_site_id) FROM supply.dc_shipment WHERE article_id IN ('A0401', 'A0402') AND to_site_id LIKE 'S%' AND ship_date BETWEEN '2026-08-03' AND '2026-10-31'"
+  ],
+  "C15": [
+   3,
+   "SELECT count(DISTINCT to_site_id) FROM supply.dc_shipment WHERE article_id IN ('A0401', 'A0402') AND to_site_id LIKE 'FP%' AND ship_date BETWEEN '2026-08-03' AND '2026-10-31'"
+  ],
+  "C16": [
+   1,
+   "SELECT count(DISTINCT x.golden_key) FROM supply.supply_agreement a JOIN mdm.supplier_crosswalk x ON x.source_system = 'ERP' AND x.source_id = a.vendor_id WHERE a.ingredient_id = 'I-CHIL' AND a.valid_to < '2026-11-01'"
+  ]
+ }
+}

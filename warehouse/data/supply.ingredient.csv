@@ -1,0 +1,13 @@
+ingredient_id,ingredient_name,category
+I-CHIL,Red chilli powder,Spice
+I-CORI,Coriander seed,Spice
+I-TURM,Turmeric,Spice
+I-CUMI,Cumin seed,Spice
+I-SUNF,Sunflower oil,Oil
+I-GNUT,Groundnut,Oil seed
+I-WHEA,Wheat,Grain
+I-RICE,Basmati paddy,Grain
+I-TOOR,Toor dal,Pulse
+I-SUGR,Sugar,Sweetener
+I-TEA,Tea leaf,Beverage
+I-POUC,Laminated pouch,Packaging

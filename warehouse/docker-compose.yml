@@ -1,0 +1,25 @@
+# Veltra Retail course warehouse (fictional data). One PostgreSQL 17 database named "retail".
+# Start:  docker compose up -d --build        Stop:  docker compose stop        Remove with its data:  docker compose down -v
+# The first start builds a small image with init/ and data/ inside it, then creates the tables and loads the data.
+name: esi-warehouse
+services:
+  warehouse:
+    build: .                              # Dockerfile in this folder: pgvector/pgvector:pg17, the image Modules 5 to 8 use, plus the data
+    image: esi-warehouse:1.0.0
+    container_name: esi-warehouse
+    environment:
+      POSTGRES_USER: lab
+      POSTGRES_PASSWORD: lab              # a local training database on your own laptop, not a secret
+      POSTGRES_DB: retail
+    ports:
+      - "5434:5432"                       # host port 5434, so a PostgreSQL on the laptop and the Module 5 to 8 containers keep their ports
+    volumes:
+      - warehouse-db:/var/lib/postgresql/data   # a Docker volume, so no folder on the laptop is shared with the container
+    healthcheck:
+      # TCP on 127.0.0.1 answers only after the first-start load has finished and the server has restarted
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U lab -d retail && psql -h 127.0.0.1 -U lab -d retail -tAc \"SELECT obj_description('ref'::regnamespace)\" | grep -q ."]
+      interval: 5s
+      timeout: 5s
+      retries: 60
+volumes:
+  warehouse-db:

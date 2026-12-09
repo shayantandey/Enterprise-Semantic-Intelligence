@@ -1,0 +1,3 @@
+# Keep line endings as LF on every system, so the database loads the files the same way on Windows
+*.csv text eol=lf
+*.sql text eol=lf

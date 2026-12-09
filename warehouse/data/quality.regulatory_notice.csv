@@ -1,0 +1,2 @@
+notice_id,issued_on,issuer,notice_type,subject_name,ingredient_id,summary,extraction_confidence
+RN-2026-014,2026-10-20,State food safety authority (fictional),ALERT,"Deccan Spice Mills, Guntur",I-CHIL,Red chilli powder lots from the named unit found with an unpermitted colouring agent; buyers to stop use pending tests,0.93

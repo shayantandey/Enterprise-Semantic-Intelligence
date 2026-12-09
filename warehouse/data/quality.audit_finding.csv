@@ -1,0 +1,7 @@
+finding_id,qa_supplier_id,finding_date,severity,summary
+AF-01,QA-3106,2026-03-12,MINOR,Incomplete batch records for two grinding lots
+AF-02,QA-3106,2026-09-02,MAJOR,Colour additive certificate missing for one chilli lot
+AF-03,QA-3103,2025-11-20,MINOR,Storage tank cleaning log not signed
+AF-04,QA-3109,2025-05-15,MAJOR,Pest control records not maintained
+AF-05,QA-3112,2026-01-28,MINOR,Allergen label review overdue
+AF-06,QA-3101,2026-06-10,OBSERVATION,Weighbridge calibration due within 30 days

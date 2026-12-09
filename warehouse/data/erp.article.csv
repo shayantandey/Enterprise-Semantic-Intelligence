@@ -1,0 +1,441 @@
+article_id,gtin,description,category,price,unit_cost,logistics_cost,is_private_label
+A0001,8926019746253,Staples item 01,Staples,89.00,57.56,4.45,false
+A0002,8936278311672,Staples item 02,Staples,224.00,167.05,11.20,false
+A0003,8958358579437,Staples item 03,Staples,229.00,147.61,11.45,false
+A0004,8973717301486,Staples item 04,Staples,399.00,277.91,19.95,false
+A0005,8968517222166,Staples item 05,Staples,414.00,262.66,20.70,false
+A0006,8965823735806,Staples item 06,Staples,174.00,127.99,8.70,false
+A0007,8960854968222,Staples item 07,Staples,389.00,263.71,19.45,false
+A0008,8935349366586,Staples item 08,Staples,274.00,213.62,13.70,false
+A0009,8915540473266,Staples item 09,Staples,439.00,312.88,21.95,false
+A0010,8995516238911,Staples item 10,Staples,379.00,261.97,18.95,false
+A0011,8911111526789,Staples item 11,Staples,164.00,123.80,8.20,false
+A0012,8982281403711,Staples item 12,Staples,219.00,169.40,10.95,false
+A0013,8927311499062,Staples item 13,Staples,194.00,150.03,9.70,false
+A0014,8992537793868,Staples item 14,Staples,394.00,302.18,19.70,false
+A0015,8943936958502,Staples item 15,Staples,439.00,318.80,21.95,false
+A0016,8977508906218,Staples item 16,Staples,334.00,242.65,16.70,false
+A0017,8920353104903,Staples item 17,Staples,184.00,130.25,9.20,false
+A0018,8947226745597,Staples item 18,Staples,364.00,265.47,18.20,false
+A0019,8952540407243,Staples item 19,Staples,184.00,138.85,9.20,false
+A0020,8925900933916,Staples item 20,Staples,169.00,130.37,8.45,false
+A0021,8989040054431,Staples item 21,Staples,174.00,126.71,8.70,false
+A0022,8943582081960,Staples item 22,Staples,399.00,262.23,19.95,false
+A0023,8975658704021,Staples item 23,Staples,279.00,206.52,13.95,false
+A0024,8916660795679,Staples item 24,Staples,224.00,149.64,11.20,false
+A0025,8998944974673,Staples item 25,Staples,414.00,308.40,20.70,false
+A0026,8979560897169,Staples item 26,Staples,124.00,83.07,6.20,false
+A0027,8986052384103,Staples item 27,Staples,264.00,171.59,13.20,false
+A0028,8928013749637,Staples item 28,Staples,339.00,226.98,16.95,false
+A0029,8980123394474,Staples item 29,Staples,344.00,218.80,17.20,false
+A0030,8932140069100,Staples item 30,Staples,369.00,271.54,18.45,false
+A0031,8954850751805,Staples item 31,Staples,154.00,117.27,7.70,false
+A0032,8993145214391,Staples item 32,Staples,424.00,308.30,21.20,false
+A0033,8919973533955,Staples item 33,Staples,249.00,188.82,12.45,false
+A0034,8942357796147,Staples item 34,Staples,299.00,201.42,14.95,false
+A0035,8960871558348,Staples item 35,Staples,54.00,34.06,2.70,false
+A0036,8965000594282,Staples item 36,Staples,229.00,144.29,11.45,false
+A0037,8982163488697,Staples item 37,Staples,394.00,285.08,19.70,false
+A0038,8928507831724,Staples item 38,Staples,94.00,61.85,4.70,false
+A0039,8931882575502,Staples item 39,Staples,204.00,153.36,10.20,false
+A0040,8955090498967,Staples item 40,Staples,404.00,285.31,20.20,false
+A0041,8961119498697,Staples item 41,Staples,149.00,98.73,7.45,false
+A0042,8993519584965,Staples item 42,Staples,54.00,41.84,2.70,false
+A0043,8938973680823,Staples item 43,Staples,224.00,158.60,11.20,false
+A0044,8951412232244,Staples item 44,Staples,294.00,195.19,14.70,false
+A0045,8941541542480,Staples item 45,Staples,254.00,185.12,12.70,false
+A0046,8960341648508,Staples item 46,Staples,59.00,38.59,2.95,false
+A0047,8986811074864,Staples item 47,Staples,319.00,198.99,15.95,false
+A0048,8910425217127,Staples item 48,Staples,49.00,33.22,2.45,false
+A0049,8919181738632,Staples item 49,Staples,104.00,77.51,5.20,false
+A0050,8913021140616,Staples item 50,Staples,249.00,191.38,12.45,false
+A0051,8967152432936,Staples item 51,Staples,289.00,181.95,14.45,false
+A0052,8967003779469,Staples item 52,Staples,74.00,55.73,3.70,false
+A0053,8928211033503,Staples item 53,Staples,199.00,149.95,9.95,false
+A0054,8979941184602,Staples item 54,Staples,199.00,144.01,9.95,false
+A0055,8987670163988,Staples item 55,Staples,174.00,134.23,8.70,false
+A0056,8973587964682,Staples item 56,Staples,214.00,154.03,10.70,false
+A0057,8997404889953,Staples item 57,Staples,239.00,161.63,11.95,false
+A0058,8978430313107,Staples item 58,Staples,409.00,282.73,20.45,false
+A0059,8942932546364,Staples item 59,Staples,234.00,159.27,11.70,false
+A0060,8910718709657,Staples item 60,Staples,329.00,243.72,16.45,false
+A0061,8991011713448,Spices item 01,Spices,119.00,83.10,5.95,false
+A0062,8958881236933,Spices item 02,Spices,79.00,55.41,3.95,false
+A0063,8939304939801,Spices item 03,Spices,99.00,69.72,4.95,false
+A0064,8955547603184,Spices item 04,Spices,229.00,154.53,11.45,false
+A0065,8971469178198,Spices item 05,Spices,159.00,114.07,7.95,false
+A0066,8971112983241,Spices item 06,Spices,154.00,107.15,7.70,false
+A0067,8920295649328,Spices item 07,Spices,119.00,78.83,5.95,false
+A0068,8929376474790,Spices item 08,Spices,184.00,141.41,9.20,false
+A0069,8994095067413,Spices item 09,Spices,154.00,110.58,7.70,false
+A0070,8919823491141,Spices item 10,Spices,149.00,94.72,7.45,false
+A0071,8934028896977,Spices item 11,Spices,64.00,40.17,3.20,false
+A0072,8980103604140,Spices item 12,Spices,139.00,104.98,6.95,false
+A0073,8965811026635,Spices item 13,Spices,249.00,159.62,12.45,false
+A0074,8936175918135,Spices item 14,Spices,34.00,26.14,1.70,false
+A0075,8930122994815,Spices item 15,Spices,49.00,32.03,2.45,false
+A0076,8987599306682,Spices item 16,Spices,114.00,77.61,5.70,false
+A0077,8950097902278,Spices item 17,Spices,219.00,137.67,10.95,false
+A0078,8921507824566,Spices item 18,Spices,204.00,156.53,10.20,false
+A0079,8916565180872,Spices item 19,Spices,224.00,167.29,11.20,false
+A0080,8940244233774,Spices item 20,Spices,249.00,166.84,12.45,false
+A0081,8922848153370,Spices item 21,Spices,204.00,133.61,10.20,false
+A0082,8981854534821,Spices item 22,Spices,194.00,127.73,9.70,false
+A0083,8983269737728,Spices item 23,Spices,94.00,58.73,4.70,false
+A0084,8982577822662,Spices item 24,Spices,129.00,89.54,6.45,false
+A0085,8940029013830,Spices item 25,Spices,59.00,41.43,2.95,false
+A0086,8990031365771,Spices item 26,Spices,214.00,159.11,10.70,false
+A0087,8954384322273,Spices item 27,Spices,114.00,75.68,5.70,false
+A0088,8957564408790,Spices item 28,Spices,84.00,64.22,4.20,false
+A0089,8916746590832,Spices item 29,Spices,79.00,60.76,3.95,false
+A0090,8933367815479,Spices item 30,Spices,159.00,102.93,7.95,false
+A0091,8987092485722,Spices item 31,Spices,254.00,186.32,12.70,false
+A0092,8941532046650,Spices item 32,Spices,164.00,111.28,8.20,false
+A0093,8936302019068,Spices item 33,Spices,99.00,63.21,4.95,false
+A0094,8914492706574,Spices item 34,Spices,99.00,69.22,4.95,false
+A0095,8920448202606,Spices item 35,Spices,209.00,137.04,10.45,false
+A0096,8977382179149,Spices item 36,Spices,184.00,121.31,9.20,false
+A0097,8944651984022,Spices item 37,Spices,234.00,170.24,11.70,false
+A0098,8986053447273,Spices item 38,Spices,124.00,80.33,6.20,false
+A0099,8995589970392,Spices item 39,Spices,69.00,49.60,3.45,false
+A0100,8974736733884,Spices item 40,Spices,234.00,180.76,11.70,false
+A0101,8997868874396,Snacks item 01,Snacks,164.00,102.92,8.20,false
+A0102,8984686404436,Snacks item 02,Snacks,104.00,68.25,5.20,false
+A0103,8959907791196,Snacks item 03,Snacks,64.00,45.63,3.20,false
+A0104,8913239114046,Snacks item 04,Snacks,109.00,80.27,5.45,false
+A0105,8962566696096,Snacks item 05,Snacks,99.00,65.79,4.95,false
+A0106,8947808626234,Snacks item 06,Snacks,49.00,30.77,2.45,false
+A0107,8970665607101,Snacks item 07,Snacks,29.00,20.43,1.45,false
+A0108,8968286050031,Snacks item 08,Snacks,129.00,82.06,6.45,false
+A0109,8927095327957,Snacks item 09,Snacks,79.00,54.03,3.95,false
+A0110,8941634587562,Snacks item 10,Snacks,69.00,52.38,3.45,false
+A0111,8983820792822,Snacks item 11,Snacks,169.00,119.17,8.45,false
+A0112,8940556741203,Snacks item 12,Snacks,64.00,45.29,3.20,false
+A0113,8995670954638,Snacks item 13,Snacks,139.00,86.60,6.95,false
+A0114,8964974019212,Snacks item 14,Snacks,164.00,121.18,8.20,false
+A0115,8921499326693,Snacks item 15,Snacks,109.00,68.92,5.45,false
+A0116,8968246655297,Snacks item 16,Snacks,74.00,53.84,3.70,false
+A0117,8967791870512,Snacks item 17,Snacks,189.00,146.19,9.45,false
+A0118,8995040283841,Snacks item 18,Snacks,174.00,123.69,8.70,false
+A0119,8926800294384,Snacks item 19,Snacks,129.00,99.48,6.45,false
+A0120,8940668837322,Snacks item 20,Snacks,149.00,106.05,7.45,false
+A0121,8983084536423,Snacks item 21,Snacks,154.00,106.04,7.70,false
+A0122,8910884846514,Snacks item 22,Snacks,179.00,121.67,8.95,false
+A0123,8936155809246,Snacks item 23,Snacks,79.00,55.14,3.95,false
+A0124,8981420048832,Snacks item 24,Snacks,139.00,88.36,6.95,false
+A0125,8915852522055,Snacks item 25,Snacks,29.00,18.87,1.45,false
+A0126,8930204721751,Snacks item 26,Snacks,99.00,73.49,4.95,false
+A0127,8976078408184,Snacks item 27,Snacks,104.00,71.30,5.20,false
+A0128,8913920464481,Snacks item 28,Snacks,179.00,116.49,8.95,false
+A0129,8989060982281,Snacks item 29,Snacks,84.00,59.86,4.20,false
+A0130,8968763410619,Snacks item 30,Snacks,49.00,30.73,2.45,false
+A0131,8943136036740,Snacks item 31,Snacks,144.00,90.48,7.20,false
+A0132,8965358366793,Snacks item 32,Snacks,69.00,49.77,3.45,false
+A0133,8965034281053,Snacks item 33,Snacks,169.00,108.63,8.45,false
+A0134,8997480178331,Snacks item 34,Snacks,149.00,102.39,7.45,false
+A0135,8925886811401,Snacks item 35,Snacks,164.00,107.46,8.20,false
+A0136,8954993342028,Snacks item 36,Snacks,29.00,17.99,1.45,false
+A0137,8970733971023,Snacks item 37,Snacks,84.00,55.27,4.20,false
+A0138,8981049464667,Snacks item 38,Snacks,94.00,59.79,4.70,false
+A0139,8910147782708,Snacks item 39,Snacks,104.00,78.51,5.20,false
+A0140,8990935319253,Snacks item 40,Snacks,184.00,136.09,9.20,false
+A0141,8966549306711,Snacks item 41,Snacks,34.00,22.23,1.70,false
+A0142,8912873072475,Snacks item 42,Snacks,129.00,88.51,6.45,false
+A0143,8993728105144,Snacks item 43,Snacks,64.00,45.91,3.20,false
+A0144,8976345885484,Snacks item 44,Snacks,69.00,43.67,3.45,false
+A0145,8983376885157,Snacks item 45,Snacks,189.00,128.50,9.45,false
+A0146,8912991804018,Snacks item 46,Snacks,124.00,94.53,6.20,false
+A0147,8986587433883,Snacks item 47,Snacks,34.00,26.00,1.70,false
+A0148,8963265866008,Snacks item 48,Snacks,159.00,111.31,7.95,false
+A0149,8910721136387,Snacks item 49,Snacks,109.00,71.42,5.45,false
+A0150,8929232401622,Snacks item 50,Snacks,119.00,86.23,5.95,false
+A0151,8939478682520,Beverages item 01,Beverages,224.00,141.70,11.20,false
+A0152,8997965505014,Beverages item 02,Beverages,274.00,185.56,13.70,false
+A0153,8989131781930,Beverages item 03,Beverages,239.00,164.27,11.95,false
+A0154,8924766822827,Beverages item 04,Beverages,64.00,46.87,3.20,false
+A0155,8998461297689,Beverages item 05,Beverages,314.00,231.81,15.70,false
+A0156,8966898489586,Beverages item 06,Beverages,274.00,184.77,13.70,false
+A0157,8973990336601,Beverages item 07,Beverages,74.00,46.16,3.70,false
+A0158,8950681426630,Beverages item 08,Beverages,219.00,143.33,10.95,false
+A0159,8969243643832,Beverages item 09,Beverages,334.00,213.97,16.70,false
+A0160,8950290426535,Beverages item 10,Beverages,24.00,17.50,1.20,false
+A0161,8951211328423,Beverages item 11,Beverages,159.00,117.26,7.95,false
+A0162,8991969896115,Beverages item 12,Beverages,204.00,144.60,10.20,false
+A0163,8995254231628,Beverages item 13,Beverages,89.00,68.96,4.45,false
+A0164,8959580370058,Beverages item 14,Beverages,344.00,245.63,17.20,false
+A0165,8956316724089,Beverages item 15,Beverages,114.00,87.46,5.70,false
+A0166,8924782166098,Beverages item 16,Beverages,234.00,166.76,11.70,false
+A0167,8978295526779,Beverages item 17,Beverages,319.00,211.33,15.95,false
+A0168,8955765423151,Beverages item 18,Beverages,294.00,211.01,14.70,false
+A0169,8936747391152,Beverages item 19,Beverages,99.00,66.38,4.95,false
+A0170,8946280142117,Beverages item 20,Beverages,154.00,112.97,7.70,false
+A0171,8995342442918,Beverages item 21,Beverages,29.00,18.82,1.45,false
+A0172,8937595646167,Beverages item 22,Beverages,204.00,134.71,10.20,false
+A0173,8912441358833,Beverages item 23,Beverages,249.00,157.41,12.45,false
+A0174,8942119184278,Beverages item 24,Beverages,254.00,157.57,12.70,false
+A0175,8910667046234,Beverages item 25,Beverages,339.00,262.73,16.95,false
+A0176,8911362059829,Beverages item 26,Beverages,144.00,107.57,7.20,false
+A0177,8966620126196,Beverages item 27,Beverages,69.00,48.08,3.45,false
+A0178,8996154754365,Beverages item 28,Beverages,209.00,162.81,10.45,false
+A0179,8997000253072,Beverages item 29,Beverages,144.00,104.69,7.20,false
+A0180,8987301181745,Beverages item 30,Beverages,139.00,106.72,6.95,false
+A0181,8971097984742,Beverages item 31,Beverages,324.00,220.68,16.20,false
+A0182,8961026372051,Beverages item 32,Beverages,284.00,191.36,14.20,false
+A0183,8921139291103,Beverages item 33,Beverages,299.00,217.25,14.95,false
+A0184,8982447623580,Beverages item 34,Beverages,64.00,48.63,3.20,false
+A0185,8977395038273,Beverages item 35,Beverages,189.00,141.58,9.45,false
+A0186,8917962118349,Beverages item 36,Beverages,84.00,62.94,4.20,false
+A0187,8924082983453,Beverages item 37,Beverages,104.00,72.14,5.20,false
+A0188,8913482247518,Beverages item 38,Beverages,269.00,169.99,13.45,false
+A0189,8933154319685,Beverages item 39,Beverages,299.00,223.95,14.95,false
+A0190,8948911779743,Beverages item 40,Beverages,59.00,39.98,2.95,false
+A0191,8961050497100,Personal care item 01,Personal care,709.00,523.22,35.45,false
+A0192,8979972895576,Personal care item 02,Personal care,329.00,248.49,16.45,false
+A0193,8943101939986,Personal care item 03,Personal care,489.00,330.10,24.45,false
+A0194,8955344184776,Personal care item 04,Personal care,599.00,427.39,29.95,false
+A0195,8987830573003,Personal care item 05,Personal care,199.00,150.82,9.95,false
+A0196,8933937911794,Personal care item 06,Personal care,124.00,94.87,6.20,false
+A0197,8948696722958,Personal care item 07,Personal care,769.00,542.66,38.45,false
+A0198,8958649519645,Personal care item 08,Personal care,69.00,51.72,3.45,false
+A0199,8982478891881,Personal care item 09,Personal care,344.00,265.84,17.20,false
+A0200,8959379426934,Personal care item 10,Personal care,524.00,376.81,26.20,false
+A0201,8929224383016,Personal care item 11,Personal care,369.00,267.74,18.45,false
+A0202,8969736839108,Personal care item 12,Personal care,334.00,255.71,16.70,false
+A0203,8994906107998,Personal care item 13,Personal care,374.00,234.14,18.70,false
+A0204,8963198095148,Personal care item 14,Personal care,454.00,288.87,22.70,false
+A0205,8915373657433,Personal care item 15,Personal care,774.00,578.21,38.70,false
+A0206,8968024343839,Personal care item 16,Personal care,134.00,92.55,6.70,false
+A0207,8996831832074,Personal care item 17,Personal care,679.00,431.52,33.95,false
+A0208,8939035503812,Personal care item 18,Personal care,69.00,47.48,3.45,false
+A0209,8960483609012,Personal care item 19,Personal care,244.00,184.06,12.20,false
+A0210,8953422150324,Personal care item 20,Personal care,519.00,357.24,25.95,false
+A0211,8988388840677,Personal care item 21,Personal care,159.00,112.86,7.95,false
+A0212,8934825145002,Personal care item 22,Personal care,414.00,268.71,20.70,false
+A0213,8929820218481,Personal care item 23,Personal care,149.00,111.85,7.45,false
+A0214,8934761780959,Personal care item 24,Personal care,319.00,217.40,15.95,false
+A0215,8961836605225,Personal care item 25,Personal care,444.00,346.17,22.20,false
+A0216,8983725505883,Personal care item 26,Personal care,509.00,318.28,25.45,false
+A0217,8940877548076,Personal care item 27,Personal care,399.00,282.86,19.95,false
+A0218,8934347616060,Personal care item 28,Personal care,689.00,524.49,34.45,false
+A0219,8919313420784,Personal care item 29,Personal care,419.00,312.59,20.95,false
+A0220,8934584902330,Personal care item 30,Personal care,714.00,508.93,35.70,false
+A0221,8943247789181,Personal care item 31,Personal care,169.00,109.75,8.45,false
+A0222,8960079406564,Personal care item 32,Personal care,659.00,511.89,32.95,false
+A0223,8973149397108,Personal care item 33,Personal care,449.00,327.39,22.45,false
+A0224,8972372690568,Personal care item 34,Personal care,149.00,102.80,7.45,false
+A0225,8979872993232,Personal care item 35,Personal care,64.00,48.98,3.20,false
+A0226,8917181860363,Personal care item 36,Personal care,379.00,273.20,18.95,false
+A0227,8955134025706,Personal care item 37,Personal care,764.00,576.85,38.20,false
+A0228,8936827908917,Personal care item 38,Personal care,289.00,201.65,14.45,false
+A0229,8973679127157,Personal care item 39,Personal care,289.00,206.75,14.45,false
+A0230,8942930395497,Personal care item 40,Personal care,524.00,406.04,26.20,false
+A0231,8923714096149,Personal care item 41,Personal care,459.00,293.70,22.95,false
+A0232,8997852075747,Personal care item 42,Personal care,419.00,322.97,20.95,false
+A0233,8974273082410,Personal care item 43,Personal care,599.00,394.83,29.95,false
+A0234,8911231305618,Personal care item 44,Personal care,724.00,491.88,36.20,false
+A0235,8925771497504,Personal care item 45,Personal care,104.00,77.01,5.20,false
+A0236,8986170533199,Personal care item 46,Personal care,719.00,461.46,35.95,false
+A0237,8960308435410,Personal care item 47,Personal care,74.00,50.28,3.70,false
+A0238,8987144000387,Personal care item 48,Personal care,279.00,213.52,13.95,false
+A0239,8999088061898,Personal care item 49,Personal care,519.00,380.56,25.95,false
+A0240,8917907246591,Personal care item 50,Personal care,434.00,293.13,21.70,false
+A0241,8988124726841,Personal care item 51,Personal care,454.00,294.32,22.70,false
+A0242,8924120305620,Personal care item 52,Personal care,284.00,221.00,14.20,false
+A0243,8916821375424,Personal care item 53,Personal care,434.00,310.67,21.70,false
+A0244,8956829764479,Personal care item 54,Personal care,719.00,502.89,35.95,false
+A0245,8932465600585,Personal care item 55,Personal care,624.00,402.11,31.20,false
+A0246,8920007429829,Personal care item 56,Personal care,104.00,74.58,5.20,false
+A0247,8989595266467,Personal care item 57,Personal care,564.00,400.35,28.20,false
+A0248,8975006750797,Personal care item 58,Personal care,609.00,457.35,30.45,false
+A0249,8982678889061,Personal care item 59,Personal care,289.00,192.59,14.45,false
+A0250,8969613876157,Personal care item 60,Personal care,379.00,256.07,18.95,false
+A0251,8945107877347,Home care item 01,Home care,399.00,290.46,19.95,false
+A0252,8932278951730,Home care item 02,Home care,334.00,237.36,16.70,false
+A0253,8915644050200,Home care item 03,Home care,139.00,94.19,6.95,false
+A0254,8915547346234,Home care item 04,Home care,289.00,183.83,14.45,false
+A0255,8991770794005,Home care item 05,Home care,279.00,191.64,13.95,false
+A0256,8929669623335,Home care item 06,Home care,309.00,228.26,15.45,false
+A0257,8988649391862,Home care item 07,Home care,259.00,173.00,12.95,false
+A0258,8988744033753,Home care item 08,Home care,224.00,166.87,11.20,false
+A0259,8936949260200,Home care item 09,Home care,559.00,420.54,27.95,false
+A0260,8986518553245,Home care item 10,Home care,429.00,299.02,21.45,false
+A0261,8922419647349,Home care item 11,Home care,444.00,319.11,22.20,false
+A0262,8962866315981,Home care item 12,Home care,174.00,125.72,8.70,false
+A0263,8987939570635,Home care item 13,Home care,554.00,432.01,27.70,false
+A0264,8974128659133,Home care item 14,Home care,299.00,186.19,14.95,false
+A0265,8937477779503,Home care item 15,Home care,79.00,60.50,3.95,false
+A0266,8933116853325,Home care item 16,Home care,399.00,297.30,19.95,false
+A0267,8924634481246,Home care item 17,Home care,79.00,54.76,3.95,false
+A0268,8943212212311,Home care item 18,Home care,219.00,140.99,10.95,false
+A0269,8937577914484,Home care item 19,Home care,474.00,315.71,23.70,false
+A0270,8911075889057,Home care item 20,Home care,244.00,167.37,12.20,false
+A0271,8964112770067,Home care item 21,Home care,299.00,217.94,14.95,false
+A0272,8981638317433,Home care item 22,Home care,444.00,336.20,22.20,false
+A0273,8973098671376,Home care item 23,Home care,499.00,370.18,24.95,false
+A0274,8932588615198,Home care item 24,Home care,214.00,146.60,10.70,false
+A0275,8971945995049,Home care item 25,Home care,459.00,321.57,22.95,false
+A0276,8931513311635,Home care item 26,Home care,514.00,388.18,25.70,false
+A0277,8949065019243,Home care item 27,Home care,209.00,140.58,10.45,false
+A0278,8943620674834,Home care item 28,Home care,304.00,201.99,15.20,false
+A0279,8993113010577,Home care item 29,Home care,179.00,113.01,8.95,false
+A0280,8910279405507,Home care item 30,Home care,369.00,282.84,18.45,false
+A0281,8972020871290,Home care item 31,Home care,399.00,261.99,19.95,false
+A0282,8951210918385,Home care item 32,Home care,279.00,174.56,13.95,false
+A0283,8990247271982,Home care item 33,Home care,89.00,55.84,4.45,false
+A0284,8939700460511,Home care item 34,Home care,224.00,164.11,11.20,false
+A0285,8931780360675,Home care item 35,Home care,444.00,344.41,22.20,false
+A0286,8928946237115,Home care item 36,Home care,499.00,343.64,24.95,false
+A0287,8979624655089,Home care item 37,Home care,449.00,296.04,22.45,false
+A0288,8971148003176,Home care item 38,Home care,519.00,382.00,25.95,false
+A0289,8944070243478,Home care item 39,Home care,514.00,393.69,25.70,false
+A0290,8963912376263,Home care item 40,Home care,494.00,345.10,24.70,false
+A0291,8974261853540,Home care item 41,Home care,589.00,416.09,29.45,false
+A0292,8926385024288,Home care item 42,Home care,554.00,357.29,27.70,false
+A0293,8998175770679,Home care item 43,Home care,524.00,340.19,26.20,false
+A0294,8940187284821,Home care item 44,Home care,449.00,281.75,22.45,false
+A0295,8976639956757,Home care item 45,Home care,324.00,207.77,16.20,false
+A0296,8934753588644,Home care item 46,Home care,364.00,254.51,18.20,false
+A0297,8990291401230,Home care item 47,Home care,584.00,445.85,29.20,false
+A0298,8930767015101,Home care item 48,Home care,574.00,377.45,28.70,false
+A0299,8958466223205,Home care item 49,Home care,459.00,290.17,22.95,false
+A0300,8967452029350,Home care item 50,Home care,519.00,389.30,25.95,false
+A0301,8976646585128,Apparel item 01,Apparel,1719.00,1083.53,85.95,false
+A0302,8957748797653,Apparel item 02,Apparel,1139.00,863.92,56.95,false
+A0303,8976834068573,Apparel item 03,Apparel,1389.00,987.49,69.45,false
+A0304,8975860826975,Apparel item 04,Apparel,994.00,689.42,49.70,false
+A0305,8970133856142,Apparel item 05,Apparel,464.00,312.41,23.20,false
+A0306,8955180167531,Apparel item 06,Apparel,1014.00,772.64,50.70,false
+A0307,8993152138971,Apparel item 07,Apparel,564.00,430.57,28.20,false
+A0308,8944750869196,Apparel item 08,Apparel,1104.00,693.30,55.20,false
+A0309,8941295651566,Apparel item 09,Apparel,444.00,324.43,22.20,false
+A0310,8980667485920,Apparel item 10,Apparel,2154.00,1591.19,107.70,false
+A0311,8939861313048,Apparel item 11,Apparel,1529.00,998.00,76.45,false
+A0312,8940372294238,Apparel item 12,Apparel,374.00,270.32,18.70,false
+A0313,8975956425641,Apparel item 13,Apparel,2339.00,1622.22,116.95,false
+A0314,8944883521004,Apparel item 14,Apparel,2084.00,1359.00,104.20,false
+A0315,8924955565378,Apparel item 15,Apparel,2404.00,1727.87,120.20,false
+A0316,8984363977506,Apparel item 16,Apparel,1329.00,973.32,66.45,false
+A0317,8956531460825,Apparel item 17,Apparel,864.00,654.98,43.20,false
+A0318,8969366180111,Apparel item 18,Apparel,2264.00,1424.76,113.20,false
+A0319,8985721836451,Apparel item 19,Apparel,2109.00,1454.11,105.45,false
+A0320,8986267913446,Apparel item 20,Apparel,1469.00,1057.52,73.45,false
+A0321,8966164818777,Apparel item 21,Apparel,1599.00,1234.54,79.95,false
+A0322,8940000823122,Apparel item 22,Apparel,724.00,553.94,36.20,false
+A0323,8966180574466,Apparel item 23,Apparel,2004.00,1281.31,100.20,false
+A0324,8963176242079,Apparel item 24,Apparel,2389.00,1688.79,119.45,false
+A0325,8988884386117,Apparel item 25,Apparel,674.00,494.80,33.70,false
+A0326,8982636059091,Apparel item 26,Apparel,1739.00,1154.50,86.95,false
+A0327,8949281929261,Apparel item 27,Apparel,2239.00,1557.80,111.95,false
+A0328,8976932719421,Apparel item 28,Apparel,1794.00,1142.61,89.70,false
+A0329,8958465487591,Apparel item 29,Apparel,1114.00,794.23,55.70,false
+A0330,8929492922526,Apparel item 30,Apparel,859.00,565.34,42.95,false
+A0331,8952371333797,Apparel item 31,Apparel,1079.00,703.53,53.95,false
+A0332,8985796499978,Apparel item 32,Apparel,2429.00,1832.62,121.45,false
+A0333,8948138162310,Apparel item 33,Apparel,1359.00,934.99,67.95,false
+A0334,8976843765326,Apparel item 34,Apparel,1434.00,1098.67,71.70,false
+A0335,8986679185607,Apparel item 35,Apparel,1369.00,1057.70,68.45,false
+A0336,8945220020965,Apparel item 36,Apparel,619.00,466.94,30.95,false
+A0337,8928402352902,Apparel item 37,Apparel,1939.00,1249.59,96.95,false
+A0338,8911149710606,Apparel item 38,Apparel,2429.00,1767.34,121.45,false
+A0339,8976707058551,Apparel item 39,Apparel,1319.00,822.48,65.95,false
+A0340,8913371789254,Apparel item 40,Apparel,1224.00,840.91,61.20,false
+A0341,8970095851238,Apparel item 41,Apparel,1009.00,778.14,50.45,false
+A0342,8922229786833,Apparel item 42,Apparel,1314.00,821.37,65.70,false
+A0343,8955752153036,Apparel item 43,Apparel,2304.00,1640.77,115.20,false
+A0344,8910588191867,Apparel item 44,Apparel,734.00,494.80,36.70,false
+A0345,8985382540565,Apparel item 45,Apparel,1484.00,945.62,74.20,false
+A0346,8924147403673,Apparel item 46,Apparel,874.00,574.81,43.70,false
+A0347,8981666525017,Apparel item 47,Apparel,1974.00,1313.23,98.70,false
+A0348,8931436242587,Apparel item 48,Apparel,1939.00,1488.99,96.95,false
+A0349,8943781582007,Apparel item 49,Apparel,319.00,225.91,15.95,false
+A0350,8991701281629,Apparel item 50,Apparel,1099.00,715.07,54.95,false
+A0351,8936059471731,Apparel item 51,Apparel,919.00,615.45,45.95,false
+A0352,8943260248236,Apparel item 52,Apparel,834.00,591.79,41.70,false
+A0353,8947796670370,Apparel item 53,Apparel,2039.00,1465.51,101.95,false
+A0354,8968298014583,Apparel item 54,Apparel,854.00,641.42,42.70,false
+A0355,8967182726103,Apparel item 55,Apparel,1184.00,857.35,59.20,false
+A0356,8947716734357,Apparel item 56,Apparel,1849.00,1364.84,92.45,false
+A0357,8988878908382,Apparel item 57,Apparel,1344.00,945.51,67.20,false
+A0358,8980544891569,Apparel item 58,Apparel,579.00,359.17,28.95,false
+A0359,8923143984653,Apparel item 59,Apparel,2094.00,1402.08,104.70,false
+A0360,8965473313838,Apparel item 60,Apparel,964.00,600.57,48.20,false
+A0361,8945271603513,Electronics item 01,Electronics,8324.00,6353.24,416.20,false
+A0362,8926091060221,Electronics item 02,Electronics,6179.00,3910.22,308.95,false
+A0363,8926293956746,Electronics item 03,Electronics,5339.00,4061.41,266.95,false
+A0364,8918397948882,Electronics item 04,Electronics,11839.00,8477.13,591.95,false
+A0365,8910848211764,Electronics item 05,Electronics,12984.00,9913.34,649.20,false
+A0366,8925435672100,Electronics item 06,Electronics,12004.00,7590.30,600.20,false
+A0367,8967901690328,Electronics item 07,Electronics,8114.00,5363.04,405.70,false
+A0368,8970783417863,Electronics item 08,Electronics,7194.00,5113.44,359.70,false
+A0369,8936690093150,Electronics item 09,Electronics,13974.00,9972.25,698.70,false
+A0370,8925787344201,Electronics item 10,Electronics,10824.00,7789.30,541.20,false
+A0371,8984333982297,Electronics item 11,Electronics,6734.00,4420.76,336.70,false
+A0372,8995530862402,Electronics item 12,Electronics,11349.00,7543.93,567.45,false
+A0373,8939405930505,Electronics item 13,Electronics,7994.00,5669.51,399.70,false
+A0374,8991846510407,Electronics item 14,Electronics,9859.00,7440.57,492.95,false
+A0375,8940926188798,Electronics item 15,Electronics,13059.00,8929.02,652.95,false
+A0376,8948568693984,Electronics item 16,Electronics,7969.00,5514.79,398.45,false
+A0377,8943741885425,Electronics item 17,Electronics,2894.00,2001.95,144.70,false
+A0378,8930459186212,Electronics item 18,Electronics,10069.00,6674.87,503.45,false
+A0379,8963397993527,Electronics item 19,Electronics,10089.00,7035.68,504.45,false
+A0380,8921954138818,Electronics item 20,Electronics,13454.00,8945.57,672.70,false
+A0381,8957933535394,Electronics item 21,Electronics,6734.00,5212.81,336.70,false
+A0382,8972778078992,Electronics item 22,Electronics,9674.00,7249.73,483.70,false
+A0383,8929419992953,Electronics item 23,Electronics,1789.00,1232.58,89.45,false
+A0384,8943470438796,Electronics item 24,Electronics,8644.00,6527.97,432.20,false
+A0385,8915676787557,Electronics item 25,Electronics,2164.00,1541.73,108.20,false
+A0386,8984614025656,Electronics item 26,Electronics,7449.00,5329.44,372.45,false
+A0387,8961646406710,Electronics item 27,Electronics,7699.00,4942.10,384.95,false
+A0388,8974522421312,Electronics item 28,Electronics,14074.00,10277.39,703.70,false
+A0389,8915504675310,Electronics item 29,Electronics,10574.00,7879.85,528.70,false
+A0390,8915184544484,Electronics item 30,Electronics,9059.00,7030.26,452.95,false
+A0391,8914261377224,Electronics item 31,Electronics,3964.00,2946.77,198.20,false
+A0392,8963253108602,Electronics item 32,Electronics,12249.00,8795.03,612.45,false
+A0393,8961548542018,Electronics item 33,Electronics,11934.00,8385.73,596.70,false
+A0394,8948716548675,Electronics item 34,Electronics,10884.00,8304.08,544.20,false
+A0395,8965484746945,Electronics item 35,Electronics,9149.00,6426.81,457.45,false
+A0396,8960982847021,Electronics item 36,Electronics,5054.00,3890.68,252.70,false
+A0397,8967464790059,Electronics item 37,Electronics,11454.00,8723.96,572.70,false
+A0398,8962890366737,Electronics item 38,Electronics,11109.00,7176.50,555.45,false
+A0399,8995460787323,Electronics item 39,Electronics,3579.00,2769.34,178.95,false
+A0400,8946381561565,Electronics item 40,Electronics,13919.00,9937.56,695.95,false
+A0401,8929495026086,Veltra Chilli Powder 200 g,Private label food,69.00,40.02,4.83,true
+A0402,8971797851404,Veltra Sambar Masala 100 g,Private label food,49.00,28.42,3.43,true
+A0403,8921154765589,Veltra Kitchen King Masala 100 g,Private label food,69.00,40.02,4.83,true
+A0404,8935921360002,Veltra Turmeric Powder 200 g,Private label food,199.00,115.42,13.93,true
+A0405,8983420127069,Veltra Garam Masala 100 g,Private label food,129.00,74.82,9.03,true
+A0406,8957061457978,Veltra Coriander Powder 200 g,Private label food,349.00,202.42,24.43,true
+A0407,8935843144624,Veltra Basmati Rice 5 kg,Private label food,499.00,289.42,34.93,true
+A0408,8934379436110,Veltra Toor Dal 1 kg,Private label food,149.00,86.42,10.43,true
+A0409,8952689517483,Veltra Atta 10 kg,Private label food,129.00,74.82,9.03,true
+A0410,8979876108020,Veltra Sunflower Oil 1 l,Private label food,49.00,28.42,3.43,true
+A0411,8985062297581,Veltra Groundnut Oil 1 l,Private label food,349.00,202.42,24.43,true
+A0412,8968916148923,Veltra Salted Peanuts 200 g,Private label food,499.00,289.42,34.93,true
+A0413,8945052003709,Veltra Masala Peanuts 200 g,Private label food,249.00,144.42,17.43,true
+A0414,8973030072941,Veltra Potato Chips 100 g,Private label food,129.00,74.82,9.03,true
+A0415,8965638126261,Veltra Peri Peri Chips 100 g,Private label food,49.00,28.42,3.43,true
+A0416,8941684209488,Veltra Mixture 400 g,Private label food,69.00,40.02,4.83,true
+A0417,8936977893717,Veltra Bhujia 400 g,Private label food,499.00,289.42,34.93,true
+A0418,8983181809779,Veltra Instant Noodles 280 g,Private label food,499.00,289.42,34.93,true
+A0419,8912523352815,Veltra Tomato Ketchup 1 kg,Private label food,199.00,115.42,13.93,true
+A0420,8938259880597,Veltra Mango Pickle 500 g,Private label food,349.00,202.42,24.43,true
+A0421,8950001542631,Veltra Lime Pickle 500 g,Private label food,49.00,28.42,3.43,true
+A0422,8981493205389,Veltra Poha 1 kg,Private label food,249.00,144.42,17.43,true
+A0423,8949226217912,Veltra Sooji 1 kg,Private label food,499.00,289.42,34.93,true
+A0424,8929889611378,Veltra Besan 1 kg,Private label food,349.00,202.42,24.43,true
+A0425,8970895589575,Veltra Sugar 5 kg,Private label food,249.00,144.42,17.43,true
+A0426,8969256993972,Veltra Jaggery 1 kg,Private label food,49.00,28.42,3.43,true
+A0427,8991641338423,Veltra Green Tea 100 bags,Private label food,49.00,28.42,3.43,true
+A0428,8998221205721,Veltra Tea 500 g,Private label food,199.00,115.42,13.93,true
+A0429,8999983852293,Veltra Coffee Powder 200 g,Private label food,49.00,28.42,3.43,true
+A0430,8977945989961,Veltra Biscuits Marie 250 g,Private label food,199.00,115.42,13.93,true
+A0431,8943101403114,Veltra Cookies Butter 200 g,Private label food,349.00,202.42,24.43,true
+A0432,8920154101825,Veltra Cornflakes 500 g,Private label food,349.00,202.42,24.43,true
+A0433,8916704166205,Veltra Oats 1 kg,Private label food,89.00,51.62,6.23,true
+A0434,8953960829584,Veltra Honey 500 g,Private label food,349.00,202.42,24.43,true
+A0435,8989042554452,Veltra Peanut Butter 340 g,Private label food,89.00,51.62,6.23,true
+A0436,8929965702906,Veltra Rasam Powder 100 g,Private label food,89.00,51.62,6.23,true
+A0437,8961695068497,Veltra Chaat Masala 100 g,Private label food,129.00,74.82,9.03,true
+A0438,8921298579430,Veltra Pav Bhaji Masala 100 g,Private label food,49.00,28.42,3.43,true
+A0439,8956803878006,Veltra Chicken Masala 100 g,Private label food,129.00,74.82,9.03,true
+A0440,8996860704503,Veltra Pickle Masala 200 g,Private label food,149.00,86.42,10.43,true
